@@ -1,0 +1,5 @@
+# Random calculator practice
+
+Provide a separate mode for homework practice using fresh generated values. Learners choose a topic/algorithm, see complete question data and assumptions, write an answer, optionally request a formula-only hint, then reveal the complete existing worked solution. Keep question data immutable until the learner explicitly generates another question. Preserve one exercise and draft per topic in local browser storage; refresh always returns to a hidden solution. No semantic auto-grading of written answers.
+
+Implementation: calculator-practice.js supplies constrained generators, snapshot-based solutions and the mode UI; calculator-tutor.js exposes a copied page table for question givens; index.html loads both local scripts; ui.css styles the exercise. Tests cover six exercise families, algorithm constraints, seeded generation and known-answer snapshot calculations. Validate hide/reveal/new question, draft persistence and mobile layout in the browser, then publish to the existing main branch and verify Pages.

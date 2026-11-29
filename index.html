@@ -730,7 +730,7 @@ a.chap:hover .num{background:var(--c1)}
 @media(max-width:760px){.hw-grid{grid-template-columns:1fr}}
 
 </style>
-<link rel="stylesheet" href="ui.css?v=4">
+<link rel="stylesheet" href="ui.css?v=5">
 
 <header class="top"><div class="wrap">
   <a class="brand" href="#"><span class="logo">CA</span>สมุดติว ComArc</a>
@@ -746,7 +746,8 @@ a.chap:hover .num{background:var(--c1)}
   <div class="row"><button class="btn pri" id="tgo">เริ่ม</button><button class="btn" id="treset">รีเซ็ต</button></div>
 </div>
 
-<script src="calculator-tutor.js?v=4"></script>
+<script src="calculator-tutor.js?v=5"></script>
+<script src="calculator-practice.js?v=5"></script>
 <script>
 const CHAP_GROUPS = {os:{t:"ITDS211 · Computer Architecture & OS", s:"Lecture 1–7 · สรุป คำนวณ และฝึกข้อเขียน"}};
 const SUBJECTS = [{id:"arch",code:"ITDS211",short:"CA",name:"Computer Architecture and Operating Systems",c:["--grape","--sky"],kind:"สรุป · คำนวณ · ข้อเขียน",chapters:[
@@ -2774,7 +2775,7 @@ P5,2,3</textarea></label><label class="fld">Algorithm<select id="hw-sched" class
   const diskAlgorithm=document.getElementById("hw-disk-algo"),direction=document.getElementById("hw-dir");
   const updateDirection=()=>{direction.closest("label").hidden=diskAlgorithm.value!=="elevator";};
   diskAlgorithm.onchange=updateDirection;updateDirection();
-  if(window.ComArcTutor) ComArcTutor.mount(app);
+  if(window.ComArcTutor) { ComArcTutor.mount(app); if(window.ComArcPractice) ComArcPractice.mount(app); }
   else app.querySelectorAll('.hwout').forEach(target=>{target.innerHTML='<p role="alert">โหลดเครื่องคิดเลขไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ</p>';});
 
 }

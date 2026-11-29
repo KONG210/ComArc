@@ -241,5 +241,5 @@
       field.oninput=()=>{try{localStorage.setItem(key,field.value);save.textContent='บันทึกร่างคำตอบในเครื่องนี้แล้ว'}catch{save.textContent='บันทึกไม่สำเร็จ กรุณาคัดลอกคำตอบเก็บไว้'}};
     });
   }
-  return {schedule,translate,replacePages,fat,disk,freeSpace,mount,teachSchedule,teachTranslation,teachReplacement,teachFat,teachDisk,teachFree};
+  return {schedule,translate,replacePages,fat,disk,freeSpace,mount,teachSchedule,teachTranslation,teachReplacement,teachFat,teachDisk,teachFree,getPageTable:()=>pageTable.map(entry=>[...entry])};
 });
