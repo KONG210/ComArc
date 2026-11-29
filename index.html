@@ -730,7 +730,7 @@ a.chap:hover .num{background:var(--c1)}
 @media(max-width:760px){.hw-grid{grid-template-columns:1fr}}
 
 </style>
-<link rel="stylesheet" href="ui.css?v=3">
+<link rel="stylesheet" href="ui.css?v=4">
 
 <header class="top"><div class="wrap">
   <a class="brand" href="#"><span class="logo">CA</span>สมุดติว ComArc</a>
@@ -746,6 +746,7 @@ a.chap:hover .num{background:var(--c1)}
   <div class="row"><button class="btn pri" id="tgo">เริ่ม</button><button class="btn" id="treset">รีเซ็ต</button></div>
 </div>
 
+<script src="calculator-tutor.js?v=4"></script>
 <script>
 const CHAP_GROUPS = {os:{t:"ITDS211 · Computer Architecture & OS", s:"Lecture 1–7 · สรุป คำนวณ และฝึกข้อเขียน"}};
 const SUBJECTS = [{id:"arch",code:"ITDS211",short:"CA",name:"Computer Architecture and Operating Systems",c:["--grape","--sky"],kind:"สรุป · คำนวณ · ข้อเขียน",chapters:[
@@ -2727,7 +2728,7 @@ function renderEssay(){
 }
 function renderHomeworkCalc(){
   setCrumbs([{t:"เครื่องคิดเลข"}]);
-  app.innerHTML=`<section class="hero pop"><div><span class="eyebrow">ITDS211 · HOMEWORK PRACTICE</span><h1>เครื่องคิดเลขตามการบ้าน</h1><p>แก้ค่าตัวอย่างได้และดูขั้นตอนคำนวณ · หน่วย disk ใช้ฐาน 2</p></div></section><div class="hw-grid">
+  app.innerHTML=`<section class="hero pop"><div><span class="eyebrow">ITDS211 · HOMEWORK PRACTICE</span><h1>เครื่องคิดเลขตามการบ้าน</h1><p>เรียนหลักการ → ลองคำนวณ → ดูวิธีทำทีละขั้น → ฝึกเขียนตอบข้อสอบ</p></div></section><div class="hw-grid">
   <section class="panel"><h2>CPU Scheduling · HW2</h2><p>ทุก process มาถึงเวลา 0 · priority เลขน้อยมีลำดับสูงกว่า</p><label class="fld">PID, burst, priority ต่อบรรทัด<textarea id="hw-procs" class="cin" rows="6">P1,5,2
 P2,1,1
 P3,3,4
@@ -2773,43 +2774,9 @@ P5,2,3</textarea></label><label class="fld">Algorithm<select id="hw-sched" class
   const diskAlgorithm=document.getElementById("hw-disk-algo"),direction=document.getElementById("hw-dir");
   const updateDirection=()=>{direction.closest("label").hidden=diskAlgorithm.value!=="elevator";};
   diskAlgorithm.onchange=updateDirection;updateDirection();
-  const out=(id,html)=>{
-    const target=document.getElementById(id);
-    target.innerHTML=`<div class="panel">${html.split("<br>").map(line=>`<div class="result-line">${line}</div>`).join("")}</div>`;
-    if(innerWidth<=800)target.scrollIntoView({behavior:reduce?"instant":"smooth",block:"center"});
-  };
+  if(window.ComArcTutor) ComArcTutor.mount(app);
+  else app.querySelectorAll('.hwout').forEach(target=>{target.innerHTML='<p role="alert">โหลดเครื่องคิดเลขไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ</p>';});
 
-  const nums=x=>x.trim().split(/[\s,;]+/).filter(Boolean).map(Number), escPid=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
-  document.getElementById("hw-run-sched").onclick=()=>{
-    try{
-      const rows=document.getElementById("hw-procs").value.trim().split(/\n+/).map((line,i)=>{const [pid,b,p]=line.split(/[\s,;]+/);return{pid,b:Number(b),p:Number(p),i}});
-      if(!rows.length||rows.some(x=>!x.pid||x.b<=0||!Number.isFinite(x.b)||!Number.isInteger(x.p)))throw Error("ตรวจ PID, burst และ priority");
-      if(new Set(rows.map(x=>x.pid)).size!==rows.length)throw Error("PID แต่ละแถวต้องไม่ซ้ำกัน");
-      const algo=document.getElementById("hw-sched").value,q=Number(document.getElementById("hw-q").value),seq=[],finish={};let t=0;
-      const add=(x,d)=>{seq.push({pid:x.pid,start:t,end:t+d});t+=d;if(x.rem!==undefined)x.rem-=d;if(!x.rem)finish[x.pid]=t};
-      if(algo==="rr"){
-        if(!Number.isInteger(q)||q<1)throw Error("Quantum ต้องเป็นจำนวนเต็มบวก");
-        if(rows.reduce((n,x)=>n+Math.ceil(x.b/q),0)>10000)throw Error("จำนวนช่วงเวลามากเกินไป กรุณาเพิ่ม quantum หรือลด burst");
-        const queue=rows.map(x=>({...x,rem:x.b}));
-        while(queue.length){const x=queue.shift();add(x,Math.min(q,x.rem));if(x.rem>0)queue.push(x)}
-      }else{
-        const ordered=[...rows];
-        if(algo==="sjf")ordered.sort((x,y)=>x.b-y.b||x.i-y.i);
-        if(algo==="priority")ordered.sort((x,y)=>x.p-y.p||x.i-y.i);
-        ordered.forEach(x=>add(x,x.b));
-      }
-      const values=rows.map(x=>({pid:x.pid,tat:finish[x.pid],wait:finish[x.pid]-x.b}));
-      const average=key=>(values.reduce((sum,x)=>sum+x[key],0)/values.length).toFixed(2);
-      const target=document.getElementById("hw-sched-out");
-      target.innerHTML=`<div class="calc-metrics"><div class="calc-metric"><small>Average turnaround</small><strong>${average('tat')}<span>s</span></strong></div><div class="calc-metric"><small>Average waiting</small><strong>${average('wait')}<span>s</span></strong></div></div><div class="result-caption">Gantt chart · ลำดับการใช้ CPU</div><div class="gantt-flow">${seq.map(x=>`<span class="gantt-item">${escPid(x.pid)}<small>${x.start}–${x.end}</small></span>`).join("")}</div><div class="result-table"><table><thead><tr><th>Process</th><th>Turnaround</th><th>Waiting</th></tr></thead><tbody>${values.map(x=>`<tr><td>${escPid(x.pid)}</td><td>${x.tat} s</td><td>${x.wait} s</td></tr>`).join("")}</tbody></table></div>`;
-      if(innerWidth<=800)target.scrollIntoView({behavior:reduce?"instant":"smooth",block:"start"});
-    }catch(e){out("hw-sched-out",escPid(e.message))}
-  };
-  document.getElementById("hw-translate").onclick=()=>{let va=Number(document.getElementById("hw-va").value);if(!Number.isInteger(va)||va<0||va>=65536)return out("hw-va-out","Virtual address ต้องอยู่ในช่วง 0–65535");let page=Math.floor(va/4096),offset=va%4096,table={0:[2,1],1:[1,1],2:[6,1],3:[0,1],4:[4,1],5:[3,1],6:[0,0],7:[0,0],8:[0,0],9:[5,1],10:[0,0],11:[7,1]};let v=table[page]||[0,0];out("hw-va-out",v[1]?`page ${page}, offset ${offset} → frame ${v[0]} → physical address = ${v[0]} × 4096 + ${offset} = <b>${v[0]*4096+offset}</b>`:`page ${page}, offset ${offset} → <b>page fault</b>`)};
-  document.getElementById("hw-run-pages").onclick=()=>{try{let refs=nums(document.getElementById("hw-refs").value),algo=document.getElementById("hw-page-algo").value,F=Array(3).fill(null),age=Array(3).fill(0),R=Array(3).fill(0),q=[],faults=0;if(!refs.length||refs.some(x=>!Number.isInteger(x)||x<0))throw Error("ใส่ references เป็นจำนวนเต็ม");let lines=[];refs.forEach((v,t)=>{if(algo==="nru"&&t>0&&t%4===0)R=R.map(()=>0);let i=F.indexOf(v),hit=i>=0;if(hit){age[i]=t;R[i]=1}else{faults++;i=F.indexOf(null);if(i<0){if(algo==="fifo"){i=q.shift();q.push(i)}else if(algo==="lru")i=age.indexOf(Math.min(...age));else if(algo==="second"){while(R[q[0]]){R[q[0]]=0;q.push(q.shift())}i=q.shift();q.push(i)}else i=R.indexOf(0)>=0?R.indexOf(0):age.indexOf(Math.min(...age))}if((algo==="fifo"||algo==="second")&&!q.includes(i))q.push(i);F[i]=v;age[i]=t;R[i]=1}lines.push(`${v}: ${hit?"hit":"fault"} [${F.map(x=>x??"-").join(" ")}]`)});out("hw-pages-out",`Page faults: <b>${faults}</b> / ${refs.length}<br>${lines.join("<br>")}`)}catch(e){out("hw-pages-out",e.message)}};
-  document.getElementById("hw-run-fat").onclick=()=>{let d=Number(document.getElementById("hw-diskgb").value),b=Number(document.getElementById("hw-blockkb").value),direct=Number(document.getElementById("hw-direct").value);if(d<=0||b<=0||!Number.isInteger(direct)||direct<0)return out("hw-fat-out","ตรวจค่า disk, block และ direct blocks");let blocks=d*2**30/(b*2**10),fat=blocks*4,entries=b*1024/4,max=(direct+entries)*b*1024;out("hw-fat-out",`Disk blocks: <b>${blocks.toLocaleString()}</b><br>FAT size: ${fmtBytes(fat)}<br>Single indirect entries: ${entries.toLocaleString()}<br>Inode file size สูงสุด: <b>${fmtBytes(max)}</b> (${direct+entries} data blocks)`)};
-  document.getElementById("hw-run-disk").onclick=()=>{try{let req=nums(document.getElementById("hw-requests").value),start=Number(document.getElementById("hw-start").value),algo=document.getElementById("hw-disk-algo").value,dir=document.getElementById("hw-dir").value;if(!req.length||req.some(x=>!Number.isInteger(x)||x<0)||!Number.isInteger(start)||start<0)throw Error("Requests และ start ต้องเป็นจำนวนเต็มไม่ติดลบ");let a=req.map((v,i)=>({v,i})),order=[];if(algo==="fcfs")order=a;else if(algo==="sstf"){let c=start;while(a.length){a.sort((x,y)=>Math.abs(x.v-c)-Math.abs(y.v-c)||x.i-y.i);let z=a.shift();order.push(z);c=z.v}}else{let side=x=>dir==="up"?x.v>=start:x.v<=start;order=[...a.filter(side).sort((x,y)=>dir==="up"?x.v-y.v:y.v-x.v),...a.filter(x=>!side(x)).sort((x,y)=>dir==="up"?y.v-x.v:x.v-y.v)]}let path=[start,...order.map(x=>x.v)],moves=path.slice(1).reduce((s,x,i)=>s+Math.abs(x-path[i]),0);out("hw-disk-out",`เส้นทาง: ${path.join(" → ")}<br>Arm movement รวม: <b>${moves}</b> cylinders`)}catch(e){out("hw-disk-out",e.message)}};
-  document.getElementById("hw-run-free").onclick=()=>{let gb=Number(document.getElementById("hw-freegb").value),kb=Number(document.getElementById("hw-freekb").value);if(gb<=0||kb<=0)return out("hw-free-out","ขนาด disk และ block ต้องเป็นค่าบวก");let blocks=gb*2**30/(kb*2**10),per=Math.floor(kb*1024/4)-1,list=Math.ceil(blocks/per),bitmap=Math.ceil(Math.ceil(blocks/8)/(kb*1024));out("hw-free-out",`Disk blocks: ${blocks.toLocaleString()}<br>Linked list: ${list.toLocaleString()} blocks (${per} entries ต่อ list block)<br>Bitmap: ${bitmap.toLocaleString()} blocks`)};
 }
 function fmtBytes(n){for(const[d,u]of[[2**30,"GB"],[2**20,"MB"],[2**10,"KB"]])if(n>=d)return `${(n/d).toFixed(2)} ${u}`;return `${n} bytes`}
 
