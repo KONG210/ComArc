@@ -1,6 +1,6 @@
 # OS Lecture 4 · Memory Management
 
-> 🎯 **ฝึกบทนี้:** [แบบฝึกหัด](#os-4-quiz) · [ข้อสอบจำลอง OS ทั้ง 5 บท](#exam:os) · [สรุปย่อก่อนสอบ](#os-4-quick)
+> 🎯 **ฝึกบทนี้:** [ฝึกตอบข้อเขียน](#os-4-essay) · [ฝึกข้อเขียนทุกบท](#essay) · [สรุปย่อก่อนสอบ](#os-4-quick)
 
 > 📌 ITDS211 · ส่วน OS · 10 Nov 2026 · อ้างอิงหลักตามหนังสือ Tanenbaum (Modern Operating Systems)
 > 🖼️ สไลด์ที่เป็นรูป (memory hierarchy, 3 วิธีจัด memory, swapping, bitmap/list, ตัวอย่าง paging, page table, multilevel, inverted, clock, aging, working set, ตารางสรุป) ยังไม่มีรูปประกอบ ตัวเลขในตัวอย่าง paging อธิบายตามรูปมาตรฐานของ Tanenbaum ที่ตรงกับตัวเลขในสไลด์

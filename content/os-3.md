@@ -1,6 +1,6 @@
 # OS Lecture 3 · CPU (Process) Scheduling
 
-> 🎯 **ฝึกบทนี้:** [แบบฝึกหัด](#os-3-quiz) · [ข้อสอบจำลอง OS ทั้ง 5 บท](#exam:os) · [สรุปย่อก่อนสอบ](#os-3-quick)
+> 🎯 **ฝึกบทนี้:** [ฝึกตอบข้อเขียน](#os-3-essay) · [ฝึกข้อเขียนทุกบท](#essay) · [สรุปย่อก่อนสอบ](#os-3-quick)
 
 > 📌 ITDS211 · ส่วน OS · 24 Sep 2026 · ตัวอย่างตัวเลขทั้งหมดมาจากสไลด์ ส่วน Gantt chart วาดใหม่ให้ตรงกับตัวเลข
 > 🖼️ สไลด์ที่เป็นรูป (CPU/I/O burst, CPU-bound vs I/O-bound, ภาพ MLFQ, Windows priority classes) ยังไม่มีรูปประกอบ

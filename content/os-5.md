@@ -1,6 +1,6 @@
 # OS Lecture 5 · File Systems
 
-> 🎯 **ฝึกบทนี้:** [แบบฝึกหัด](#os-5-quiz) · [ข้อสอบจำลอง OS ทั้ง 5 บท](#exam:os) · [สรุปย่อก่อนสอบ](#os-5-quick)
+> 🎯 **ฝึกบทนี้:** [ฝึกตอบข้อเขียน](#os-5-essay) · [ฝึกข้อเขียนทุกบท](#essay) · [สรุปย่อก่อนสอบ](#os-5-quick)
 
 > 📌 ITDS211 · ส่วน OS · 12 Nov 2026
 > 🖼️ สไลด์ที่เป็นรูป (file extensions, file structures, binary file format, ตัวอย่าง attributes, directory trees, Windows ACL, layout, layers, open/read, allocation diagrams, i-node, links) ยังไม่มีรูปประกอบ คำอธิบายส่วนรูปเขียนตามเนื้อหามาตรฐานของ Tanenbaum/Silberschatz ที่สไลด์อ้างถึง

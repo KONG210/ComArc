@@ -1,6 +1,6 @@
 # OS Lecture 1 · Introduction to Operating Systems
 
-> 🎯 **ฝึกบทนี้:** [แบบฝึกหัด](#os-1-quiz) · [ข้อสอบจำลอง OS ทั้ง 5 บท](#exam:os) · [สรุปย่อก่อนสอบ](#os-1-quick)
+> 🎯 **ฝึกบทนี้:** [ฝึกตอบข้อเขียน](#os-1-essay) · [ฝึกข้อเขียนทุกบท](#essay) · [สรุปย่อก่อนสอบ](#os-1-quick)
 
 > 📌 ITDS211 Computer Architecture and Operating Systems · ส่วน OS · รศ.ดร.สุดสงวน งามสุริยโรจน์ · 3 Sep 2026
 > 🖼️ สไลด์ที่เป็นรูปล้วน (Class Schedule, Simplified Computer Architecture, How an instruction is run, OS as an interface, ประวัติ PC/มือถือ, OS Zoo) ยังไม่มีรูปประกอบในหน้านี้ จะเติมเมื่อได้รูปเพิ่ม

@@ -730,11 +730,12 @@ a.chap:hover .num{background:var(--c1)}
 @media(max-width:760px){.hw-grid{grid-template-columns:1fr}}
 
 </style>
+<link rel="stylesheet" href="ui.css?v=3">
 
 <header class="top"><div class="wrap">
   <a class="brand" href="#"><span class="logo">CA</span>สมุดติว ComArc</a>
   <nav class="crumbs" id="crumbs" aria-label="ตำแหน่ง"></nav>
-  <div class="tools"><a class="tool" href="#search" data-t="search"><span class="ic">⌕</span><span class="tx">ค้นหา</span></a><a class="tool" href="#hwcalc" data-t="calc"><span class="ic">∑</span><span class="tx">เครื่องคิดเลข</span></a><a class="tool" href="#essay"><span class="ic">✎</span><span class="tx">ข้อเขียน</span></a><a class="tool" href="#notes" data-t="notes"><span class="ic">✐</span><span class="tx">โน้ต</span></a><button class="tool" id="theme" aria-label="สลับธีม"><span class="ic" id="thIc">🌓</span></button></div>
+  <div class="tools"><a class="tool" href="#arch" data-t="arch"><span class="ic">▤</span><span class="tx">บทเรียน</span></a><a class="tool" href="#search" data-t="search"><span class="ic">⌕</span><span class="tx">ค้นหา</span></a><a class="tool" href="#hwcalc" data-t="hwcalc"><span class="ic">∑</span><span class="tx">เครื่องคิดเลข</span></a><a class="tool" href="#essay" data-t="essay"><span class="ic">✎</span><span class="tx">ข้อเขียน</span></a><a class="tool" href="#notes" data-t="notes"><span class="ic">✐</span><span class="tx">โน้ต</span></a><button class="tool" id="theme" aria-label="สลับธีม"><span class="ic" id="thIc">🌓</span></button></div>
 </div><div class="readbar" id="readbar"></div></header>
 <main class="wrap" id="app"><div class="loading"><i></i><i></i><i></i></div></main>
 <button class="fab" id="fab" aria-label="กลับขึ้นด้านบน">↑</button>
@@ -776,7 +777,24 @@ function countUp(el, to){
   requestAnimationFrame(step);
 }
 
-function renderHome(){setCrumbs([]);const all=SUBJECTS.flatMap(s=>s.chapters.filter(c=>c.st==="ready"));const done=all.filter(c=>isRead(c.id)).length,pct=all.length?Math.round(done/all.length*100):0;app.innerHTML=`<section class="hero pop"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><div><span class="eyebrow">ITDS211 · FINAL REVIEW</span><h1>สมุดติว Computer Architecture &amp; OS</h1><p>สรุป Lecture 1–7 พร้อมเครื่องคิดเลขตามการบ้านและแนวฝึกข้อเขียน</p><div class="heroActs"><a class="btn pri" href="#os-1">เริ่มอ่านบทที่ 1 →</a><a class="btn" href="#hwcalc">เครื่องคิดเลขตามการบ้าน</a><a class="btn" href="#essay">ฝึกข้อเขียน</a></div></div><div class="stats"><div class="stat"><b>${all.length}</b><small>บทเรียนจากเอกสาร</small></div><div class="stat"><b>5</b><small>หัวข้อเครื่องคิดเลข</small></div><div class="stat wide"><span class="ring" style="--p:${pct}" data-v="${pct}%"></span><small>อ่านแล้ว <b style="display:inline;font-size:inherit">${done}</b> จาก ${all.length} บท</small></div></div></section><div class="shelfHead"><h2>Computer Architecture &amp; Operating Systems</h2><span>Lecture 1–7 · ITDS211</span></div><div class="shelf">${card("arch",0,"ITDS211")}</div><div class="modes4"><a class="mtile pop" href="#hwcalc"><span class="mi">∑</span><div><b>เครื่องคิดเลขตามการบ้าน</b><small>CPU scheduling · paging · file system · disk / free space</small></div></a><a class="mtile pop" href="#essay"><span class="mi">✎</span><div><b>ข้อเขียน</b><small>เขียนคำตอบเองก่อน แล้วค่อยเปิดแนวคำตอบ</small></div></a></div><div class="shelfHead"><h2>แนวอ่านแนะนำ</h2><span>ตามลำดับเนื้อหา</span></div><div class="chapters n4">${SUBJECTS[0].chapters.map((c,i)=>`<a class="chap pop" style="--i:${i}" href="#${c.id}"><span class="num">${c.num}</span><span><b>${c.title}</b><small>${c.sub}</small></span></a>`).join("")}</div>`;}
+const UI_ICONS = {
+ book:'<path d="M4 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-3H4z"/><path d="M13 7a3 3 0 0 1 3-3h5v14h-4a4 4 0 0 0-4 3"/>',
+ calc:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 10h2m4 0h2M8 14h2m4 0h2M8 18h2m4 0h2"/>',
+ pen:'<path d="m15 4 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14z"/>',
+ tip:'<path d="M9 18h6m-5 3h4M8 14a7 7 0 1 1 8 0c-1 1-1 2-1 4H9c0-2 0-3-1-4Z"/>'
+};
+const uiIcon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${UI_ICONS[name]||UI_ICONS.book}</svg>`;
+function lessonTiles(essay=false){
+ return SUBJECTS[0].chapters.map((c,i)=>`<a class="lesson-card ${isRead(c.id)?'read':''}" href="#${c.id}${essay?'-essay':''}"><span class="lesson-index">${String(i+1).padStart(2,'0')}</span><span class="lesson-copy"><h3>${esc(c.title)}</h3><p>${essay?'เขียนคำตอบด้วยตัวเอง แล้วเปิดแนวคำตอบเพื่อตรวจทาน':esc(c.sub)}</p></span><span class="lesson-arrow" aria-hidden="true">${isRead(c.id)&&!essay?'✓':'↗'}</span></a>`).join('');
+}
+function renderHome(){
+ setCrumbs([]);
+ const all=SUBJECTS[0].chapters,done=all.filter(c=>isRead(c.id)).length,pct=Math.round(done/all.length*100),next=all.find(c=>!isRead(c.id))||all[0];
+ app.innerHTML=`<section class="welcome"><div><div class="kicker">ITDS211 / YOUR STUDY SPACE</div><h1>เข้าใจทีละบท<br><span>พร้อมสอบไปด้วยกัน</span></h1><p>Computer Architecture &amp; Operating Systems<br>สรุปที่อ่านรู้เรื่อง ฝึกคำนวณเป็นขั้นตอน และทบทวนด้วยข้อเขียน</p><div class="welcome-actions"><a class="btn pri" href="#${next.id}">${done?'อ่านต่อ · '+next.num:'เริ่มอ่านบทที่ 1'} <span class="btn-arrow" aria-hidden="true">→</span></a><a class="btn" href="#essay">ฝึกตอบข้อเขียน</a></div></div><div class="progress-card"><div class="progress-top"><span>ความคืบหน้าของคุณ</span><b>${pct}%</b></div><div class="progress-track" role="progressbar" aria-label="ความคืบหน้าการอ่าน" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div><small>อ่านจบแล้ว ${done} จาก 7 บท · ทำเครื่องหมายได้ในแต่ละบท</small><div class="progress-stats"><span><b>07</b> บทเรียน</span><span><b>05</b> เครื่องคิดเลข</span></div></div></section>
+ <div class="section-heading"><div><h2>วันนี้อยากทบทวนแบบไหน?</h2><p>เลือกวิธีที่เหมาะกับสิ่งที่กำลังอ่าน</p></div></div>
+ <div class="mode-grid"><a class="mode-card" href="#arch"><span class="mode-icon">${uiIcon('book')}</span><span><h3>อ่านสรุปบทเรียน</h3><p>อ่านละเอียด หรือทวนแบบย่อก่อนสอบ</p></span><span class="arrow" aria-hidden="true">↗</span></a><a class="mode-card" href="#hwcalc"><span class="mode-icon">${uiIcon('calc')}</span><span><h3>ฝึกคำนวณ</h3><p>เปลี่ยนค่าจากการบ้าน แล้วดูผลลัพธ์</p></span><span class="arrow" aria-hidden="true">↗</span></a><a class="mode-card" href="#essay"><span class="mode-icon">${uiIcon('pen')}</span><span><h3>ฝึกตอบข้อเขียน</h3><p>ลองเขียนก่อน แล้วเช็กแนวคำตอบ</p></span><span class="arrow" aria-hidden="true">↗</span></a></div>
+ <div class="section-heading"><div><h2>บทเรียนทั้งหมด</h2><p>เรียงจากพื้นฐานไปจนถึงการจัดการทรัพยากร</p></div><a href="#arch">ดูภาพรวมวิชา →</a></div><div class="lesson-grid">${lessonTiles()}</div><div class="study-tip">${uiIcon('tip')}<span><strong>อ่าน → ลองทำ → อธิบายด้วยคำของตัวเอง</strong><br>หลังอ่านแต่ละบท ลองตอบข้อเขียนโดยไม่เปิดสรุป แล้วค่อยกลับมาเช็กส่วนที่ยังไม่มั่นใจ</span></div>`;
+}
 function card(id, i, grp){
   const s = SUBJECTS.find(x => x.id === id);
   const ready = s.chapters.filter(c => c.st === "ready").length, total = s.chapters.length;
@@ -868,7 +886,7 @@ async function renderChapter(hit, mode){
   }
   const list = s.chapters.filter(x => x.st === "ready"), ri = list.findIndex(x => x.id === c.id);
   const prev = list[ri - 1], next = list[ri + 1], q = mode === "quick" ? "-quick" : mode === "quiz" ? "-quiz" : mode === "essay" ? "-essay" : "";
-  app.innerHTML = `<div style="${cv(s)}">
+  app.innerHTML = `<div style="${cv(s)}"><div class="lesson-heading"><div class="kicker">ITDS211 / LECTURE ${c.num.replace("L", "")}</div><h1>${esc(c.title)}</h1><p>${esc(c.sub)}</p></div>
     <div class="chapHead">
       <div class="tabs" role="tablist" aria-label="รูปแบบสรุป"><span class="ind" id="ind"></span>
         <button role="tab" aria-selected="${mode === "detail"}" data-go="#${c.id}">สรุปละเอียด</button>
@@ -886,13 +904,17 @@ async function renderChapter(hit, mode){
     ${quiz ? `<div class="quiz" id="quiz"></div>` : `<div class="reader"><article class="doc" id="doc">${html}</article><aside class="toc" id="toc"></aside></div>`}
     <nav class="pager">${prev ? `<a href="#${prev.id}${q}"><small>← บทก่อนหน้า</small>${prev.num} ${esc(prev.title)}</a>` : ""}
       ${next ? `<a class="next" href="#${next.id}${q}"><small>บทถัดไป →</small>${next.num} ${esc(next.title)}</a>` : ""}</nav></div>`;
-  // sliding tab indicator
-  const tabs = app.querySelector(".tabs"), ind = document.getElementById("ind");
-  const place = () => { const b = tabs.querySelector('[aria-selected="true"]'); ind.style.width = b.offsetWidth + "px"; ind.style.transform = `translateX(${b.offsetLeft - 5}px)`; };
-  place();
-  tabs.querySelectorAll("button").forEach(b => b.onclick = () => {
-    tabs.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x === b)); place();
-    setTimeout(() => { location.hash = b.dataset.go; }, reduce ? 0 : 260);
+  const tabs = app.querySelector(".tabs");
+  tabs.querySelectorAll("button").forEach((b,i) => {
+    b.tabIndex = b.getAttribute("aria-selected") === "true" ? 0 : -1;
+    b.onclick = () => { location.hash = b.dataset.go; };
+    b.onkeydown = e => {
+      if (!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
+      e.preventDefault();
+      const buttons = [...tabs.querySelectorAll("button")];
+      const next = e.key === "Home" ? 0 : e.key === "End" ? buttons.length-1 : (i + (e.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
+      buttons[next].focus(); buttons[next].click();
+    };
   });
   const mr = document.getElementById("markRead");
   mr.onclick = () => {
@@ -902,6 +924,19 @@ async function renderChapter(hit, mode){
   };
   if (quiz){ renderQuiz(quiz, c, s); window.scrollTo(0, 0); return; }
   const doc = document.getElementById("doc");
+  if (mode === "essay") doc.querySelectorAll("textarea").forEach((field, i) => {
+    const key = "comarc-essay-" + c.id + "-" + i;
+    field.value = store.get(key, "");
+    field.setAttribute("aria-label", `ร่างคำตอบข้อ ${i + 1}`);
+    const status = document.createElement("small"); status.className = "draft-status";
+    status.setAttribute("role", "status");
+    status.textContent = field.value ? "บันทึกร่างคำตอบในเครื่องนี้แล้ว" : "พิมพ์คำตอบได้เลย · บันทึกอัตโนมัติในเครื่องนี้";
+    field.after(status);
+    field.oninput = () => {
+      try { localStorage.setItem(key, JSON.stringify(field.value)); status.textContent = "บันทึกร่างคำตอบในเครื่องนี้แล้ว"; }
+      catch { status.textContent = "บันทึกไม่สำเร็จ กรุณาคัดลอกคำตอบเก็บไว้"; }
+    };
+  });
   doc.querySelectorAll("table").forEach(t => { const w = document.createElement("div"); w.className = "tbl"; t.replaceWith(w); w.appendChild(t); });
   doc.querySelectorAll("a[href^='http']").forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
   doc.querySelectorAll("blockquote").forEach(b => {
@@ -1133,7 +1168,7 @@ async function buildIndex(){
 let pendingSec = null;
 function renderSearch(){
   setCrumbs([{t:"ค้นหา"}]);
-  app.innerHTML = `<div class="phead"><div><h1>ค้นหา</h1><p>พิมพ์คำที่อยากหา เช่น JWT, VLSM, cohesion, cron</p></div></div>
+  app.innerHTML = `<div class="phead"><div><h1>ค้นหา</h1><p>ค้นหาคำสำคัญในบทเรียน เช่น process, paging, semaphore หรือ deadlock</p></div></div>
     <div class="sbox"><input id="q" type="search" placeholder="ค้นหาในทุกบท…" autocomplete="off" aria-label="ค้นหา"></div><div class="hits" id="hits"></div>`;
   const inp = document.getElementById("q"), hits = document.getElementById("hits");
   let saved = ""; try{ saved = sessionStorage.getItem("dst-q") || ""; }catch(e){}
@@ -2687,8 +2722,8 @@ addEventListener("scroll", onScroll, {passive:true});
 fab.onclick = () => scrollTo({top:0, behavior: reduce ? "auto" : "smooth"});
 
 function renderEssay(){
-  setCrumbs([{t:"ข้อเขียน"}]);
-  app.innerHTML=`<section class="hero pop"><div><span class="eyebrow">ITDS211 · WRITTEN EXAM</span><h1>ฝึกตอบข้อเขียน</h1><p>ลองเขียนคำตอบก่อน แล้วเปิดแนวคำตอบและเกณฑ์เช็กด้วยตนเอง</p></div></section><div class="shelfHead"><h2>เลือกบทฝึก</h2><span>มีโจทย์ครบ Lecture 1–7</span></div><div class="chapters n4">${SUBJECTS[0].chapters.map(c=>`<a class="chap pop" href="#${c.id}-essay"><span class="num">${c.num}</span><span><b>${c.title}</b><small>โจทย์เขียนตอบ · เฉลยซ่อนอยู่ในแต่ละข้อ</small></span></a>`).join("")}</div>`;
+ setCrumbs([{t:"ข้อเขียน"}]);
+ app.innerHTML=`<div class="page-heading"><div class="kicker">PRACTICE / WRITTEN EXAM</div><h1>ฝึกอธิบาย ให้เข้าใจจริง</h1><p>เลือกบท ลองเขียนคำตอบด้วยตัวเอง แล้วค่อยเปิดแนวคำตอบ · ร่างคำตอบจะบันทึกในเบราว์เซอร์เครื่องนี้</p></div><div class="lesson-grid">${lessonTiles(true)}</div><div class="study-tip">${uiIcon('pen')}<span><strong>ตอบให้ครบ 3 ส่วน</strong><br>เริ่มจากความหมาย อธิบายกลไก แล้วให้ตัวอย่างหรือแสดงวิธีคำนวณประกอบ</span></div>`;
 }
 function renderHomeworkCalc(){
   setCrumbs([{t:"เครื่องคิดเลข"}]);
@@ -2702,9 +2737,74 @@ P5,2,3</textarea></label><label class="fld">Algorithm<select id="hw-sched" class
   <section class="panel"><h2>FAT / inode · HW4</h2><label class="fld">Disk size (GB)<input id="hw-diskgb" class="cin" type="number" value="128"></label><label class="fld">Block size (KB)<input id="hw-blockkb" class="cin" type="number" value="4"></label><label class="fld">Direct blocks<input id="hw-direct" class="cin" type="number" value="10"></label><button class="btn pri" id="hw-run-fat">คำนวณ</button><div id="hw-fat-out" class="hwout"></div></section>
   <section class="panel"><h2>Disk arm · HW5</h2><label class="fld">Requests<input id="hw-requests" class="cin" value="8,1,33,16,28,9,12"></label><label class="fld">Start<input id="hw-start" class="cin" type="number" value="8"></label><label class="fld">Algorithm<select id="hw-disk-algo" class="cin"><option value="fcfs">FCFS</option><option value="sstf">Shortest Seek First</option><option value="elevator">Elevator</option></select></label><label class="fld">Elevator direction<select id="hw-dir" class="cin"><option value="up">ขึ้นก่อน</option><option value="down">ลงก่อน</option></select></label><button class="btn pri" id="hw-run-disk">คำนวณ movement</button><div id="hw-disk-out" class="hwout"></div></section>
   <section class="panel"><h2>Free-space · HW5</h2><label class="fld">Disk size (GB)<input id="hw-freegb" class="cin" type="number" value="256"></label><label class="fld">Block size (KB)<input id="hw-freekb" class="cin" type="number" value="4"></label><button class="btn pri" id="hw-run-free">เปรียบเทียบ</button><div id="hw-free-out" class="hwout"></div></section></div>`;
-  const out=(id,html)=>document.getElementById(id).innerHTML=`<div class="panel">${html}</div>`;
+  const panels = [...app.querySelectorAll(".hw-grid > .panel")];
+  const names = ["CPU Scheduling", "Paging", "FAT / inode", "Disk Scheduling", "Free Space"];
+  const homework = ["HW2", "HW3", "HW4", "HW5", "HW5"];
+  const descriptions = ["กำหนด burst และ priority ของแต่ละ process · ทุก process มาถึงเวลา 0", "แปล virtual address และเปรียบเทียบ page replacement บน 3 frames", "หาขนาด FAT และขนาดไฟล์สูงสุดของ inode แบบ direct + single indirect", "เรียงลำดับคำขอและคำนวณระยะทางที่หัวอ่านเคลื่อนที่", "เปรียบเทียบพื้นที่สำหรับเก็บ free list กับ bitmap"];
+  const switcher = document.createElement("nav"); switcher.className = "calc-switch";
+  switcher.setAttribute("aria-label", "เลือกเครื่องคิดเลข");
+  switcher.innerHTML = names.map((name,i)=>`<button type="button" aria-pressed="${i===0}" aria-controls="calc-panel-${i}" data-calc="${i}">${name}<small>${homework[i]}</small></button>`).join("");
+  app.querySelector(".hw-grid").before(switcher);
+  panels.forEach((panel, i) => {
+    panel.id = "calc-panel-" + i;
+    const heading = panel.querySelector("h2");
+    const intro = panel.querySelector(":scope > p"); if(intro) intro.remove();
+    heading.remove();
+    const outputs = [...panel.querySelectorAll(".hwout")];
+    outputs.forEach(output=>output.remove());
+    const fields = document.createElement("div"); fields.className = "calc-fields";
+    while(panel.firstChild) fields.appendChild(panel.firstChild);
+    fields.querySelectorAll("small").forEach(note=>note.classList.add("calc-note"));
+    const head = document.createElement("div"); head.className = "calc-card-head";
+    head.innerHTML = `<h2>${names[i]} <span style="font:11px var(--mono);color:var(--muted);margin-left:7px">${homework[i]}</span></h2><p>${descriptions[i]}</p>`;
+    const layout = document.createElement("div"); layout.className = "calc-layout";
+    const results = document.createElement("div"); results.className = "result-area";
+    outputs.forEach((output,n)=>{const label=document.createElement("div");label.className="result-label";label.textContent=i===1?(n===0?"ผลการแปล Address":"ผล Page Replacement"):"ผลลัพธ์การคำนวณ";results.appendChild(label);output.setAttribute("aria-live","polite");results.appendChild(output);});
+    layout.append(fields,results);panel.append(head,layout);panel.hidden=i!==0;
+  });
+  switcher.querySelectorAll("button").forEach(button=>button.onclick=()=>{
+    const index=Number(button.dataset.calc);
+    panels.forEach((panel,i)=>panel.hidden=i!==index);
+    switcher.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",i===index));
+  });
+  const scheduler=document.getElementById("hw-sched"),quantum=document.getElementById("hw-q");
+  const updateQuantum=()=>{ quantum.disabled=scheduler.value!=="rr"; quantum.closest("label").hidden=scheduler.value!=="rr"; };
+  scheduler.onchange=updateQuantum;updateQuantum();
+  const diskAlgorithm=document.getElementById("hw-disk-algo"),direction=document.getElementById("hw-dir");
+  const updateDirection=()=>{direction.closest("label").hidden=diskAlgorithm.value!=="elevator";};
+  diskAlgorithm.onchange=updateDirection;updateDirection();
+  const out=(id,html)=>{
+    const target=document.getElementById(id);
+    target.innerHTML=`<div class="panel">${html.split("<br>").map(line=>`<div class="result-line">${line}</div>`).join("")}</div>`;
+    if(innerWidth<=800)target.scrollIntoView({behavior:reduce?"instant":"smooth",block:"center"});
+  };
+
   const nums=x=>x.trim().split(/[\s,;]+/).filter(Boolean).map(Number), escPid=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
-  document.getElementById("hw-run-sched").onclick=()=>{try{let rows=document.getElementById("hw-procs").value.trim().split(/\n+/).map((line,i)=>{let [pid,b,p]=line.split(/[\s,;]+/);return{pid,b:Number(b),p:Number(p),i}});if(!rows.length||rows.some(x=>!x.pid||x.b<=0||!Number.isFinite(x.b)||!Number.isInteger(x.p)))throw Error("ตรวจ PID, burst และ priority");let algo=document.getElementById("hw-sched").value,q=Number(document.getElementById("hw-q").value),seq=[],t=0,finish={};const add=(x,d)=>{seq.push(`${escPid(x.pid)} (${t}–${t+d})`);t+=d;if(x.rem!==undefined)x.rem-=d;if(!x.rem)finish[x.pid]=t};if(algo==="rr"){if(!Number.isInteger(q)||q<1)throw Error("Quantum ต้องเป็นจำนวนเต็มบวก");let Q=rows.map(x=>({...x,rem:x.b}));while(Q.length){let x=Q.shift();add(x,Math.min(q,x.rem));if(x.rem>0)Q.push(x)}}else{let a=[...rows];if(algo==="sjf")a.sort((x,y)=>x.b-y.b||x.i-y.i);if(algo==="priority")a.sort((x,y)=>x.p-y.p||x.i-y.i);a.forEach(x=>add(x,x.b))}let vals=rows.map(x=>({pid:x.pid,tat:finish[x.pid],wait:finish[x.pid]-x.b}));out("hw-sched-out",`<b>Gantt:</b> ${seq.join(" → ")}<br>Turnaround เฉลี่ย: ${(vals.reduce((s,x)=>s+x.tat,0)/vals.length).toFixed(2)} s · Waiting เฉลี่ย: ${(vals.reduce((s,x)=>s+x.wait,0)/vals.length).toFixed(2)} s<br>${vals.map(x=>`${escPid(x.pid)}: TAT ${x.tat}, wait ${x.wait}`).join(" · ")}`)}catch(e){out("hw-sched-out",e.message)}};
+  document.getElementById("hw-run-sched").onclick=()=>{
+    try{
+      const rows=document.getElementById("hw-procs").value.trim().split(/\n+/).map((line,i)=>{const [pid,b,p]=line.split(/[\s,;]+/);return{pid,b:Number(b),p:Number(p),i}});
+      if(!rows.length||rows.some(x=>!x.pid||x.b<=0||!Number.isFinite(x.b)||!Number.isInteger(x.p)))throw Error("ตรวจ PID, burst และ priority");
+      if(new Set(rows.map(x=>x.pid)).size!==rows.length)throw Error("PID แต่ละแถวต้องไม่ซ้ำกัน");
+      const algo=document.getElementById("hw-sched").value,q=Number(document.getElementById("hw-q").value),seq=[],finish={};let t=0;
+      const add=(x,d)=>{seq.push({pid:x.pid,start:t,end:t+d});t+=d;if(x.rem!==undefined)x.rem-=d;if(!x.rem)finish[x.pid]=t};
+      if(algo==="rr"){
+        if(!Number.isInteger(q)||q<1)throw Error("Quantum ต้องเป็นจำนวนเต็มบวก");
+        if(rows.reduce((n,x)=>n+Math.ceil(x.b/q),0)>10000)throw Error("จำนวนช่วงเวลามากเกินไป กรุณาเพิ่ม quantum หรือลด burst");
+        const queue=rows.map(x=>({...x,rem:x.b}));
+        while(queue.length){const x=queue.shift();add(x,Math.min(q,x.rem));if(x.rem>0)queue.push(x)}
+      }else{
+        const ordered=[...rows];
+        if(algo==="sjf")ordered.sort((x,y)=>x.b-y.b||x.i-y.i);
+        if(algo==="priority")ordered.sort((x,y)=>x.p-y.p||x.i-y.i);
+        ordered.forEach(x=>add(x,x.b));
+      }
+      const values=rows.map(x=>({pid:x.pid,tat:finish[x.pid],wait:finish[x.pid]-x.b}));
+      const average=key=>(values.reduce((sum,x)=>sum+x[key],0)/values.length).toFixed(2);
+      const target=document.getElementById("hw-sched-out");
+      target.innerHTML=`<div class="calc-metrics"><div class="calc-metric"><small>Average turnaround</small><strong>${average('tat')}<span>s</span></strong></div><div class="calc-metric"><small>Average waiting</small><strong>${average('wait')}<span>s</span></strong></div></div><div class="result-caption">Gantt chart · ลำดับการใช้ CPU</div><div class="gantt-flow">${seq.map(x=>`<span class="gantt-item">${escPid(x.pid)}<small>${x.start}–${x.end}</small></span>`).join("")}</div><div class="result-table"><table><thead><tr><th>Process</th><th>Turnaround</th><th>Waiting</th></tr></thead><tbody>${values.map(x=>`<tr><td>${escPid(x.pid)}</td><td>${x.tat} s</td><td>${x.wait} s</td></tr>`).join("")}</tbody></table></div>`;
+      if(innerWidth<=800)target.scrollIntoView({behavior:reduce?"instant":"smooth",block:"start"});
+    }catch(e){out("hw-sched-out",escPid(e.message))}
+  };
   document.getElementById("hw-translate").onclick=()=>{let va=Number(document.getElementById("hw-va").value);if(!Number.isInteger(va)||va<0||va>=65536)return out("hw-va-out","Virtual address ต้องอยู่ในช่วง 0–65535");let page=Math.floor(va/4096),offset=va%4096,table={0:[2,1],1:[1,1],2:[6,1],3:[0,1],4:[4,1],5:[3,1],6:[0,0],7:[0,0],8:[0,0],9:[5,1],10:[0,0],11:[7,1]};let v=table[page]||[0,0];out("hw-va-out",v[1]?`page ${page}, offset ${offset} → frame ${v[0]} → physical address = ${v[0]} × 4096 + ${offset} = <b>${v[0]*4096+offset}</b>`:`page ${page}, offset ${offset} → <b>page fault</b>`)};
   document.getElementById("hw-run-pages").onclick=()=>{try{let refs=nums(document.getElementById("hw-refs").value),algo=document.getElementById("hw-page-algo").value,F=Array(3).fill(null),age=Array(3).fill(0),R=Array(3).fill(0),q=[],faults=0;if(!refs.length||refs.some(x=>!Number.isInteger(x)||x<0))throw Error("ใส่ references เป็นจำนวนเต็ม");let lines=[];refs.forEach((v,t)=>{if(algo==="nru"&&t>0&&t%4===0)R=R.map(()=>0);let i=F.indexOf(v),hit=i>=0;if(hit){age[i]=t;R[i]=1}else{faults++;i=F.indexOf(null);if(i<0){if(algo==="fifo"){i=q.shift();q.push(i)}else if(algo==="lru")i=age.indexOf(Math.min(...age));else if(algo==="second"){while(R[q[0]]){R[q[0]]=0;q.push(q.shift())}i=q.shift();q.push(i)}else i=R.indexOf(0)>=0?R.indexOf(0):age.indexOf(Math.min(...age))}if((algo==="fifo"||algo==="second")&&!q.includes(i))q.push(i);F[i]=v;age[i]=t;R[i]=1}lines.push(`${v}: ${hit?"hit":"fault"} [${F.map(x=>x??"-").join(" ")}]`)});out("hw-pages-out",`Page faults: <b>${faults}</b> / ${refs.length}<br>${lines.join("<br>")}`)}catch(e){out("hw-pages-out",e.message)}};
   document.getElementById("hw-run-fat").onclick=()=>{let d=Number(document.getElementById("hw-diskgb").value),b=Number(document.getElementById("hw-blockkb").value),direct=Number(document.getElementById("hw-direct").value);if(d<=0||b<=0||!Number.isInteger(direct)||direct<0)return out("hw-fat-out","ตรวจค่า disk, block และ direct blocks");let blocks=d*2**30/(b*2**10),fat=blocks*4,entries=b*1024/4,max=(direct+entries)*b*1024;out("hw-fat-out",`Disk blocks: <b>${blocks.toLocaleString()}</b><br>FAT size: ${fmtBytes(fat)}<br>Single indirect entries: ${entries.toLocaleString()}<br>Inode file size สูงสุด: <b>${fmtBytes(max)}</b> (${direct+entries} data blocks)`)};
@@ -2715,8 +2815,9 @@ function fmtBytes(n){for(const[d,u]of[[2**30,"GB"],[2**20,"MB"],[2**10,"KB"]])if
 
 function route(){
   const h = location.hash.slice(1);
+  window.scrollTo({top:0, left:0, behavior:"instant"});
   readbar.style.width = "0";
-  document.querySelectorAll(".tool[data-t]").forEach(a => a.classList.toggle("on", a.dataset.t === h || (a.dataset.t === "code" && h.startsWith("code-")) || (a.dataset.t === "exam" && h.startsWith("exam:"))));
+  document.querySelectorAll(".tool[data-t]").forEach(a => a.classList.toggle("on", a.dataset.t === h || (a.dataset.t === "arch" && h.startsWith("os-") && !h.endsWith("-essay")) || (a.dataset.t === "essay" && h.endsWith("-essay")) || (a.dataset.t === "code" && h.startsWith("code-")) || (a.dataset.t === "exam" && h.startsWith("exam:"))));
   if (!h) return renderHome();
   if (h === "wrong") return renderWrong();
   if (h === "notes") return renderNotes();
@@ -2744,7 +2845,6 @@ function route(){
 }
 addEventListener("hashchange", route);
 updWrongCount();
-loadCode().catch(() => {});
 route();
 </script>
 
