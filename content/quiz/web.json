@@ -1,0 +1,2056 @@
+{
+ "web-09": [
+  {
+   "q": "ข้อใดอธิบาย Node.js ได้ถูกต้องที่สุด",
+   "c": [
+    "ภาษาโปรแกรมใหม่ที่ใช้แทน JavaScript ทั้งหมด",
+    "JavaScript runtime แบบ asynchronous บน V8 engine",
+    "Framework สำหรับสร้างหน้าเว็บฝั่ง client",
+    "Web browser ที่ใช้รัน JavaScript โดยเฉพาะ"
+   ],
+   "a": 1,
+   "why": [
+    "Node.js ไม่ใช่ภาษาใหม่ ยังเป็น JavaScript แค่รันนอก browser ได้",
+    "ถูกต้อง: Node.js คือ asynchronous JavaScript runtime บน V8 ทำให้ JS รันฝั่ง server ได้",
+    "Node ทำงานฝั่ง server ไม่มี DOM/window",
+    "Node ไม่ใช่ browser"
+   ]
+  },
+  {
+   "q": "ถ้าเรียก fs.readFile (แบบ async) 3 ครั้งติดกันเพื่ออ่าน 3 ไฟล์ ผลลัพธ์จะพิมพ์ออกมาเป็นอย่างไร",
+   "c": [
+    "เรียงตามลำดับที่เรียกเสมอ",
+    "เรียงจากไฟล์เล็กไปใหญ่เสมอ",
+    "ลำดับไม่แน่นอน ไฟล์ไหนอ่านเสร็จก่อนพิมพ์ก่อน",
+    "โปรแกรม error เพราะอ่านพร้อมกันไม่ได้"
+   ],
+   "a": 2,
+   "why": [
+    "async ไม่รอกัน จึงไม่รับประกันลำดับ ถ้าต้องการลำดับต้องใช้ readFileSync หรือ nested callback",
+    "ไม่ได้ขึ้นกับขนาดไฟล์ตายตัว ขึ้นกับว่า I/O ตัวไหนเสร็จก่อน",
+    "ถูกต้อง: async ไม่บล็อก ทุกคำสั่งเริ่มพร้อมกัน ใครเสร็จก่อน callback ทำงานก่อน (สไลด์แสดงผลสลับกันทุกรอบ)",
+    "อ่านหลายไฟล์พร้อมกันได้ปกติ นี่คือข้อดีของ non-blocking"
+   ]
+  },
+  {
+   "q": "โค้ดนี้ทำให้ browser ค้างโหลดไม่จบ เพราะขาดอะไร",
+   "code": "http.createServer((req, res) => {\n  res.statusCode = 200;\n  res.setHeader('Content-Type','text/plain');\n  res.write('Hello');\n}).listen(8081);",
+   "c": [
+    "res.send()",
+    "res.end()",
+    "res.listen()",
+    "res.close()"
+   ],
+   "a": 1,
+   "why": [
+    "res.send() เป็นของ Express ไม่มีใน http module ล้วน",
+    "ถูกต้อง: ต้องเรียก res.end() เพื่อปิด response ไม่งั้น browser รอต่อไปเรื่อย ๆ",
+    "listen เป็นเมธอดของ server ไม่ใช่ res และเรียกไปแล้ว",
+    "res.close() ไม่ใช่เมธอดที่ใช้จบ response ใน http module"
+   ]
+  },
+  {
+   "q": "ไฟล์ hello.js มี module.exports.sayHi = sayHello; ไฟล์อื่น require('./hello') เป็นตัวแปร eng จะเรียกฟังก์ชันอย่างไร",
+   "c": [
+    "eng.sayHello()",
+    "sayHi()",
+    "eng.sayHi()",
+    "eng()"
+   ],
+   "a": 2,
+   "why": [
+    "ชื่อที่ใช้เรียกคือชื่อที่ export (sayHi) ไม่ใช่ชื่อฟังก์ชันเดิม (sayHello)",
+    "ต้องเรียกผ่านตัวแปรที่ require มา เพราะตัวแปรใน module เป็น private",
+    "ถูกต้อง: export เป็น property ชื่อ sayHi จึงเรียก eng.sayHi()",
+    "eng() ใช้ได้ถ้า export ทั้ง module เป็นฟังก์ชัน (module.exports = fn) แต่ข้อนี้ export เป็น property"
+   ]
+  },
+  {
+   "q": "new URL('https://www.covid19.com:8080/p/a/t/h?country=TH&time=now') ค่า .host คืออะไร",
+   "c": [
+    "www.covid19.com",
+    "www.covid19.com:8080",
+    "8080",
+    "/p/a/t/h"
+   ],
+   "a": 1,
+   "why": [
+    "นี่คือ hostname (ไม่รวม port) แต่ host รวม port ด้วย",
+    "ถูกต้อง: host = hostname + port → www.covid19.com:8080",
+    "นี่คือ .port",
+    "นี่คือ .pathname"
+   ]
+  }
+ ],
+ "web-10": [
+  {
+   "q": "ฟอร์ม <form action=\"/form-get\" method=\"GET\"> มี input name=\"fname\" ฝั่ง server อ่านค่าอย่างไร",
+   "c": [
+    "req.body.fname",
+    "req.query.fname",
+    "req.params.fname",
+    "req.fname"
+   ],
+   "a": 1,
+   "why": [
+    "req.body ใช้กับ POST (ข้อมูลอยู่ใน body) ฟอร์มนี้ส่งแบบ GET",
+    "ถูกต้อง: GET ส่งข้อมูลใน URL เป็น query string (?fname=John) จึงอ่านด้วย req.query.fname",
+    "req.params ใช้กับ path parameter เช่น /student/:id",
+    "ไม่มี property แบบนี้"
+   ]
+  },
+  {
+   "q": "router.post('/form-post', ...) แต่ req.body เป็น undefined น่าจะลืมอะไร",
+   "c": [
+    "app.listen(3000) ไว้ท้ายไฟล์",
+    "app.use(express.static(\"public\"))",
+    "router.use(express.urlencoded({ extended: true }))",
+    "res.sendFile(path.join(__dirname, \"form.html\"))"
+   ],
+   "a": 2,
+   "why": [
+    "ถ้าลืม listen server จะไม่รันเลย ไม่ใช่แค่ body หาย",
+    "express.static ใช้เสิร์ฟไฟล์ CSS/รูป ไม่เกี่ยวกับ body",
+    "ถูกต้อง: POST ส่งข้อมูลใน body ต้องมี middleware express.urlencoded (หรือ express.json) แยกข้อมูลก่อน",
+    "sendFile ใช้ส่งไฟล์กลับ ไม่เกี่ยวกับการอ่าน body"
+   ]
+  },
+  {
+   "q": "app.use('/product', router1); และ router1.get('/add', ...) URL ที่เรียก route นี้คืออะไร",
+   "c": [
+    "/add",
+    "/product",
+    "/product/add",
+    "/add/product"
+   ],
+   "a": 2,
+   "why": [
+    "ต้องรวม mount path /product ด้วย",
+    "/product คือ router1.get('/') ไม่ใช่ /add",
+    "ถูกต้อง: URL จริง = mount path + path ใน router = /product/add",
+    "ลำดับผิด mount path มาก่อน"
+   ]
+  },
+  {
+   "q": "ต้องการให้ทุก path ที่ไม่ได้กำหนดตอบ 404 ควรเขียนอย่างไรและวางไว้ตรงไหน",
+   "c": [
+    "router.get(\"*\", 404 handler) วางไว้บนสุด",
+    "router.use(404 handler) วางไว้ท้ายสุด",
+    "app.listen(404) วางไว้ท้ายไฟล์",
+    "res.status(404) ใส่ใน route \"/\""
+   ],
+   "a": 1,
+   "why": [
+    "ถ้าวางบนสุด ทุก request จะโดนจับก่อนถึง route จริง",
+    "ถูกต้อง: router.use จับทุก method และ route ถูกเช็กตามลำดับ จึงต้องวางท้ายสุดให้จับเฉพาะ path ที่ไม่ตรงอะไรเลย",
+    "listen ใช้กำหนด port ไม่ใช่จัดการ 404",
+    "แบบนี้ทำให้หน้าแรกเป็น 404 ไม่ได้จัดการ path อื่น"
+   ]
+  },
+  {
+   "q": "ตั้ง app.use('/', express.static(path.join(__dirname,'public'))) แล้ว ไฟล์ public/images/a.png ใน HTML ต้องอ้างอย่างไร",
+   "c": [
+    "../public/images/a.png",
+    "public/images/a.png",
+    "/images/a.png",
+    "C:/project/public/images/a.png"
+   ],
+   "a": 2,
+   "why": [
+    "relative path แบบนี้ใช้ไม่ได้กับหน้าที่ส่งด้วย sendFile (สไลด์บอกว่า CSS/รูปไม่ขึ้น)",
+    "เมื่อตั้ง static ที่ public แล้ว path เริ่มจากใน public ไม่ต้องใส่คำว่า public",
+    "ถูกต้อง: static directory ถูก mount ที่ / จึงอ้างจากใน public ตรง ๆ → /images/a.png",
+    "absolute path ของเครื่องใช้ใน HTML ไม่ได้ browser เข้าถึงไม่ได้"
+   ]
+  }
+ ],
+ "web-11": [
+  {
+   "q": "ข้อใดสร้าง cookie ชื่อ tokenID ใน Express (ใช้ cookie-parser แล้ว)",
+   "c": [
+    "req.cookies('tokenID','abc')",
+    "res.cookie('tokenID','abc')",
+    "req.session.tokenID = 'abc'",
+    "res.setCookie('tokenID')"
+   ],
+   "a": 1,
+   "why": [
+    "req.cookies ใช้อ่าน cookie ที่ browser ส่งมา ไม่ใช่สร้าง",
+    "ถูกต้อง: res.cookie(name, value) สร้างและส่ง cookie ไปกับ response",
+    "นี่คือการสร้างตัวแปร session (เก็บฝั่ง server) ไม่ใช่ cookie",
+    "ไม่มีเมธอดนี้ใน Express"
+   ]
+  },
+  {
+   "q": "ความแตกต่างหลักระหว่าง cookie กับ session คืออะไร",
+   "c": [
+    "cookie เก็บที่ server, session เก็บที่ client",
+    "cookie เก็บที่ client, session เก็บที่ server",
+    "ทั้งคู่เก็บที่ server",
+    "ทั้งคู่เก็บที่ client"
+   ],
+   "a": 1,
+   "why": [
+    "สลับกัน: cookie อยู่ใน browser ส่วน session อยู่ที่ server",
+    "ถูกต้อง: cookie เก็บใน browser (client อ่าน/แก้ได้) ส่วน session เก็บที่ server แล้วให้ client ถือแค่ session ID",
+    "cookie อยู่ฝั่ง browser ไม่ได้อยู่ที่ server",
+    "session เก็บข้อมูลที่ server ไม่ได้อยู่ใน browser"
+   ]
+  },
+  {
+   "q": "ใน express-session ตัวเลือก saveUninitialized: true หมายถึงอะไร",
+   "c": [
+    "บันทึก session เฉพาะเมื่อข้อมูลถูกแก้",
+    "สร้าง session ให้ผู้ใช้ทุกคนแม้ยังไม่ได้ใช้",
+    "ใช้ข้อความลับในการ sign session ID",
+    "ลบ session ทั้งหมดเมื่อ server restart"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือ resave: false",
+    "ถูกต้อง: saveUninitialized: true = สร้าง session ให้ทุก user แม้ยังไม่ได้เก็บอะไร",
+    "นั่นคือ secret",
+    "ไม่ใช่ความหมายของตัวเลือกนี้ (session หายตอน restart เพราะ MemoryStore)"
+   ]
+  },
+  {
+   "q": "process.env.PORT ได้ค่า undefined ทั้งที่มี PORT=3000 ในไฟล์ .env สาเหตุที่น่าจะเป็นที่สุดคือ",
+   "c": [
+    "ลืม require('dotenv').config() ก่อนใช้",
+    "ตั้งชื่อไฟล์ว่า .env ถูกแล้วแต่ต้องเป็น .env.js",
+    "PORT ต้องเขียนเป็นตัวเล็ก",
+    "ต้อง npm install express ใหม่"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: dotenv ต้องถูก config ก่อน มันจึงโหลดค่าจาก .env เข้า process.env",
+    "ไฟล์ต้องชื่อ .env ถูกแล้ว ไม่ใช่ .env.js",
+    "ชื่อตัวแปรต้องตรงกันเท่านั้น ตัวใหญ่ใช้ได้ปกติ",
+    "express ไม่เกี่ยวกับการโหลด .env"
+   ]
+  },
+  {
+   "q": "หลัง INSERT ด้วย connection.query(sql, (error, results) => ...) ใช้อะไรดูจำนวนแถวที่เพิ่ม",
+   "c": [
+    "results.length",
+    "results.affectedRows",
+    "results.rows",
+    "error.count"
+   ],
+   "a": 1,
+   "why": [
+    "results.length ใช้กับ SELECT (จำนวนแถวที่ได้)",
+    "ถูกต้อง: INSERT/UPDATE/DELETE ดูจำนวนแถวที่เปลี่ยนด้วย results.affectedRows",
+    "mysql2 ไม่มี property นี้",
+    "error ใช้เช็กข้อผิดพลาด ไม่ได้นับแถว"
+   ]
+  }
+ ],
+ "web-12": [
+  {
+   "q": "ข้อใดเป็นข้อแตกต่างระหว่าง JSON กับ JavaScript object literal",
+   "c": [
+    "JSON เก็บได้เฉพาะตัวเลขและข้อความ",
+    "ชื่อ property ใน JSON ต้องอยู่ใน double quote",
+    "JSON เก็บ function ไว้ใน property ได้",
+    "JSON ไม่รองรับข้อมูลแบบ array"
+   ],
+   "a": 1,
+   "why": [
+    "JSON มี 6 ชนิด: Number, String, Boolean, Array, Object, null",
+    "ถูกต้อง: เช่น \"firstName\" และ JSON ทั้งก้อนเป็น string",
+    "JSON ไม่รองรับ function/method",
+    "JSON รองรับ array"
+   ]
+  },
+  {
+   "q": "ข้อใดเป็น REST constraint ที่เป็น optional",
+   "c": [
+    "Stateless",
+    "Cacheable",
+    "Uniform Interface",
+    "Code-On-Demand"
+   ],
+   "a": 3,
+   "why": [
+    "Stateless เป็นข้อบังคับ ทุก request ต้องมีข้อมูลครบ",
+    "Cacheable เป็นข้อบังคับ",
+    "Uniform Interface เป็นข้อบังคับและเป็นหัวใจของ REST",
+    "ถูกต้อง: Code-On-Demand (ให้ client ดาวน์โหลดโค้ดมารัน) เป็นข้อเดียวที่ optional"
+   ]
+  },
+  {
+   "q": "ข้อใดถูกต้องเกี่ยวกับ PUT และ POST",
+   "c": [
+    "POST idempotent แต่ PUT ไม่ใช่",
+    "PUT idempotent แต่ POST ไม่ใช่",
+    "ทั้งคู่ idempotent",
+    "ใช้ POST เมื่อ client เป็นคนกำหนด URI"
+   ],
+   "a": 1,
+   "why": [
+    "สลับกัน: POST ส่งซ้ำอาจสร้างข้อมูลซ้ำ จึงไม่ idempotent",
+    "ถูกต้อง: PUT ส่งซ้ำกี่ครั้งผลเหมือนครั้งเดียว ส่วน POST ส่งซ้ำอาจสร้างของใหม่ซ้ำ",
+    "POST ไม่ idempotent จึงไม่ใช่ทั้งคู่",
+    "กลับกัน: client กำหนด URI ใช้ PUT ส่วน server กำหนด URI ใช้ POST"
+   ]
+  },
+  {
+   "q": "ข้อมูลประเภทใด server อ่านได้ผ่าน HTTP header และถูกส่งไปกับทุก request อัตโนมัติ",
+   "c": [
+    "LocalStorage",
+    "sessionStorage",
+    "Cookies",
+    "ตัวแปร JavaScript"
+   ],
+   "a": 2,
+   "why": [
+    "LocalStorage อยู่ฝั่ง client เท่านั้น ไม่ถูกส่งไป server",
+    "sessionStorage ก็อยู่ฝั่ง client เท่านั้น",
+    "ถูกต้อง: cookie (~4KB) ถูกแนบไปกับทุก request ไป domain เดิม server จึงอ่านได้",
+    "ตัวแปร JS ไม่ถูกส่งไป server เอง"
+   ]
+  },
+  {
+   "q": "fetch(url) ได้ status 404 กลับมา จะเกิดอะไรขึ้น",
+   "c": [
+    "Promise reject และเข้า .catch ทันที",
+    "Promise resolve ปกติ ต้องเช็ก response.ok เอง",
+    "fetch ลองใหม่อัตโนมัติ",
+    "เบราว์เซอร์เปลี่ยนหน้าไป 404"
+   ],
+   "a": 1,
+   "why": [
+    "fetch reject เฉพาะตอนส่ง request ไม่ได้ (เช่น network ล่ม) ไม่ใช่ตอนได้ 404",
+    "ถูกต้อง: ได้ response กลับมาก็ resolve แล้ว ต้องเช็ก response.ok (true ถ้า 200–299) หรือ response.status เอง",
+    "fetch ไม่ retry เอง",
+    "fetch ไม่เปลี่ยนหน้าเว็บ"
+   ]
+  }
+ ],
+ "web-13": [
+  {
+   "q": "route.get('/student/:id', ...) จะอ่านค่า id จาก URL /student/4 อย่างไร",
+   "c": [
+    "req.body.id",
+    "req.query.id",
+    "req.params.id",
+    "req.id"
+   ],
+   "a": 2,
+   "why": [
+    "body ใช้กับข้อมูลที่ส่งใน body (POST/PUT/DELETE)",
+    "query ใช้กับ ?id=4 ไม่ใช่ /4",
+    "ถูกต้อง: :id ใน path เป็น route parameter อ่านด้วย req.params.id",
+    "ไม่มี property นี้"
+   ]
+  },
+  {
+   "q": "ใน RESTful Student WS การ Update ข้อมูลนักศึกษาใช้ HTTP method ใด",
+   "c": [
+    "GET",
+    "POST",
+    "PUT",
+    "DELETE"
+   ],
+   "a": 2,
+   "why": [
+    "GET ใช้ Read",
+    "POST ใช้ Create (INSERT)",
+    "ถูกต้อง: ตามตาราง CRUD ในสไลด์ Update = PUT",
+    "DELETE ใช้ลบ"
+   ]
+  },
+  {
+   "q": "หน้าเว็บที่ http://localhost:3100 เรียก API ที่ http://localhost:3000 แล้วโดนบล็อก เป็นเพราะอะไร",
+   "c": [
+    "คนละ protocol (http กับ https)",
+    "คนละ port จึงเป็นคนละ origin",
+    "API ต้องเรียกด้วย POST เท่านั้น",
+    "ลืมแนบ JWT ไปกับ request"
+   ],
+   "a": 1,
+   "why": [
+    "ทั้งคู่เป็น http เหมือนกัน",
+    "ถูกต้อง: ต่าง port = ต่าง origin ติด same-origin policy ต้องเปิด CORS ที่ server",
+    "method ไม่ใช่สาเหตุ",
+    "ถ้าลืม JWT จะได้ 401 ไม่ใช่ถูกบล็อกเรื่อง origin"
+   ]
+  },
+  {
+   "q": "JWT ประกอบด้วย 3 ส่วนตามลำดับข้อใด",
+   "c": [
+    "Header.Signature.Payload",
+    "Payload.Header.Signature",
+    "Header.Payload.Signature",
+    "Key.Value.Secret"
+   ],
+   "a": 2,
+   "why": [
+    "ลำดับผิด signature อยู่ท้าย",
+    "ลำดับผิด header มาก่อน",
+    "ถูกต้อง: xxxxx.yyyyy.zzzzz = Header.Payload.Signature",
+    "ไม่ใช่โครงสร้างของ JWT"
+   ]
+  },
+  {
+   "q": "middleware ตรวจ JWT ได้ token จาก header 'Authorization: Bearer abc.def.ghi' อย่างไร",
+   "c": [
+    "req.headers.authorization",
+    "req.headers.authorization.split(\" \")[1]",
+    "req.headers.authorization.split(\".\")[1]",
+    "req.body.authorization.token"
+   ],
+   "a": 1,
+   "why": [
+    "ได้ทั้งข้อความ \"Bearer abc.def.ghi\" ต้องตัด Bearer ออกก่อน",
+    "ถูกต้อง: split ด้วยช่องว่างแล้วเอาตัวที่ [1] ได้ตัว token",
+    "split ด้วยจุดจะได้แค่ส่วน payload ของ JWT",
+    "token ส่งมาทาง header ไม่ใช่ body"
+   ]
+  },
+  {
+   "q": "package ใดไม่อยู่ในรายการที่ต้องติดตั้งเพื่อสร้าง Student Web Service ตามสไลด์",
+   "c": [
+    "dotenv",
+    "express",
+    "mysql2",
+    "react"
+   ],
+   "a": 3,
+   "why": [
+    "ใช้อ่าน .env",
+    "ใช้สร้าง server",
+    "ใช้ต่อ MySQL",
+    "ถูกต้อง: สไลด์ใช้ dotenv, express, mysql2, nodemon"
+   ]
+  },
+  {
+   "q": "SQL ข้อใดถูกสำหรับ Update นักศึกษาด้วย placeholder สองตัว",
+   "c": [
+    "UPDATE student SET ? WHERE STU_ID = ? พร้อมส่ง [student, student_id]",
+    "UPDATE student SET ? WHERE STU_ID = ? พร้อมส่ง student",
+    "UPDATE student WHERE ? SET ?",
+    "UPDATE ? SET student"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: ? สองตัวต้องส่ง array ตามลำดับ",
+    "ขาดค่าตัวที่ 2",
+    "ลำดับ SQL ผิด",
+    "ไม่ใช่ SQL ที่ถูก"
+   ]
+  },
+  {
+   "q": "ถ้า POST /student โดยไม่ส่ง student มา service ตามสไลด์ตอบ status ใด",
+   "c": [
+    "200",
+    "400",
+    "401",
+    "404"
+   ],
+   "a": 1,
+   "why": [
+    "200 หมายถึงสำเร็จ แต่ข้อมูลไม่ครบจึงไม่ควรตอบสำเร็จ",
+    "ถูกต้อง: ไม่มี student ใน body = Bad Request โค้ดตอบ status 400 พร้อม 'Please provide student information'",
+    "401 ใช้เมื่อยืนยันตัวตน (token) ไม่ผ่าน ไม่ใช่ข้อมูลไม่ครบ",
+    "404 คือไม่พบ route/resource แต่ route POST /student มีอยู่"
+   ]
+  },
+  {
+   "q": "results.affectedRows ที่ส่งกลับหลัง INSERT หมายถึงอะไร",
+   "c": [
+    "จำนวนคอลัมน์",
+    "จำนวนแถวที่ได้รับผลกระทบ",
+    "id ของแถวใหม่",
+    "จำนวนแถวทั้งตาราง"
+   ],
+   "a": 1,
+   "why": [
+    "จำนวนคอลัมน์ไม่ได้อยู่ใน affectedRows",
+    "ถูกต้อง: INSERT 1 แถว → affectedRows = 1 (ใช้กับ INSERT/UPDATE/DELETE)",
+    "id ของแถวใหม่อยู่ใน results.insertId",
+    "affectedRows นับเฉพาะแถวที่คำสั่งนี้แก้ ไม่ใช่ทั้งตาราง"
+   ]
+  },
+  {
+   "q": "โปรแกรมใดในสไลด์ใช้ทดสอบ Web Service โดยส่ง request แบบต่างๆ ได้โดยไม่ต้องเขียนหน้าเว็บ",
+   "c": [
+    "Postman",
+    "nodemon",
+    "VSCode Debugger",
+    "phpMyAdmin"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: Postman สร้าง request ได้ทุก method ใส่ body JSON แล้วดู response ได้",
+    "nodemon แค่รีสตาร์ต server อัตโนมัติเมื่อแก้ไฟล์",
+    "VSCode Debugger ใช้หยุดดูโค้ดทีละบรรทัด ไม่ได้ส่ง request",
+    "phpMyAdmin ใช้จัดการฐานข้อมูล MySQL"
+   ]
+  },
+  {
+   "q": "ข้อใดไม่ทำให้เป็นคนละ origin",
+   "c": [
+    "ต่าง domain (a.com กับ b.com)",
+    "ต่าง port (:3000 กับ :3100)",
+    "ต่าง protocol (http กับ https)",
+    "ต่าง path (/a กับ /b)"
+   ],
+   "a": 3,
+   "why": [
+    "domain ต่าง = คนละ origin",
+    "port ต่าง = คนละ origin (เช่นกรณี 3100 กับ 3000)",
+    "protocol ต่าง = คนละ origin",
+    "ถูกต้อง: origin ดูแค่ protocol + domain + port ส่วน path ไม่นับ"
+   ]
+  },
+  {
+   "q": "ต้องการให้เฉพาะหน้าเว็บที่ http://localhost:3100 เรียก API ได้ ควรใช้ข้อใด",
+   "c": [
+    "app.use(cors())",
+    "app.use(cors({ origin: \"http://localhost:3100\" }))",
+    "app.use(cors({ methods: \"GET,POST\" }))",
+    "res.header(\"Access-Control-Allow-Methods\", \"GET\")"
+   ],
+   "a": 1,
+   "why": [
+    "เปิดให้ทุก origin",
+    "ถูกต้อง: กำหนด origin ใน corsOptions",
+    "กำหนดแค่ method ไม่ได้จำกัด origin (ทุก origin ยังเรียกได้)",
+    "กำหนด method ไม่ได้อนุญาต origin"
+   ]
+  },
+  {
+   "q": "jwt.sign({ email, userid }, process.env.SECRET, { expiresIn: '1h' }) — ส่วน { email, userid } คืออะไรใน JWT",
+   "c": [
+    "Header",
+    "Payload (claims)",
+    "Signature",
+    "Secret key"
+   ],
+   "a": 1,
+   "why": [
+    "Header เก็บชนิด token และอัลกอริทึม ซึ่งไลบรารีสร้างให้เอง",
+    "ถูกต้อง: object ตัวแรกของ jwt.sign คือ payload (claims) เช่น email, userid",
+    "Signature ถูกคำนวณให้อัตโนมัติจาก header + payload + secret",
+    "secret คือ argument ตัวที่ 2 (process.env.SECRET)"
+   ]
+  },
+  {
+   "q": "claim 'exp' ใน JWT หมายถึงอะไร",
+   "c": [
+    "ผู้ออก token",
+    "เวลาหมดอายุของ token",
+    "หัวเรื่องของ token",
+    "เวลาที่ออก token"
+   ],
+   "a": 1,
+   "why": [
+    "ผู้ออก token คือ iss",
+    "ถูกต้อง: exp = expiration time เวลาหมดอายุ",
+    "หัวเรื่องคือ sub (subject)",
+    "เวลาที่ออก token คือ iat (issued at)"
+   ]
+  },
+  {
+   "q": "ข้อใดถูกเกี่ยวกับ Axios เทียบกับ fetch",
+   "c": [
+    "Axios ต้องเรียก res.json() เองทุกครั้ง",
+    "Axios แปลง JSON ให้ อยู่ใน res.data",
+    "Axios ใช้ได้เฉพาะใน browser เท่านั้น",
+    "Axios ส่ง query params ไม่ได้"
+   ],
+   "a": 1,
+   "why": [
+    "ตรงข้าม: fetch ต่างหากที่ต้องเรียก res.json()",
+    "ถูกต้อง: axios แปลง JSON เป็น object ให้อัตโนมัติ อ่านได้จาก res.data",
+    "axios ใช้ได้ทั้ง browser และ Node.js",
+    "ส่งได้ผ่าน config { params: {...} }"
+   ]
+  },
+  {
+   "q": "ส่ง body ไปกับ DELETE ด้วย Axios ต้องเขียนอย่างไร",
+   "c": [
+    "axios.delete(url, { student_id: 1 })",
+    "axios.delete(url, { data: { student_id: 1 } })",
+    "axios.delete({ student_id: 1 }, url)",
+    "axios.delete(url).send({ student_id: 1 })"
+   ],
+   "a": 1,
+   "why": [
+    "argument ที่ 2 ของ delete คือ config ข้อมูลนี้จะไม่ถูกส่งเป็น body",
+    "ถูกต้อง: axios.delete(url[, config]) จึงต้องใส่ body ไว้ใน config.data",
+    "ลำดับผิด argument แรกต้องเป็น url",
+    "axios ไม่มีเมธอด .send() แบบนี้"
+   ]
+  },
+  {
+   "q": "ไฟล์ใดใช้ตั้งค่า VSCode เพื่อ debug Node.js และต้องแก้ค่าใดให้ชี้ไฟล์ที่จะ debug",
+   "c": [
+    "package.json · main",
+    "launch.json · program",
+    "settings.json · debug",
+    ".env · PORT"
+   ],
+   "a": 1,
+   "why": [
+    "package.json เก็บข้อมูลโปรเจกต์และ dependencies ไม่ได้ตั้งค่า debug",
+    "ถูกต้อง: สร้าง launch.json แล้วแก้ \"program\" ให้ชี้ไฟล์ เช่น server.js",
+    "settings.json เป็นการตั้งค่าทั่วไปของ VSCode",
+    ".env เก็บค่าลับของแอป ไม่เกี่ยวกับ debugger"
+   ]
+  }
+ ],
+ "web-ex": [
+  {
+   "q": "[Output] เรียก GET /student/5 แล้ว response ที่ได้คืออะไร",
+   "c": [
+    "5 (ตัวเลข)",
+    "ว่างเปล่า (undefined)",
+    "{ id: 5 } (object)",
+    "Error 404 Not Found"
+   ],
+   "a": 1,
+   "why": [
+    "ถ้าอยากได้ 5 ต้องใช้ req.params.id",
+    "ถูกต้อง: :id อยู่ใน req.params ไม่ใช่ req.query (query คือ ?id=5)",
+    "ไม่ได้ส่ง object",
+    "route ตรงกัน ไม่ใช่ 404"
+   ],
+   "code": "route.get(\"/student/:id\", (req, res) => {\n  res.send(req.query.id);\n});"
+  },
+  {
+   "q": "[เติมโค้ด] ช่องว่างควรเป็นข้อใด",
+   "c": [
+    "student",
+    "[student, student_id]",
+    "{ student, student_id }",
+    "student_id, student"
+   ],
+   "a": 1,
+   "why": [
+    "มี ? สองตัว ต้องส่งค่าให้ครบ",
+    "ถูกต้อง: ? หลายตัวส่งเป็น array ตามลำดับ (SET ? ก่อน แล้ว WHERE ?)",
+    "ต้องเป็น array ไม่ใช่ object",
+    "ต้องอยู่ใน array เดียว และลำดับผิด"
+   ],
+   "code": "dbConn.query(\"UPDATE student SET ? WHERE STU_ID = ?\", ______, (error, results) => {\n  if (error) throw error;\n  res.send({ error: false, data: results.affectedRows });\n});"
+  },
+  {
+   "q": "[Error ตรงไหน] ส่ง token ถูกต้องแล้วเรียก GET /students แต่ request ค้าง ไม่ได้คำตอบ เพราะอะไร",
+   "c": [
+    "jwt.verify ใส่ argument ผิดลำดับ",
+    "ไม่ได้เรียก next() หลัง verify ผ่าน",
+    "split เอา index ผิดตัว",
+    "ต้องตอบ status 200 ก่อนไปต่อ"
+   ],
+   "a": 1,
+   "why": [
+    "ลำดับถูกแล้ว (token, secret)",
+    "ถูกต้อง: middleware ต้องเรียก next() เพื่อส่งต่อไป handler ไม่งั้น request ค้าง",
+    "[1] ถูกแล้ว (ได้ token หลังคำว่า Bearer)",
+    "ไม่ใช่สาเหตุ ถ้าส่ง response ตรงนี้ handler จะไม่ได้ทำงาน"
+   ],
+   "code": "function authorize(req, res, next) {\n  try {\n    const token = req.headers.authorization.split(\" \")[1];\n    jwt.verify(token, process.env.SECRET);\n  } catch (e) {\n    res.status(401).json({ error: true, message: \"Authentication failed!\" });\n  }\n}\nrouter.get(\"/students\", authorize, handler);"
+  },
+  {
+   "q": "[เติมโค้ด] header ที่ส่งมาคือ Authorization: Bearer abc.def.ghi ช่องว่างควรเป็นข้อใดเพื่อให้ได้ \"abc.def.ghi\"",
+   "c": [
+    "split(\".\")[1]",
+    "split(\" \")[0]",
+    "split(\" \")[1]",
+    "substring(6)"
+   ],
+   "a": 2,
+   "why": [
+    "split ด้วยจุดจะตัด JWT ได้ \"def\" ซึ่งเป็นแค่ payload",
+    "split ด้วยช่องว่างแล้ว [0] ได้คำว่า \"Bearer\"",
+    "ถูกต้อง: \"Bearer abc.def.ghi\".split(\" \") = [\"Bearer\", \"abc.def.ghi\"] ตัวที่ [1] คือ token",
+    "\"Bearer \" ยาว 7 ตัว substring(6) จะได้ช่องว่างติดมาด้วย"
+   ],
+   "code": "const token = req.headers.authorization.______;"
+  },
+  {
+   "q": "[Error ตรงไหน] POST /student ส่ง JSON { student: {...} } แต่ได้ TypeError: Cannot read properties of undefined (reading 'student') เพราะอะไร",
+   "c": [
+    "ต้องอ่านจาก req.params.student",
+    "ลืม app.use(express.json())",
+    "ลืม app.use(cors())",
+    "คำสั่ง INSERT เขียนผิด"
+   ],
+   "a": 1,
+   "why": [
+    "ข้อมูลอยู่ใน body ไม่ใช่ params",
+    "ถูกต้อง: ไม่มีตัวแปลง JSON body → req.body เป็น undefined",
+    "CORS ไม่ทำให้ req.body หาย",
+    "ยังไม่ถึงบรรทัด SQL"
+   ],
+   "code": "const app = express();\nconst router = express.Router();\napp.use(\"/\", router);\n\nrouter.post(\"/student\", (req, res) => {\n  let student = req.body.student;\n  // ...\n});"
+  },
+  {
+   "q": "[Error ตรงไหน] ใส่ express.json() แล้วแต่ req.body ยังเป็น undefined",
+   "c": [
+    "ต้องใช้ express.urlencoded แทน",
+    "use router ก่อน express.json()",
+    "ต้องเรียก router.listen() เพิ่ม",
+    "ต้องเปลี่ยน route เป็น GET"
+   ],
+   "a": 1,
+   "why": [
+    "ข้อมูลที่ส่งเป็น JSON ต้องใช้ express.json อยู่แล้ว เปลี่ยนเป็น urlencoded ไม่ช่วย",
+    "ถูกต้อง: middleware ทำงานตามลำดับ router ถูก mount ก่อนตัวแปลง body จึงอ่าน body ไม่ได้",
+    "router ไม่มีเมธอด listen (listen อยู่ที่ app)",
+    "GET ไม่มี body ยิ่งอ่านไม่ได้"
+   ],
+   "code": "app.use(\"/\", router);\napp.use(express.json());"
+  },
+  {
+   "q": "[เติมโค้ด] ต้องการเปิดให้ทุก origin เรียก API ได้",
+   "c": [
+    "app.use(cors)",
+    "app.use(cors())",
+    "app.cors()",
+    "res.cors(true)"
+   ],
+   "a": 1,
+   "why": [
+    "ส่งตัวฟังก์ชัน cors ไปเฉยๆ ไม่ได้เรียก จึงไม่ได้ middleware ที่ตั้งค่าแล้ว",
+    "ถูกต้อง: cors() คืน middleware ที่เปิด CORS ให้ทุก origin",
+    "app ไม่มีเมธอด cors()",
+    "res ไม่มีเมธอด cors() และต้องตั้งที่ app.use"
+   ],
+   "code": "const cors = require(\"cors\");\nconst app = express();\n______;"
+  },
+  {
+   "q": "[Output] ผลลัพธ์คืออะไร",
+   "c": [
+    "undefined",
+    "1",
+    "2",
+    "3"
+   ],
+   "a": 3,
+   "why": [
+    "token เป็น string มีค่า ไม่ใช่ undefined",
+    "JWT มีมากกว่า 1 ส่วน",
+    "JWT มีมากกว่า 2 ส่วน",
+    "ถูกต้อง: JWT = Header.Payload.Signature คั่นด้วยจุด split แล้วได้ 3 ส่วน"
+   ],
+   "code": "const token = jwt.sign({ userid: 1 }, \"secret\", { expiresIn: \"1h\" });\nconsole.log(token.split(\".\").length);"
+  },
+  {
+   "q": "[Output] server ตอบเป็น JSON { \"data\": [1, 2] } ผลลัพธ์คืออะไร",
+   "c": [
+    "undefined",
+    "string",
+    "object",
+    "Error"
+   ],
+   "a": 2,
+   "why": [
+    "axios ใส่ข้อมูลไว้ใน res.data จึงมีค่า",
+    "axios แปลง JSON ให้แล้ว จึงไม่ใช่ string",
+    "ถูกต้อง: axios แปลง JSON เป็น object ให้อัตโนมัติ typeof จึงเป็น object",
+    "ไม่ error เพราะ server ตอบปกติ"
+   ],
+   "code": "axios.get(\"http://localhost:3000/data\")\n  .then(res => console.log(typeof res.data));"
+  },
+  {
+   "q": "[Output] ผลลัพธ์คืออะไร (server ตอบ JSON)",
+   "c": [
+    "ข้อมูล JSON",
+    "undefined",
+    "Promise",
+    "Error ทันที"
+   ],
+   "a": 1,
+   "why": [
+    "fetch ไม่แปลงให้เอง",
+    "ถูกต้อง: response ของ fetch ไม่มี property data ต้องเรียก res.json() ก่อน (ต่างจาก axios)",
+    "res.data ไม่ใช่ Promise",
+    "อ่าน property ที่ไม่มีได้ค่า undefined ไม่ error"
+   ],
+   "code": "fetch(\"http://localhost:3000/students\")\n  .then(res => console.log(res.data));"
+  },
+  {
+   "q": "[เติมโค้ด] ส่ง body { student_id: 1 } ไปกับ DELETE ด้วย axios",
+   "c": [
+    "{ student_id: 1 }",
+    "{ data: { student_id: 1 } }",
+    "{ body: { student_id: 1 } }",
+    "JSON.stringify({ student_id: 1 })"
+   ],
+   "a": 1,
+   "why": [
+    "ถ้าใส่ตรงๆ axios ถือว่าเป็น config จึงไม่ถูกส่งเป็น body",
+    "ถูกต้อง: body ต้องอยู่ใน key data ของ config",
+    "axios ใช้ key ชื่อ data ไม่ใช่ body",
+    "ต้องใส่เป็น object ใน config.data axios แปลงเป็น JSON ให้เอง"
+   ],
+   "code": "await axios.delete(\"http://localhost:3000/student\", ______);"
+  },
+  {
+   "q": "[ต่างกันไง] status 400 กับ 401 ใน Student WS",
+   "c": [
+    "400 = token ไม่ผ่าน · 401 = ข้อมูลไม่ครบ",
+    "400 = ข้อมูลไม่ครบ · 401 = token ไม่ผ่าน",
+    "400 = ไม่พบ route · 401 = server ล่ม",
+    "400 = ห้ามเข้าถึง · 401 = ไม่พบข้อมูล"
+   ],
+   "a": 1,
+   "why": [
+    "สลับกัน",
+    "ถูกต้อง: 400 Bad Request = ข้อมูลที่ส่งมาไม่ครบ/ผิด · 401 Unauthorized = ยืนยันตัวตนไม่ผ่าน",
+    "ไม่พบ route คือ 404 ส่วน server error คือ 500",
+    "ห้ามเข้าถึงคือ 403 ส่วนไม่พบข้อมูลคือ 404"
+   ]
+  },
+  {
+   "q": "[นี่คืออะไร] โค้ดนี้คืออะไร",
+   "c": [
+    "Route handler",
+    "Middleware",
+    "Database connection",
+    "JWT payload"
+   ],
+   "a": 1,
+   "why": [
+    "route handler รับแค่ (req, res) และส่ง response ไม่ได้เรียก next()",
+    "ถูกต้อง: ฟังก์ชัน (req, res, next) ที่ทำงานก่อนแล้วเรียก next() ส่งต่อ คือ middleware",
+    "การเชื่อมฐานข้อมูลใช้ mysql.createConnection",
+    "JWT payload เป็นข้อมูล (object) ไม่ใช่ฟังก์ชัน"
+   ],
+   "code": "module.exports = (req, res, next) => {\n  console.log(req.method, req.url);\n  next();\n};"
+  },
+  {
+   "q": "[นี่คืออะไร] header นี้ server ส่งกลับมาเพื่ออะไร",
+   "c": [
+    "บอกขนาดของ response",
+    "อนุญาตทุก origin (CORS)",
+    "ส่ง JWT กลับให้ client",
+    "สั่ง browser ให้ตั้ง cookie"
+   ],
+   "a": 1,
+   "why": [
+    "ขนาด response อยู่ใน header Content-Length",
+    "ถูกต้อง: Access-Control-Allow-Origin: * บอก browser ว่าทุก origin อ่าน resource นี้ได้",
+    "JWT ส่งใน Authorization header หรือใน body ตอน login",
+    "การตั้ง cookie ใช้ header Set-Cookie"
+   ],
+   "code": "Access-Control-Allow-Origin: *"
+  },
+  {
+   "q": "[Output] ผลลัพธ์คืออะไร",
+   "c": [
+    "{a:1,b:\"x\"}",
+    "{\"a\":1,\"b\":\"x\"}",
+    "[object Object]",
+    "a=1&b=x"
+   ],
+   "a": 1,
+   "why": [
+    "JSON ต้องมี quote ที่ key",
+    "ถูกต้อง: stringify แปลง object เป็น JSON string",
+    "นั่นคือ String(obj)",
+    "นั่นคือ query string"
+   ],
+   "code": "console.log(JSON.stringify({ a: 1, b: \"x\" }));"
+  },
+  {
+   "q": "[Output] ผลลัพธ์คืออะไร",
+   "c": [
+    "A",
+    "undefined",
+    "SyntaxError",
+    "{ name: 'A' }"
+   ],
+   "a": 2,
+   "why": [
+    "parse ไม่สำเร็จ จึงไม่ได้ค่า A",
+    "โค้ด error ก่อนจะอ่าน obj.name",
+    "ถูกต้อง: ใน JSON ชื่อ property ต้องอยู่ใน double quote ('{\"name\":\"A\"}')",
+    "parse ไม่สำเร็จ จึงไม่ได้ object"
+   ],
+   "code": "const obj = JSON.parse('{name:\"A\"}');\nconsole.log(obj.name);"
+  },
+  {
+   "q": "[Output] ผลลัพธ์คืออะไร",
+   "c": [
+    "number",
+    "string",
+    "object",
+    "undefined"
+   ],
+   "a": 1,
+   "why": [
+    "แม้จะใส่เลข 5 แต่ Web Storage แปลงเป็น string ตอนเก็บ",
+    "ถูกต้อง: localStorage เก็บทุกค่าเป็น string ต้องใช้ Number() หรือ JSON.parse ถ้าอยากได้ชนิดเดิม",
+    "ได้ string ไม่ใช่ object",
+    "มีค่า \"5\" อยู่แล้ว จึงไม่ใช่ undefined"
+   ],
+   "code": "localStorage.setItem(\"n\", 5);\nconsole.log(typeof localStorage.getItem(\"n\"));"
+  },
+  {
+   "q": "[Output] URL นี้ไม่มีอยู่ (server ตอบ 404) ผลลัพธ์คืออะไร",
+   "c": [
+    "err",
+    "false",
+    "true",
+    "404 แล้ว err"
+   ],
+   "a": 1,
+   "why": [
+    "fetch reject เฉพาะเมื่อส่ง request ไม่ได้",
+    "ถูกต้อง: ได้ response แล้วจึง resolve แต่ ok = false (นอกช่วง 200–299)",
+    "ok เป็น true เฉพาะ 200–299",
+    "ไม่เข้า catch"
+   ],
+   "code": "fetch(\"http://localhost:3000/nothing\")\n  .then(res => console.log(res.ok))\n  .catch(() => console.log(\"err\"));"
+  },
+  {
+   "q": "[ต่างกันไง] localStorage กับ sessionStorage",
+   "c": [
+    "localStorage หายเมื่อปิดแท็บ",
+    "sessionStorage หายเมื่อปิดแท็บ",
+    "sessionStorage ถูกส่งไป server",
+    "ทั้งคู่หายเมื่อปิด browser"
+   ],
+   "a": 1,
+   "why": [
+    "สลับกัน localStorage อยู่ต่อจนกว่าจะลบ",
+    "ถูกต้อง: localStorage อยู่ต่อจนกว่าจะลบ",
+    "นั่นคือ cookie",
+    "localStorage ไม่หาย"
+   ]
+  },
+  {
+   "q": "[ต่างกันไง] PUT กับ POST",
+   "c": [
+    "PUT ไม่ idempotent · POST idempotent",
+    "PUT idempotent · POST ไม่ idempotent",
+    "ทั้งคู่ idempotent ใช้แทนกันได้",
+    "ทั้งคู่ไม่ idempotent"
+   ],
+   "a": 1,
+   "why": [
+    "สลับกัน",
+    "ถูกต้อง: PUT ส่งซ้ำผลเหมือนเดิม (Update) · POST ส่งซ้ำอาจสร้างข้อมูลซ้ำ (Create)",
+    "POST ไม่ idempotent จึงใช้แทนกันไม่ได้",
+    "PUT เป็น idempotent"
+   ]
+  },
+  {
+   "q": "[เติมโค้ด] สร้าง cookie ชื่อ tokenID",
+   "c": [
+    "req.cookies",
+    "res.cookie",
+    "req.session",
+    "res.session"
+   ],
+   "a": 1,
+   "why": [
+    "req.cookies ใช้อ่าน cookie ที่ browser ส่งมา",
+    "ถูกต้อง: res.cookie(name, value) สร้าง cookie ส่งไปกับ response",
+    "req.session เป็นข้อมูล session ฝั่ง server ไม่ใช่ cookie",
+    "res ไม่มี property session"
+   ],
+   "code": "app.get(\"/login\", (req, res) => {\n  ______(\"tokenID\", \"abc123\");\n  res.send(\"Logged in\");\n});"
+  },
+  {
+   "q": "[Output] เปิดหน้า /count ครั้งที่ 3 (session เดิม) ได้อะไร",
+   "c": [
+    "1",
+    "2",
+    "3",
+    "undefined"
+   ],
+   "a": 2,
+   "why": [
+    "ครั้งแรกเท่านั้นที่ได้ 1 (ตั้งค่าเริ่มต้น)",
+    "ครั้งที่ 2 ได้ 2",
+    "ถูกต้อง: ครั้งแรกตั้ง 1 แล้วแต่ละครั้งบวก 1 ครั้งที่ 3 จึงได้ 3",
+    "ตั้งค่าตั้งแต่ครั้งแรกแล้ว จึงไม่ใช่ undefined"
+   ],
+   "code": "app.get(\"/count\", (req, res) => {\n  if (req.session.views) req.session.views++;\n  else req.session.views = 1;\n  res.send(\"\" + req.session.views);\n});"
+  },
+  {
+   "q": "[Error ตรงไหน] PORT ใน .env คือ 3000 แต่ server ฟังที่ port undefined เพราะอะไร",
+   "c": [
+    "ต้องเขียนเป็น process.PORT",
+    "dotenv.config() ถูกเรียกช้าไป",
+    "ต้อง npm install port ก่อน",
+    "ไฟล์ต้องชื่อ env.txt"
+   ],
+   "a": 1,
+   "why": [
+    "ต้องใช้ process.env",
+    "ถูกต้อง: ต้อง config ก่อนอ่าน process.env",
+    "ไม่มี package นี้",
+    "ชื่อ .env ถูกแล้ว"
+   ],
+   "code": "const port = process.env.PORT;\nrequire(\"dotenv\").config();\napp.listen(port);"
+  },
+  {
+   "q": "[ต่างกันไง] results.length กับ results.affectedRows",
+   "c": [
+    "ใช้ได้ทั้งคู่กับทุกคำสั่ง SQL",
+    "length → SELECT · affectedRows → INSERT/UPDATE/DELETE",
+    "affectedRows → SELECT · length → INSERT/UPDATE/DELETE",
+    "length → DELETE เท่านั้น · affectedRows → SELECT เท่านั้น"
+   ],
+   "a": 1,
+   "why": [
+    "แต่ละตัวใช้กับคนละคำสั่ง",
+    "ถูกต้อง: SELECT ได้ array ของแถว ดูจำนวนด้วย length ส่วนคำสั่งแก้ข้อมูลดูจำนวนแถวที่โดนด้วย affectedRows",
+    "สลับกัน",
+    "ไม่ใช่: length ใช้กับผล SELECT"
+   ]
+  },
+  {
+   "q": "[Output] request GET / ได้คำตอบอะไร",
+   "c": [
+    "Home",
+    "Invalid Path",
+    "Cannot GET /",
+    "ทั้ง Invalid Path และ Home"
+   ],
+   "a": 1,
+   "why": [
+    "ไม่ถึง route นี้",
+    "ถูกต้อง: route ถูกเช็กตามลำดับ router.use จับทุก request ก่อน (404 handler ต้องอยู่ท้ายสุด)",
+    "มี handler ตอบแล้ว",
+    "ตอบได้ครั้งเดียว"
+   ],
+   "code": "router.use((req, res) => res.status(404).send(\"Invalid Path\"));\nrouter.get(\"/\", (req, res) => res.send(\"Home\"));"
+  },
+  {
+   "q": "[เติมโค้ด] ฟอร์ม method=\"GET\" มี input name=\"fname\"",
+   "c": [
+    "req.body.fname",
+    "req.query.fname",
+    "req.params.fname",
+    "req.form.fname"
+   ],
+   "a": 1,
+   "why": [
+    "req.body ใช้กับ POST ที่ส่งข้อมูลใน body",
+    "ถูกต้อง: GET ส่งข้อมูลต่อท้าย URL เป็น query string (?fname=...)",
+    "req.params ใช้กับ path parameter เช่น /form/:fname",
+    "Express ไม่มี req.form"
+   ],
+   "code": "router.get(\"/form-get\", (req, res) => {\n  res.send(\"Hello \" + ______);\n});"
+  },
+  {
+   "q": "[Error ตรงไหน] โค้ดนี้เกิด error อะไร",
+   "c": [
+    "Cannot GET /",
+    "Cannot set headers after they are sent",
+    "ReferenceError: req is not defined",
+    "ไม่มี error แสดง A แล้ว B"
+   ],
+   "a": 1,
+   "why": [
+    "route / มีอยู่ จึงไม่ใช่ Cannot GET",
+    "ถูกต้อง: res.send ครั้งแรกส่ง response ไปแล้ว การส่งซ้ำจึง error",
+    "req ถูกประกาศเป็นพารามิเตอร์แล้ว",
+    "ส่ง response ได้ครั้งเดียว จึงไม่แสดงทั้งสองตัว"
+   ],
+   "code": "router.get(\"/\", (req, res) => {\n  res.send(\"A\");\n  res.send(\"B\");\n});"
+  },
+  {
+   "q": "[ต่างกันไง] res.send() (Express) กับ res.end() (http module)",
+   "c": [
+    "เหมือนกันทุกอย่าง ใช้แทนกันได้",
+    "send ตั้ง Content-Type ให้ · end แค่ปิด response",
+    "end ตั้ง Content-Type ให้ · send แค่ปิด response",
+    "send ใช้กับ http module · end ใช้กับ Express"
+   ],
+   "a": 1,
+   "why": [
+    "ต่างกัน: send ทำงานมากกว่า end",
+    "ถูกต้อง: res.send ของ Express ตั้ง header ให้และรับ object/string ได้ ส่วน res.end ของ http module แค่จบ response",
+    "สลับกัน",
+    "สลับกัน send เป็นของ Express"
+   ]
+  },
+  {
+   "q": "[Output] ผลลัพธ์ตามลำดับคืออะไร",
+   "c": [
+    "A B C",
+    "A C B",
+    "B A C",
+    "C B A"
+   ],
+   "a": 1,
+   "why": [
+    "setTimeout ไม่รัน callback ทันที",
+    "ถูกต้อง: callback ของ setTimeout เข้าคิวรอจน code ปัจจุบันจบ แม้จะตั้งเวลา 0",
+    "A พิมพ์ก่อนเพราะอยู่บรรทัดแรก",
+    "C ไม่ได้พิมพ์ก่อน A"
+   ],
+   "code": "console.log(\"A\");\nsetTimeout(() => console.log(\"B\"), 0);\nconsole.log(\"C\");"
+  },
+  {
+   "q": "[Output] ผลลัพธ์ตามลำดับคืออะไร (ไฟล์มีอยู่จริง)",
+   "c": [
+    "1 2 3",
+    "1 3 2",
+    "2 1 3",
+    "3 2 1"
+   ],
+   "a": 1,
+   "why": [
+    "readFile เป็น async ไม่บล็อก จึงไม่ได้ 2 ก่อน 3",
+    "ถูกต้อง: บรรทัด 3 รันต่อเลย callback ของ readFile ทำงานเมื่ออ่านไฟล์เสร็จ",
+    "1 พิมพ์ก่อนเสมอเพราะเป็น sync",
+    "ไม่ใช่"
+   ],
+   "code": "console.log(\"1\");\nfs.readFile(\"a.txt\", () => console.log(\"2\"));\nconsole.log(\"3\");"
+  },
+  {
+   "q": "[Error ตรงไหน] hello.js มี module.exports.sayHi = sayHello; แล้วเรียกแบบนี้ได้ error อะไร",
+   "c": [
+    "ไม่มี error พิมพ์ข้อความได้",
+    "TypeError: eng.sayHello is not a function",
+    "Error: Cannot find module './hello'",
+    "SyntaxError: Unexpected identifier"
+   ],
+   "a": 1,
+   "why": [
+    "มี error เพราะชื่อที่ export ไม่ใช่ sayHello",
+    "ถูกต้อง: export ไว้ชื่อ sayHi จึงต้องเรียก eng.sayHi()",
+    "require('./hello') หาไฟล์เจอแล้ว",
+    "syntax ถูกต้อง error เกิดตอนรัน"
+   ],
+   "code": "const eng = require(\"./hello\");\neng.sayHello();"
+  },
+  {
+   "q": "[Output] ผลลัพธ์คืออะไร",
+   "c": [
+    ".txt",
+    "file.txt",
+    "/a/b",
+    "txt"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: extname คืนนามสกุลรวมจุด",
+    "นั่นคือ basename",
+    "นั่นคือ dirname",
+    "ต้องมีจุดด้วย"
+   ],
+   "code": "const path = require(\"path\");\nconsole.log(path.extname(\"/a/b/file.txt\"));"
+  }
+ ],
+ "web13t-rest": [
+  {
+   "q": "ข้อใดไม่ใช่ Key REST principles 5 ข้อในสไลด์",
+   "c": [
+    "ให้ทุกสิ่งมี ID",
+    "ใช้ standard methods",
+    "สื่อสารแบบ stateful (server จำ client)",
+    "resource มีได้หลาย representation"
+   ],
+   "a": 2,
+   "why": [
+    "เป็นหลักข้อ 1",
+    "เป็นหลักข้อ 3",
+    "ถูกต้อง: หลัก REST คือ stateless (server ไม่จำ client)",
+    "เป็นหลักข้อ 4"
+   ]
+  },
+  {
+   "q": "'ให้ทุกสิ่งมี ID' ใน REST หมายถึงอะไร",
+   "c": [
+    "ทุกตารางต้องมี primary key",
+    "ทุก resource มี URI ของตัวเอง",
+    "ผู้ใช้ทุกคนต้องมีรหัสผ่าน",
+    "ทุก request ต้องมี token"
+   ],
+   "a": 1,
+   "why": [
+    "primary key เป็นเรื่องของฐานข้อมูล ไม่ใช่หลัก REST",
+    "ถูกต้อง: ทุก resource ระบุได้ด้วย URI เช่น /student/4",
+    "รหัสผ่านเป็นเรื่องการยืนยันตัวตน",
+    "token เป็นเรื่อง authentication ไม่ใช่หลัก REST"
+   ]
+  },
+  {
+   "q": "'resource มีได้หลาย representation' หมายถึงอะไร",
+   "c": [
+    "resource หนึ่งมีได้หลาย URI",
+    "ส่งข้อมูลเดียวกันได้หลายรูปแบบ",
+    "เก็บข้อมูลเดียวกันไว้หลาย server",
+    "หลายคนแก้ข้อมูลพร้อมกันได้"
+   ],
+   "a": 1,
+   "why": [
+    "URI ใช้ระบุ resource ไม่ใช่ความหมายของ representation",
+    "ถูกต้อง: ข้อมูลเดียวกันส่งเป็น JSON, XML หรือ HTML ได้ (มักเลือกด้วย header Accept)",
+    "การเก็บหลาย server เป็นเรื่อง replication",
+    "การแก้พร้อมกันเป็นเรื่อง concurrency"
+   ]
+  },
+  {
+   "q": "'สื่อสารแบบ stateless' หมายถึงอะไร",
+   "c": [
+    "server จำว่าใคร login อยู่",
+    "ทุก request มีข้อมูลครบในตัวเอง",
+    "server ห้ามใช้ฐานข้อมูล",
+    "client ห้ามเก็บข้อมูลใดๆ"
+   ],
+   "a": 1,
+   "why": [
+    "การจำว่าใคร login คือ stateful (เช่น session)",
+    "ถูกต้อง: server ไม่จำสถานะของ client ทุก request ต้องพกข้อมูลที่จำเป็นมาเอง (เช่น token)",
+    "WS ยังใช้ฐานข้อมูลได้ตามปกติ",
+    "client เก็บข้อมูลได้ เช่นเก็บ token"
+   ]
+  },
+  {
+   "q": "ข้อดีหลักของการเป็น stateless คืออะไร",
+   "c": [
+    "ส่งข้อมูลต่อ request น้อยลง",
+    "scale ง่าย ไปเครื่องไหนก็ได้",
+    "ไม่ต้องใช้ HTTP ในการสื่อสาร",
+    "ไม่ต้องยืนยันตัวตนผู้ใช้"
+   ],
+   "a": 1,
+   "why": [
+    "ตรงข้าม: ต้องส่งข้อมูลครบทุกครั้ง จึงส่งมากขึ้น",
+    "ถูกต้อง: server ไม่ต้องเก็บ state ของใคร request ไปเครื่องไหนก็ทำงานได้ เพิ่มเครื่องง่าย",
+    "REST ยังใช้ HTTP",
+    "ยังต้องยืนยันตัวตน แค่ใช้ token แทน session"
+   ]
+  },
+  {
+   "q": "ตัวอย่างใดเป็นแบบ stateless",
+   "c": [
+    "เก็บ req.session.user ไว้ที่ server",
+    "แนบ Bearer token มาทุก request",
+    "server จดจำ IP ของ client ไว้",
+    "เก็บตะกร้าสินค้าไว้ใน server"
+   ],
+   "a": 1,
+   "why": [
+    "session เก็บที่ server = stateful",
+    "ถูกต้อง: client แนบ token มาเอง server แค่ตรวจ ไม่ต้องจำ",
+    "การจำ IP ของ client คือการเก็บ state",
+    "ตะกร้าสินค้าใน server คือ state ฝั่ง server"
+   ]
+  },
+  {
+   "q": "ข้อใดเป็น REST Technologies ตามสไลด์",
+   "c": [
+    "HTTP, Node.js, XML/JSON, JS ฝั่ง client",
+    "FTP, PHP, CSV, Java ฝั่ง client",
+    "SMTP, Python, YAML, C# ฝั่ง client",
+    "TCP, C++, Binary, Ruby ฝั่ง client"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: HTTP เป็นพื้นฐาน · Node.js · XML/JSON แลกเปลี่ยนข้อมูล · JavaScript ฝั่ง browser",
+    "FTP และ CSV ไม่ใช่เทคโนโลยีในสไลด์",
+    "SMTP เป็นโปรโตคอลอีเมล ไม่อยู่ในสไลด์",
+    "ไม่ใช่ชุดในสไลด์"
+   ]
+  },
+  {
+   "q": "'ใช้ standard methods' ใน Student WS หมายถึงอะไร",
+   "c": [
+    "ใช้ GET กับทุกงาน",
+    "ใช้ HTTP method ตามงาน (POST/GET/PUT/DELETE)",
+    "ใช้ function มาตรฐานของ JavaScript",
+    "ใช้คำสั่ง SQL มาตรฐานทุกครั้ง"
+   ],
+   "a": 1,
+   "why": [
+    "ใช้ GET อย่างเดียวผิดหลัก เพราะแต่ละงานมี method ของตัวเอง",
+    "ถูกต้อง: POST สร้าง · GET อ่าน · PUT แก้ · DELETE ลบ",
+    "standard methods หมายถึง HTTP methods ไม่ใช่ฟังก์ชัน JS",
+    "SQL เป็นเรื่องในฐานข้อมูล ไม่ใช่ interface ของ REST"
+   ]
+  }
+ ],
+ "web13t-ws": [
+  {
+   "q": "package ที่ต้องติดตั้งเพื่อสร้าง Student WS ตามสไลด์คือชุดใด",
+   "c": [
+    "dotenv, express, mysql2, nodemon",
+    "react, express, mongodb, webpack",
+    "axios, express, sqlite, jest",
+    "dotenv, koa, postgres, mocha"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: dotenv อ่าน .env · express ทำ server · mysql2 ต่อ MySQL · nodemon รีสตาร์ตอัตโนมัติ",
+    "react และ webpack เป็นฝั่ง frontend และวิชานี้ใช้ MySQL ไม่ใช่ mongodb",
+    "วิชานี้ใช้ MySQL ไม่ใช่ sqlite และ jest เป็นเครื่องมือ test",
+    "วิชานี้ใช้ express และ MySQL ไม่ใช่ koa/postgres"
+   ]
+  },
+  {
+   "q": "ไฟล์ .env ใน Student WS ใช้เก็บอะไร",
+   "c": [
+    "โค้ด route ทั้งหมดของ service",
+    "ค่าลับ เช่น user/password ฐานข้อมูล",
+    "หน้า HTML ของ studentform",
+    "ข้อมูลนักศึกษาทั้งหมด"
+   ],
+   "a": 1,
+   "why": [
+    "route อยู่ในไฟล์ studentservices.js",
+    "ถูกต้อง: เช่น DB_user, DB_pass, DB_name, host และ SECRET ของ JWT ไม่ฝังในโค้ด",
+    "หน้า HTML อยู่ในไฟล์ .html",
+    "ข้อมูลนักศึกษาเก็บในฐานข้อมูล MySQL"
+   ]
+  },
+  {
+   "q": "ตาราง CRUD ↔ RESTful WS ข้อใดถูก",
+   "c": [
+    "Create = GET",
+    "Read = POST",
+    "Update = PUT",
+    "Delete = PATCH"
+   ],
+   "a": 2,
+   "why": [
+    "Create ใช้ POST ส่วน GET ใช้ Read",
+    "Read ใช้ GET ส่วน POST ใช้ Create",
+    "ถูกต้อง: Update = UPDATE = PUT",
+    "Delete ใช้ DELETE ไม่ใช่ PATCH"
+   ]
+  },
+  {
+   "q": "Read ตรงกับคำสั่ง SQL ใด",
+   "c": [
+    "INSERT",
+    "SELECT",
+    "UPDATE",
+    "DELETE"
+   ],
+   "a": 1,
+   "why": [
+    "INSERT คือ Create",
+    "ถูกต้อง: Read = SELECT = GET",
+    "UPDATE คือ Update",
+    "DELETE คือ Delete"
+   ]
+  },
+  {
+   "q": "ทำไมใช้ ? ใน 'SELECT * FROM student WHERE STU_ID = ?'",
+   "c": [
+    "เป็น wildcard ค้นหาทุกค่า",
+    "placeholder ใส่ค่าอย่างปลอดภัย",
+    "ทำให้ query ทำงานเร็วขึ้น",
+    "บอกว่าเงื่อนไขไม่บังคับ"
+   ],
+   "a": 1,
+   "why": [
+    "wildcard ใน SQL คือ % ใช้กับ LIKE",
+    "ถูกต้อง: ? เป็น placeholder mysql2 แทนค่าให้และ escape กัน SQL injection",
+    "ไม่ได้ทำให้เร็วขึ้นเป็นหลัก จุดประสงค์คือความปลอดภัย",
+    "? ไม่ได้หมายถึงเงื่อนไขไม่บังคับ"
+   ]
+  },
+  {
+   "q": "ทุก response ของ studentservices.js อยู่ในรูปแบบใด",
+   "c": [
+    "HTML { title, body, footer }",
+    "JSON { error, data, message }",
+    "XML <error><data><message>",
+    "Text \"success\" หรือ \"fail\""
+   ],
+   "a": 1,
+   "why": [
+    "service ไม่ได้ส่งหน้า HTML",
+    "ถูกต้อง: ทุก route ตอบ JSON รูปเดียวกัน { error, data, message }",
+    "วิชานี้ใช้ JSON ไม่ใช่ XML",
+    "ไม่ได้ตอบเป็นข้อความธรรมดา"
+   ]
+  },
+  {
+   "q": "ถ้าไม่ส่งข้อมูล student มา service ตอบ status อะไร และหมายถึงอะไร",
+   "c": [
+    "200 สำเร็จ",
+    "400 Bad Request ข้อมูลไม่ครบ",
+    "401 ยืนยันตัวตนไม่ผ่าน",
+    "500 server ล่ม"
+   ],
+   "a": 1,
+   "why": [
+    "200 หมายถึงสำเร็จ แต่ข้อมูลไม่ครบจึงไม่สำเร็จ",
+    "ถูกต้อง: 400 Bad Request ข้อมูลที่ส่งมาไม่ครบ",
+    "401 ใช้เมื่อ token ไม่ผ่าน",
+    "500 คือ error ภายใน server ไม่ใช่ความผิดของข้อมูลที่ส่ง"
+   ]
+  },
+  {
+   "q": "GET /student/4 อ่านค่า 4 จากที่ไหน",
+   "c": [
+    "req.body.id",
+    "req.query.id",
+    "req.params.id",
+    "req.headers.id"
+   ],
+   "a": 2,
+   "why": [
+    "req.body ใช้กับข้อมูลใน body ของ POST/PUT/DELETE",
+    "req.query ใช้กับ ?id=4 ไม่ใช่ /4",
+    "ถูกต้อง: :id ใน path เป็น route parameter อ่านด้วย req.params.id",
+    "header ไม่ได้เก็บ id"
+   ]
+  },
+  {
+   "q": "หลัง SELECT นักศึกษาคนเดียว ทำไมส่ง results[0]",
+   "c": [
+    "results เป็น array ของแถว",
+    "results เป็น string ต้องตัด",
+    "[0] คือจำนวนแถวที่ได้",
+    "[0] ใช้เรียงข้อมูลจากน้อยไปมาก"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: SELECT คืน array ของแถว แม้ได้คนเดียวก็อยู่ใน array จึงเอาแถวแรก [0]",
+    "results เป็น array ไม่ใช่ string",
+    "จำนวนแถวดูจาก results.length",
+    "[0] เป็นการเลือกตัวแรก ไม่ได้เรียงข้อมูล"
+   ]
+  },
+  {
+   "q": "affectedRows ใช้บอกอะไร",
+   "c": [
+    "จำนวนแถวที่ SELECT ได้ทั้งหมด",
+    "จำนวนแถวที่ INSERT/UPDATE/DELETE",
+    "id ของแถวที่เพิ่มเข้าไปล่าสุด",
+    "จำนวนคอลัมน์ที่มีในตาราง"
+   ],
+   "a": 1,
+   "why": [
+    "SELECT ใช้ results.length ดูจำนวนแถว",
+    "ถูกต้อง: affectedRows = จำนวนแถวที่คำสั่ง INSERT/UPDATE/DELETE ไปแก้",
+    "id ของแถวใหม่อยู่ใน results.insertId",
+    "affectedRows ไม่ได้นับคอลัมน์"
+   ]
+  }
+ ],
+ "web13t-test": [
+  {
+   "q": "Postman คืออะไร",
+   "c": [
+    "ระบบฐานข้อมูลสำหรับเก็บ API",
+    "แพลตฟอร์มพัฒนาและทดสอบ API",
+    "web server สำหรับรัน Node.js",
+    "package ของ Node สำหรับ routing"
+   ],
+   "a": 1,
+   "why": [
+    "Postman ไม่ได้เก็บข้อมูลแบบฐานข้อมูล",
+    "ถูกต้อง: ใช้สร้างและส่ง request ทุก method เพื่อพัฒนาและทดสอบ API",
+    "Postman ไม่ได้รัน Node.js เป็น server",
+    "Postman เป็นโปรแกรมแยก ไม่ใช่ package ของ Node"
+   ]
+  },
+  {
+   "q": "ทำไมต้องใช้ Postman ทดสอบ PUT/DELETE แทน address bar ของ browser",
+   "c": [
+    "browser ส่ง request ช้ากว่า",
+    "address bar ส่งได้แค่ GET",
+    "browser แสดง JSON ไม่ได้",
+    "Postman ใช้ฟรีส่วน browser ไม่ฟรี"
+   ],
+   "a": 1,
+   "why": [
+    "ความเร็วไม่ใช่เหตุผล",
+    "ถูกต้อง: พิมพ์ URL ใน address bar ได้แค่ GET จึงทดสอบ POST/PUT/DELETE ไม่ได้",
+    "browser แสดง JSON ได้",
+    "browser ใช้ฟรีเหมือนกัน"
+   ]
+  },
+  {
+   "q": "ทดสอบ POST /student ใน Postman ต้องใส่ข้อมูลที่ไหน",
+   "c": [
+    "ใน URL",
+    "Body แบบ raw JSON",
+    "Headers อย่างเดียว",
+    "Params"
+   ],
+   "a": 1,
+   "why": [
+    "URL ใช้ระบุ resource ส่วนข้อมูลของ POST อยู่ใน body",
+    "ถูกต้อง: เลือก Body → raw → JSON แล้วใส่ { \"student\": {...} }",
+    "header ใช้บอกข้อมูลประกอบ เช่น Content-Type หรือ token",
+    "Params ใน Postman คือ query string ไม่ใช่ body"
+   ]
+  },
+  {
+   "q": "หน้า studentform.html โต้ตอบกับ studentservices.js ผ่านอะไร",
+   "c": [
+    "เชื่อม MySQL ตรงจากหน้าเว็บ",
+    "JavaScript ใช้ fetch เรียก WS",
+    "PHP ส่งข้อมูลไปที่ server",
+    "ส่งฟอร์มแบบ GET ธรรมดา"
+   ],
+   "a": 1,
+   "why": [
+    "หน้าเว็บต่อฐานข้อมูลตรงไม่ได้ ต้องผ่าน service",
+    "ถูกต้อง: callStudentService.js ใช้ fetch ส่ง request ไปที่ WS แล้วรับ JSON กลับ",
+    "วิชานี้ใช้ Node.js ไม่ใช่ PHP",
+    "ฟอร์ม GET ธรรมดาจะเปลี่ยนหน้า และส่ง PUT/DELETE ไม่ได้"
+   ]
+  },
+  {
+   "q": "ใน callStudentWS ทำไมต้อง await response.json()",
+   "c": [
+    "แปลง Response เป็น object",
+    "ทำให้ fetch ทำงานเร็วขึ้น",
+    "ใช้แนบ token ไปกับ request",
+    "ไม่จำเป็น ใส่ไว้เฉยๆ"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: fetch คืน Response ต้องแปลง body เป็น object ด้วย json() ซึ่งคืน Promise จึงต้อง await",
+    "json() ไม่ได้ทำให้เร็วขึ้น",
+    "token แนบใน headers ไม่เกี่ยวกับ json()",
+    "จำเป็น ไม่งั้นได้ Response ที่ยังอ่านข้อมูลไม่ได้"
+   ]
+  },
+  {
+   "q": "data.data.STU_ID หมายถึงอะไร",
+   "c": [
+    "พิมพ์ซ้ำโดยไม่ตั้งใจ",
+    "JSON ทั้งก้อน แล้วเข้า field data",
+    "syntax error ใช้ไม่ได้",
+    "อ่านค่าจาก header ชื่อ data"
+   ],
+   "a": 1,
+   "why": [
+    "ตั้งใจเขียน เพราะ JSON มี field ชื่อ data ซ้อนอยู่",
+    "ถูกต้อง: data ตัวแรกคือ JSON ทั้งก้อน { error, data, message } และ .data คือ field ที่เก็บนักศึกษา",
+    "เขียนได้ถูก syntax",
+    "อ่านจาก body ของ response ไม่ใช่ header"
+   ]
+  }
+ ],
+ "web13t-cors": [
+  {
+   "q": "Same-origin policy คืออะไร",
+   "c": [
+    "อ่านข้อมูลได้เฉพาะ origin เดียวกัน",
+    "ทุกหน้าเรียกข้อมูลกันได้หมด",
+    "server ต้องอยู่เครื่องเดียวกับ DB",
+    "ทุกเว็บต้องใช้ HTTPS เท่านั้น"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: script ในหน้าเว็บอ่านข้อมูลอีกหน้าได้เมื่อมี origin เดียวกันเท่านั้น",
+    "ตรงข้าม: กฎนี้มีไว้บล็อกการอ่านข้าม origin",
+    "ไม่เกี่ยวกับตำแหน่งของฐานข้อมูล",
+    "ไม่ได้บังคับ HTTPS (แค่ http กับ https นับเป็นคนละ origin)"
+   ]
+  },
+  {
+   "q": "CORS คืออะไร",
+   "c": [
+    "กลไกบล็อกทุก request",
+    "กลไกอนุญาตข้าม origin",
+    "กลไกเข้ารหัสข้อมูล",
+    "กลไกตรวจการ login"
+   ],
+   "a": 1,
+   "why": [
+    "ตรงข้าม: CORS ใช้ปลดล็อก ไม่ใช่บล็อก",
+    "ถูกต้อง: Cross-Origin Resource Sharing ให้ server อนุญาต origin อื่นมาขอ resource ได้",
+    "การเข้ารหัสคือ HTTPS/TLS",
+    "การตรวจ login คือ JWT/authentication"
+   ]
+  },
+  {
+   "q": "ข้อใดไม่ทำให้เป็น cross-origin",
+   "c": [
+    "domain ต่าง",
+    "subdomain ต่าง",
+    "port ต่าง",
+    "path ต่าง"
+   ],
+   "a": 3,
+   "why": [
+    "domain ต่าง = cross-origin",
+    "subdomain ต่าง = cross-origin",
+    "port ต่าง = cross-origin",
+    "ถูกต้อง: path ไม่อยู่ใน origin (origin = protocol + domain + port)"
+   ]
+  },
+  {
+   "q": "http://localhost:3100 เรียก http://localhost:3000 เป็นคนละ origin เพราะอะไร",
+   "c": [
+    "domain ต่าง",
+    "port ต่าง",
+    "protocol ต่าง",
+    "ไม่ใช่คนละ origin"
+   ],
+   "a": 1,
+   "why": [
+    "domain เป็น localhost เหมือนกัน",
+    "ถูกต้อง: 3100 กับ 3000 คนละ port จึงเป็นคนละ origin",
+    "protocol เป็น http เหมือนกัน",
+    "เป็นคนละ origin เพราะ port ต่าง"
+   ]
+  },
+  {
+   "q": "ต้องเปิด CORS ที่ฝั่งไหน",
+   "c": [
+    "หน้าเว็บที่เป็นผู้เรียก",
+    "server ที่ให้บริการ (WS)",
+    "ฐานข้อมูล MySQL",
+    "browser ของผู้ใช้"
+   ],
+   "a": 1,
+   "why": [
+    "หน้าเว็บตั้งสิทธิ์ให้ตัวเองไม่ได้",
+    "ถูกต้อง: server ใส่ header อนุญาต (เช่น app.use(cors())) แล้ว browser จึงยอม",
+    "ฐานข้อมูลไม่เกี่ยวกับ CORS",
+    "browser เป็นผู้บังคับใช้กฎ แต่การอนุญาตมาจาก server"
+   ]
+  },
+  {
+   "q": "app.use(cors()) มีผลอย่างไร",
+   "c": [
+    "เปิดทุก route ทุก origin",
+    "เปิดเฉพาะ method GET",
+    "ปิด CORS ทุก route",
+    "เปิดเฉพาะ route เดียว"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: app.use(cors()) ใช้กับทุก route และไม่จำกัด origin",
+    "ไม่ได้จำกัด method",
+    "ตรงข้าม: เป็นการเปิด",
+    "ถ้าจะเปิด route เดียวใช้ app.get(path, cors(), handler)"
+   ]
+  },
+  {
+   "q": "corsOptions = { origin: ['http://localhost:3100','http://localhost:3200'] } เรียกแบบนี้ว่าอะไร",
+   "c": [
+    "blacklist",
+    "whitelist",
+    "proxy list",
+    "token list"
+   ],
+   "a": 1,
+   "why": [
+    "blacklist คือรายการที่ห้าม แต่นี่เป็นรายการที่อนุญาต",
+    "ถูกต้อง: whitelist = รายการ origin ที่อนุญาตหลายตัว",
+    "proxy เป็นตัวกลางส่งต่อ request ไม่ใช่รายการ origin",
+    "token ใช้ยืนยันตัวตน ไม่ใช่รายการ origin"
+   ]
+  },
+  {
+   "q": "ถ้าไม่ใช้ package cors จะอนุญาต origin เองได้อย่างไร",
+   "c": [
+    "res.cookie(\"Access-Control-Allow-Origin\", url)",
+    "res.header(\"Access-Control-Allow-Origin\", url)",
+    "req.header(\"Access-Control-Allow-Origin\", url)",
+    "res.send(\"Access-Control-Allow-Origin\", url)"
+   ],
+   "a": 1,
+   "why": [
+    "cookie ไม่ใช่ header อนุญาต",
+    "ถูกต้อง: ตั้งที่ response",
+    "ต้องตั้งที่ res ไม่ใช่ req",
+    "send ส่ง body ไม่ใช่ header"
+   ]
+  }
+ ],
+ "web13t-auth": [
+  {
+   "q": "Token-based authentication ช่วยแก้ปัญหาอะไร",
+   "c": [
+    "ทำให้หน้าเว็บโหลดเร็วขึ้น",
+    "จัดการสิทธิ์ผู้ใช้อย่างปลอดภัย",
+    "ลดขนาดฐานข้อมูลให้เล็กลง",
+    "ใช้แทน CORS ทั้งหมด"
+   ],
+   "a": 1,
+   "why": [
+    "token ไม่ได้ทำให้หน้าเว็บโหลดเร็ว",
+    "ถูกต้อง: ให้ app และ service ตรวจสิทธิ์ผู้ใช้ได้ปลอดภัยและมีประสิทธิภาพ",
+    "ไม่เกี่ยวกับขนาดฐานข้อมูล",
+    "CORS กับ token เป็นคนละเรื่อง ใช้แทนกันไม่ได้"
+   ]
+  },
+  {
+   "q": "ลำดับ flow ใดถูก",
+   "c": [
+    "แนบ token → login → สร้าง token → ตรวจ",
+    "login → สร้าง token → เก็บ → แนบ → ตรวจ",
+    "ตรวจ → login → สร้าง token → เก็บ",
+    "เก็บ → login → แนบ → สร้าง token"
+   ],
+   "a": 1,
+   "why": [
+    "ต้อง login ก่อนถึงจะมี token ให้แนบ",
+    "ถูกต้อง: login → Authentication Service สร้าง token → client เก็บ → แนบทุก request → service ตรวจ → Success/Deny",
+    "service ตรวจได้ก็ต่อเมื่อมี token แล้ว",
+    "ต้องสร้าง token ก่อนจะเก็บและแนบได้"
+   ]
+  },
+  {
+   "q": "client เก็บ token ได้ที่ไหนตามสไลด์",
+   "c": [
+    "Local/Session Storage หรือ Cookies",
+    "ฐานข้อมูลของ server เท่านั้น",
+    "ไฟล์ .env ของ server",
+    "ต่อท้าย URL ทุกครั้ง"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: client เก็บใน Local Storage, Session Storage หรือ Cookies",
+    "token อยู่ฝั่ง client ไม่ได้เก็บที่ server (stateless)",
+    ".env อยู่ที่ server และเก็บ SECRET ไม่ใช่ token ของผู้ใช้",
+    "สไลด์ให้ส่งใน header Authorization ไม่ใช่ต่อ URL"
+   ]
+  },
+  {
+   "q": "ส่ง token ไปกับ request ผ่าน header ใด",
+   "c": [
+    "Content-Type: Bearer <token>",
+    "Authorization: Bearer <token>",
+    "Accept: <token>",
+    "Cookie: Bearer"
+   ],
+   "a": 1,
+   "why": [
+    "Content-Type บอกชนิดของข้อมูล เช่น application/json",
+    "ถูกต้อง: Authorization: Bearer <token>",
+    "Accept บอกชนิดข้อมูลที่อยากได้กลับ",
+    "Cookie ใช้ส่ง cookie ไม่ใช่รูปแบบ Bearer"
+   ]
+  },
+  {
+   "q": "ถ้า token ไม่ผ่าน service ควรตอบอะไร",
+   "c": [
+    "200 OK พร้อมข้อมูล",
+    "401 Authentication failed",
+    "400 Bad Request",
+    "301 Moved Permanently"
+   ],
+   "a": 1,
+   "why": [
+    "ไม่ควรให้ข้อมูลเมื่อยืนยันตัวตนไม่ผ่าน",
+    "ถูกต้อง: middleware ตอบ 401 { error: true, message: \"Authentication failed!\" } (Deny)",
+    "400 ใช้เมื่อข้อมูลที่ส่งมาไม่ครบ",
+    "301 ใช้ redirect ไปที่อยู่ใหม่"
+   ]
+  },
+  {
+   "q": "ทำไม token-based auth เข้ากับ REST",
+   "c": [
+    "server ต้องจำ session ไว้",
+    "stateless: แนบ token ทุก request",
+    "ไม่ต้องใช้ HTTPS เลย",
+    "ทำงานเร็วกว่า SQL"
+   ],
+   "a": 1,
+   "why": [
+    "การจำ session ที่ server คือ stateful ซึ่งขัดกับ REST",
+    "ถูกต้อง: token แนบมากับทุก request server แค่ตรวจ ไม่ต้องจำ ตรงกับหลัก stateless",
+    "ยังควรใช้ HTTPS เพื่อกันการดักจับ token",
+    "ไม่เกี่ยวกับความเร็วของ SQL"
+   ]
+  }
+ ],
+ "web13t-jwt": [
+  {
+   "q": "JWT ย่อมาจากอะไร และเป็นมาตรฐานใด",
+   "c": [
+    "Java Web Token · RFC 2616",
+    "JSON Web Token · RFC 7519",
+    "JavaScript Web Tool · ISO",
+    "JSON Wire Transfer · RFC 791"
+   ],
+   "a": 1,
+   "why": [
+    "J ไม่ใช่ Java และ RFC 2616 คือ HTTP/1.1",
+    "ถูกต้อง: JSON Web Token มาตรฐานเปิด RFC 7519",
+    "ไม่ใช่ชื่อจริงของ JWT",
+    "RFC 791 คือ IP"
+   ]
+  },
+  {
+   "q": "JWT ใช้ทำอะไรตามสไลด์",
+   "c": [
+    "Authorization และ Information Exchange",
+    "Encryption และ Data Compression",
+    "Caching และ Load Balancing",
+    "Routing และ Database Connection"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: ใช้ทำ Authorization (ตรวจสิทธิ์) และ Information Exchange (ส่งข้อมูลอย่างปลอดภัย)",
+    "JWT ไม่ได้เข้ารหัสหรือบีบอัดข้อมูล",
+    "caching และ load balancing เป็นเรื่องของ server",
+    "routing และการต่อฐานข้อมูลเป็นงานของ Express/mysql2"
+   ]
+  },
+  {
+   "q": "โครงสร้าง JWT คือข้อใด",
+   "c": [
+    "Header.Payload.Signature",
+    "Payload.Header.Signature",
+    "Key.Value",
+    "Header.Signature.Payload"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: xxxxx.yyyyy.zzzzz = Header.Payload.Signature",
+    "header อยู่หน้าสุด",
+    "JWT มี 3 ส่วน ไม่ใช่ key-value",
+    "signature อยู่ท้ายสุด"
+   ]
+  },
+  {
+   "q": "Header ของ JWT เก็บอะไร",
+   "c": [
+    "ข้อมูลผู้ใช้ เช่น email",
+    "ชนิด token และอัลกอริทึม",
+    "secret key ที่ใช้ sign",
+    "วันเวลาหมดอายุ (exp)"
+   ],
+   "a": 1,
+   "why": [
+    "อยู่ใน payload",
+    "ถูกต้อง: เช่น JWT และ HS256",
+    "secret ไม่อยู่ใน token",
+    "exp อยู่ใน payload"
+   ]
+  },
+  {
+   "q": "claim 'iat' หมายถึงอะไร",
+   "c": [
+    "ผู้ออก token (issuer)",
+    "เวลาที่ออก token (issued at)",
+    "เวลาหมดอายุ (expiration)",
+    "ผู้รับ token (audience)"
+   ],
+   "a": 1,
+   "why": [
+    "issuer คือ iss",
+    "ถูกต้อง: iat = issued at เวลาที่ออก token",
+    "expiration คือ exp",
+    "audience คือ aud"
+   ]
+  },
+  {
+   "q": "claim 3 ประเภทใน payload คือข้อใด",
+   "c": [
+    "Registered · Public · Private",
+    "Header · Body · Footer",
+    "Read · Write · Execute",
+    "User · Group · Others"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: Registered (iss, exp, sub, aud, iat) · Public (ควรลงทะเบียน IANA) · Private (ตกลงกันเอง)",
+    "ไม่ใช่ประเภทของ claim",
+    "เป็นสิทธิ์ไฟล์ rwx",
+    "เป็นกลุ่มผู้ใช้ของ permission ไฟล์"
+   ]
+  },
+  {
+   "q": "Public claim ควรลงทะเบียนที่ไหนเพื่อไม่ให้ชื่อชนกัน",
+   "c": [
+    "IANA JSON Web Token Registry",
+    "GitHub Public Repository",
+    "npm Package Registry",
+    "W3C Web Standards Registry"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: ลงทะเบียนที่ IANA JSON Web Token Registry เพื่อกันชื่อ claim ชนกัน",
+    "GitHub เป็นที่เก็บโค้ด ไม่ใช่ทะเบียนมาตรฐาน",
+    "npm เป็นที่เก็บ package",
+    "W3C ดูแลมาตรฐานเว็บ แต่ไม่ใช่ทะเบียน JWT claim"
+   ]
+  },
+  {
+   "q": "Signature ของ JWT สร้างจากอะไร",
+   "c": [
+    "header + payload + secret",
+    "รหัสผ่านของผู้ใช้",
+    "IP address ของ client",
+    "เวลาปัจจุบันของ server"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: sign จาก encoded header + encoded payload + secret ตามอัลกอริทึมใน header",
+    "รหัสผ่านผู้ใช้ไม่ได้อยู่ใน signature",
+    "IP ของ client ไม่เกี่ยว",
+    "เวลาไม่ได้ใช้สร้าง signature โดยตรง"
+   ]
+  },
+  {
+   "q": "jwt.sign กับ jwt.verify ต่างกันอย่างไร",
+   "c": [
+    "sign ตรวจ token · verify สร้าง token",
+    "sign สร้าง token · verify ตรวจ token",
+    "ทั้งคู่สร้าง token แต่คนละอัลกอริทึม",
+    "verify ใช้ฝั่ง client · sign ใช้ฝั่ง server"
+   ],
+   "a": 1,
+   "why": [
+    "สลับกัน",
+    "ถูกต้อง: sign สร้าง token ตอน login · verify ตรวจ token ใน middleware",
+    "verify ไม่ได้สร้าง token",
+    "ทั้งคู่ใช้ฝั่ง server เพราะต้องใช้ secret"
+   ]
+  },
+  {
+   "q": "option expiresIn: '1h' และ algorithm ค่าเริ่มต้นของ jwt.sign คืออะไร",
+   "c": [
+    "หมดอายุใน 1 ชั่วโมง · HS256",
+    "หมดอายุใน 1 วัน · RS256",
+    "ไม่มีวันหมดอายุ · HS384",
+    "หมดอายุใน 1 นาที · none"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: expiresIn: \"1h\" = 1 ชั่วโมง และ algorithm ค่าเริ่มต้นคือ HS256",
+    "\"1h\" คือ 1 ชั่วโมง และค่าเริ่มต้นไม่ใช่ RS256",
+    "มีวันหมดอายุตามที่ตั้ง และค่าเริ่มต้นไม่ใช่ HS384",
+    "h คือ hour ไม่ใช่นาที"
+   ]
+  }
+ ],
+ "web13t-axios": [
+  {
+   "q": "Axios คืออะไร",
+   "c": [
+    "ระบบฐานข้อมูลแบบ NoSQL",
+    "library ส่ง HTTP request",
+    "web server สำหรับ Node",
+    "template engine ของ Express"
+   ],
+   "a": 1,
+   "why": [
+    "axios ไม่ได้เก็บข้อมูล",
+    "ถูกต้อง: library ส่ง HTTP request ใช้ได้ทั้ง browser และ Node.js",
+    "axios เป็นฝั่งผู้เรียก ไม่ใช่ server",
+    "template engine ใช้สร้างหน้า HTML เช่น EJS"
+   ]
+  },
+  {
+   "q": "ข้อใดไม่ใช่ข้อดีของ Axios ตามสไลด์",
+   "c": [
+    "แปลง JSON อัตโนมัติ",
+    "ยกเลิก request ได้",
+    "ตั้ง response timeout ได้",
+    "สร้างฐานข้อมูลอัตโนมัติ"
+   ],
+   "a": 3,
+   "why": [
+    "เป็นข้อดีของ axios",
+    "เป็นข้อดีของ axios (abort request)",
+    "เป็นข้อดีของ axios",
+    "ถูกต้อง: axios ส่ง HTTP request ไม่ได้สร้างฐานข้อมูล"
+   ]
+  },
+  {
+   "q": "ผลลัพธ์จาก Axios อยู่ใน property ใด",
+   "c": [
+    "res.body",
+    "res.data",
+    "res.json()",
+    "res.result"
+   ],
+   "a": 1,
+   "why": [
+    "axios ไม่ใช้ชื่อ body",
+    "ถูกต้อง: ข้อมูลที่แปลงแล้วอยู่ใน res.data",
+    "res.json() เป็นของ fetch",
+    "axios ไม่มี res.result"
+   ]
+  },
+  {
+   "q": "ส่ง query parameters ด้วย Axios ทำอย่างไร",
+   "c": [
+    "ต่อ string เองเท่านั้น",
+    "ใส่ใน config { params: {...} }",
+    "ใส่ใน headers",
+    "ทำไม่ได้"
+   ],
+   "a": 1,
+   "why": [
+    "ต่อ string เองได้ แต่ไม่จำเป็น",
+    "ถูกต้อง: { params: {...} } axios ต่อเป็น query string ให้",
+    "headers ใช้ส่งข้อมูลประกอบ ไม่ใช่ query",
+    "ทำได้ผ่าน params"
+   ]
+  },
+  {
+   "q": "method ใดของ Axios ไม่มี parameter data",
+   "c": [
+    "post และ put",
+    "put และ patch",
+    "get และ delete",
+    "post และ patch"
+   ],
+   "a": 2,
+   "why": [
+    "post มี data (url, data, config)",
+    "put และ patch มี data",
+    "ถูกต้อง: get และ delete รับแค่ (url[, config])",
+    "post และ patch มี data"
+   ]
+  },
+  {
+   "q": "ข้อใดไม่ใช่ package ที่ใช้เรียก REST WS จาก Node ได้ตามสไลด์",
+   "c": [
+    "Axios",
+    "Node-fetch",
+    "SuperAgent",
+    "Bootstrap"
+   ],
+   "a": 3,
+   "why": [
+    "axios อยู่ในรายการ",
+    "node-fetch อยู่ในรายการ",
+    "SuperAgent อยู่ในรายการ",
+    "ถูกต้อง: Bootstrap เป็น CSS framework ไม่ได้ส่ง HTTP request"
+   ]
+  },
+  {
+   "q": "debug Node.js ใน VSCode ต้องสร้างไฟล์ใด และแก้ค่าใด",
+   "c": [
+    "launch.json · program",
+    "package.json · main",
+    ".env · DEBUG",
+    "settings.json · node"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: สร้าง launch.json แล้วแก้ \"program\" ให้ชี้ไฟล์ที่จะ debug",
+    "package.json เก็บข้อมูลโปรเจกต์ ไม่ใช่ค่าตั้ง debugger",
+    ".env เก็บค่าลับของแอป",
+    "settings.json เป็นค่าตั้งทั่วไปของ VSCode"
+   ]
+  },
+  {
+   "q": "หลังตั้ง launch.json แล้ว จะหยุดดูค่าตัวแปรบรรทัดที่สนใจได้อย่างไร",
+   "c": [
+    "ใส่ breakpoint แล้วเริ่ม debug",
+    "ใส่ console.log เท่านั้น",
+    "รีสตาร์ตเครื่อง",
+    "ใช้ Postman"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: ใส่ breakpoint ที่บรรทัดนั้น แล้วเริ่ม debug จากเมนู debug โปรแกรมจะหยุดให้ดูค่า",
+    "console.log ช่วยได้แต่ไม่ได้หยุดโปรแกรม และไม่ใช่การใช้ debugger",
+    "รีสตาร์ตเครื่องไม่เกี่ยว",
+    "Postman ใช้ส่ง request ไม่ได้หยุดดูตัวแปร"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,668 @@
+{
+ "nlab-10": [
+  {
+   "q": "หลังตั้ง IP ที่ interface G0/0 ของ router แล้ว show ip interface brief ขึ้น administratively down ลืมคำสั่งอะไร",
+   "c": [
+    "ip routing",
+    "no shutdown",
+    "login",
+    "copy running-config startup-config"
+   ],
+   "a": 1,
+   "why": [
+    "ip routing ไม่เกี่ยวกับสถานะ interface",
+    "ถูก: interface ของ router ปิดอยู่ตั้งต้น ต้องสั่ง no shutdown",
+    "login ใช้ที่ line ให้ถามรหัส",
+    "การบันทึกไม่ทำให้ interface up"
+   ]
+  },
+  {
+   "q": "คำสั่งใดตั้งรหัสผ่าน privileged EXEC แบบเข้ารหัส (hash)",
+   "c": [
+    "enable password",
+    "enable secret",
+    "service password-encryption",
+    "password"
+   ],
+   "a": 1,
+   "why": [
+    "enable password เก็บเป็น plaintext",
+    "ถูก: enable secret เก็บแบบ hash เสมอ",
+    "service password-encryption เข้ารหัสรหัสอื่นที่เป็น plaintext ไม่ได้ตั้งรหัสใหม่",
+    "password ใช้ใน line console/vty"
+   ]
+  },
+  {
+   "q": "ตั้ง password ที่ line console 0 แล้ว แต่ต่อเข้าไปไม่ถูกถามรหัส ลืมอะไร",
+   "c": [
+    "login",
+    "no shutdown",
+    "enable secret",
+    "banner motd"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: ต้องสั่ง login ใน line ถึงจะบังคับถามรหัส",
+    "no shutdown ใช้กับ interface",
+    "enable secret คือรหัสเข้า privileged",
+    "banner แค่แสดงข้อความ"
+   ]
+  },
+  {
+   "q": "PC ใน LAN ฝั่ง G0/0 ping IPv6 ไปหา PC ฝั่ง G0/1 ไม่ได้ แต่ IPv4 ได้ สาเหตุที่น่าจะเป็นที่สุดคือ",
+   "c": [
+    "ลืม ipv6 unicast-routing บน router",
+    "ลืม ip default-gateway บน switch",
+    "ลืม service password-encryption",
+    "subnet mask ผิด"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: ไม่เปิด ipv6 unicast-routing router จะไม่ส่งต่อ IPv6 ข้ามวง",
+    "default-gateway ของ switch มีผลกับการจัดการ switch เท่านั้น",
+    "การเข้ารหัสรหัสผ่านไม่เกี่ยวกับการส่งข้อมูล",
+    "ถ้า mask ผิด IPv4 ก็น่าจะมีปัญหาด้วย"
+   ]
+  },
+  {
+   "q": "Student-3 (128.107.30.25/24) ต้องตั้ง Default Gateway IPv4 เป็นอะไร",
+   "c": [
+    "128.107.20.1",
+    "128.107.30.1",
+    "128.107.30.15",
+    "FE80::1"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือ gateway ของวง .20",
+    "ถูก: gateway = IP ของ router ขา G0/1 ที่อยู่วงเดียวกัน",
+    "นั่นคือ IP ของ switch Class-B",
+    "FE80::1 คือ gateway ฝั่ง IPv6"
+   ]
+  },
+  {
+   "q": "ทำไม host ใช้ FE80::1 เป็น IPv6 gateway ได้ทั้งสองวง",
+   "c": [
+    "เพราะเป็น global unicast ที่ใช้ได้ทั่วทั้งอินเทอร์เน็ต",
+    "เพราะ link-local ใช้ได้แค่ในลิงก์ จึงตั้งซ้ำต่างลิงก์ได้",
+    "เพราะเป็น broadcast address ที่ทุกวงรับได้พร้อมกัน",
+    "เพราะ switch แปลง FE80::1 ให้เป็นของแต่ละวงเอง"
+   ],
+   "a": 1,
+   "why": [
+    "FE80:: เป็น link-local ไม่ใช่ global",
+    "ถูก: ทั้ง G0/0 และ G0/1 ตั้ง fe80::1 link-local ได้เพราะอยู่คนละลิงก์",
+    "IPv6 ไม่มี broadcast เลย ใช้ multicast แทน และ FE80::/10 เป็นช่วง link-local",
+    "switch ทำงาน layer 2 ส่งต่อ frame ตาม MAC ไม่ได้แปลง IPv6 address ให้ใคร"
+   ]
+  },
+  {
+   "q": "ต้องการให้ switch Class-B ถูกจัดการ (ping/telnet) จากวงอื่นได้ ต้องตั้งอะไร",
+   "c": [
+    "ip address ที่ interface vlan 1 และ ip default-gateway 128.107.30.1",
+    "เปิด ipv6 unicast-routing บน switch แล้วตั้ง hostname",
+    "ใส่ ip address ที่พอร์ต FastEthernet0/1 ที่ต่อกับ router",
+    "ตั้ง hostname Class-B และ banner motd ให้ switch"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: switch ใช้ SVI (vlan 1) เป็น IP จัดการ และต้องมี default-gateway เพื่อตอบกลับข้ามวง",
+    "ipv6 unicast-routing ใช้เปิดให้ router ส่งต่อ IPv6 ระหว่างวง ไม่ได้ทำให้ switch มี IP สำหรับจัดการ",
+    "พอร์ตของ switch layer 2 ไม่ใส่ IP",
+    "hostname กับ banner แค่ตั้งชื่อและข้อความเตือน ไม่ได้ให้ switch มี IP ที่ ping หรือ telnet เข้ามาได้"
+   ]
+  },
+  {
+   "q": "คำสั่งใดบันทึก config ไม่ให้หายเมื่อปิดเครื่อง",
+   "c": [
+    "copy startup-config running-config",
+    "copy running-config startup-config",
+    "show running-config",
+    "write erase"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือโหลด config ที่บันทึกไว้มาใช้",
+    "ถูก: copy จาก RAM (running) ไปเก็บใน NVRAM (startup)",
+    "show running-config แค่แสดง config ที่ใช้อยู่ใน RAM ไม่ได้บันทึกอะไรลง NVRAM",
+    "write erase ลบ startup-config ทิ้ง ถ้ารีบูตจะได้ config ว่าง ตรงข้ามกับที่ต้องการ"
+   ]
+  },
+  {
+   "q": "คำสั่ง service password-encryption ทำอะไร",
+   "c": [
+    "ตั้งรหัสผ่านใหม่ให้ทุก line พร้อมกันในคำสั่งเดียว",
+    "เข้ารหัสรหัสผ่าน plaintext ใน config เช่น console, vty",
+    "เปิดใช้ SSH ให้ทุก line vty แทน Telnet อัตโนมัติ",
+    "ลบรหัสผ่านทั้งหมดที่เป็น plaintext ออกจาก config"
+   ],
+   "a": 1,
+   "why": [
+    "คำสั่งนี้ไม่ได้ตั้งรหัสใหม่ ต้องตั้งเองด้วย password ใต้แต่ละ line มันแค่ซ่อนรหัสที่มีอยู่",
+    "ถูก: ทำให้รหัสใน running-config ไม่เป็นข้อความที่อ่านได้",
+    "SSH ต้องตั้งเองหลายขั้น (domain, RSA key, user, transport input ssh) ไม่เกี่ยวกับคำสั่งนี้",
+    "รหัสยังอยู่และยังใช้ login ได้ แค่ถูกเข้ารหัส (type 7) ใน config ไม่ได้ถูกลบ"
+   ]
+  },
+  {
+   "q": "คำสั่งใดใส่ IPv4 ให้ interface ของ router ได้ถูกรูปแบบ",
+   "c": [
+    "ip address 128.107.20.1/24",
+    "ip address 128.107.20.1 255.255.255.0",
+    "ipv4 address 128.107.20.1 255.255.255.0",
+    "ip 128.107.20.1 mask 24"
+   ],
+   "a": 1,
+   "why": [
+    "IOS ไม่รับ /24 ในคำสั่ง ip address (แบบนั้นใช้กับ IPv6)",
+    "ถูก: ip address <IP> <subnet mask แบบเต็ม>",
+    "ไม่มีคำสั่ง ipv4 address",
+    "รูปแบบไม่ถูกต้อง"
+   ]
+  }
+ ],
+ "nlab-11": [
+  {
+   "q": "PC1 ping PC2 ซึ่งอยู่ switch เดียวกันไม่ได้ สาเหตุที่น่าจะเป็นที่สุดคือ",
+   "c": [
+    "PC1 ตั้ง default gateway ผิด",
+    "PC1 ตั้ง IP อยู่นอกวงที่ต่ออยู่",
+    "R1 G0/1 shutdown",
+    "S2 ไม่มี IP"
+   ],
+   "a": 1,
+   "why": [
+    "ในวงเดียวกันไม่ได้ใช้ gateway เลย gateway ผิดยังคุยในวงได้",
+    "ถูก: ตรงกับปัญหา a ในแล็บ IP ผิดวง = คุยในวงไม่ได้",
+    "G0/1 เป็นขาของ R1 ที่ไปอีกวง ถ้ามัน shutdown จะกระทบการข้ามวง ไม่ใช่ PC1 คุยกับ PC2 ใน switch เดียวกัน",
+    "S2 อยู่อีกวง และ switch ไม่ต้องมี IP ก็ส่ง frame ระหว่าง PC ได้ IP ของ switch มีไว้จัดการเท่านั้น"
+   ]
+  },
+  {
+   "q": "PC4 ping PC3 (วงเดียวกัน) ได้ แต่เครื่องจากวง 192.168.10.0 ติดต่อ PC4 ไม่ได้ น่าจะเป็นเพราะ",
+   "c": [
+    "PC4 IP ผิดวง",
+    "PC4 default gateway ผิด",
+    "S1 ไม่มี IP",
+    "R1 ไม่มี ipv6 unicast-routing"
+   ],
+   "a": 1,
+   "why": [
+    "ถ้า IP ผิดวง PC4 จะคุยกับ PC3 ไม่ได้ด้วย",
+    "ถูก: ในวงผ่านแต่ข้ามวงไม่ผ่าน = gateway ผิด (ปัญหา c)",
+    "S1 อยู่อีกวงและไม่ได้กั้นเส้นทาง",
+    "แล็บนี้เป็น IPv4"
+   ]
+  },
+  {
+   "q": "ต้องการให้ switch S1 ตอบ ping จากวงอื่นได้ ต้องเพิ่มคำสั่งใด",
+   "c": [
+    "ip default-gateway 192.168.10.1",
+    "ip route 0.0.0.0 0.0.0.0 192.168.10.1 บน PC",
+    "default-gateway 192.168.10.1 ที่ interface vlan 1",
+    "no shutdown ที่ G0/0 ของ S1"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: switch ใช้ ip default-gateway ใน global config (ปัญหา d)",
+    "PC ไม่ได้ใช้คำสั่ง IOS",
+    "คำสั่งนี้ไม่ได้อยู่ใน interface config",
+    "ปัญหาคือไม่มี gateway ไม่ใช่พอร์ตปิด"
+   ]
+  },
+  {
+   "q": "S2 ไม่มี IP address ขั้นตอนแก้ที่ถูกต้องคือ",
+   "c": [
+    "interface vlan 1 → ip address 192.168.11.2 … → no shutdown",
+    "interface fa0/1 → ip address 192.168.11.2 255.255.255.0",
+    "hostname S2 → copy running-config startup-config",
+    "ip default-gateway 192.168.11.2 → copy running-config"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: switch ใส่ IP ที่ SVI VLAN 1 และต้อง no shutdown (ปัญหา b)",
+    "พอร์ต layer 2 ของ switch ไม่ใส่ IP",
+    "ตั้งชื่อแล้วบันทึก config แต่ไม่มีขั้นไหนใส่ IP ให้ S2 เลย ปัญหาจึงยังอยู่",
+    "default-gateway ต้องเป็น IP ของ router ไม่ใช่ IP ตัวเอง"
+   ]
+  },
+  {
+   "q": "ตามวิธีแก้ปัญหาในแล็บ ควรทดสอบอะไรก่อน",
+   "c": [
+    "ทดสอบ remote connectivity ข้ามวงก่อน แล้วค่อยในวง",
+    "local connectivity ในวงเดียวกันก่อน แล้วค่อยข้ามวง",
+    "ทดสอบทุกเส้นทางพร้อมกันทีเดียว แล้วแก้รวดเดียว",
+    "ไม่ต้องทดสอบ ให้แก้ config ตามเอกสารทั้งหมดเลย"
+   ],
+   "a": 1,
+   "why": [
+    "แล็บให้แก้ปัญหาในวงก่อนค่อยทดสอบข้ามวง",
+    "ถูก: Step 1b local ก่อน แล้ว Step 1c remote",
+    "แล็บเน้นเปลี่ยนและทดสอบทีละอย่าง",
+    "ต้องทดสอบและจดบันทึก"
+   ]
+  },
+  {
+   "q": "คำสั่งใดบน PC (Packet Tracer) ใช้ดู IP, mask และ gateway",
+   "c": [
+    "show ip interface brief",
+    "ipconfig",
+    "show running-config",
+    "tracert"
+   ],
+   "a": 1,
+   "why": [
+    "เป็นคำสั่ง IOS บน router/switch",
+    "ถูก: ipconfig แสดงค่า IP ของ PC",
+    "show running-config เป็นคำสั่ง IOS บน router/switch บน PC ใน Packet Tracer ใช้ไม่ได้",
+    "tracert แสดงเส้นทางทีละ hop ไปปลายทาง ไม่ได้แสดง IP/mask/gateway ของเครื่องตัวเอง"
+   ]
+  }
+ ],
+ "nlab-12": [
+  {
+   "q": "tracert จาก PC1 ไป PC3 ไปถึงแค่ 10.10.1.97 แล้ว timed out หมายความว่า",
+   "c": [
+    "PC1 ตั้ง default gateway ผิด จึงออกนอกวงไม่ได้",
+    "เส้นทางไปได้ถึง R1 แล้วขาดหลังจากนั้น ให้ตรวจอุปกรณ์ถัดไป",
+    "PC3 ปิดเครื่องอยู่ จึงไม่มีใครตอบกลับมาเลย",
+    "PC1 ตั้ง DNS server ผิด จึงหาชื่อปลายทางไม่เจอ"
+   ],
+   "a": 1,
+   "why": [
+    "ถ้า gateway ผิดจะไม่ถึง 10.10.1.97 ซึ่งเป็น gateway",
+    "ถูก: hop สุดท้ายที่ตอบคือ R1 G0/1 ปัญหาอยู่ระหว่าง R1 กับข้างหน้า (R2)",
+    "trace จะไปได้ไกลกว่า R1 ถ้าเส้นทาง router ปกติ",
+    "แล็บนี้ไม่เกี่ยวกับ DNS"
+   ]
+  },
+  {
+   "q": "ทำไม R2 S0/0/0 ที่ตั้งเป็น 10.10.1.2 จึงเป็นปัญหา",
+   "c": [
+    "เพราะ 10.10.1.2 เป็น broadcast ของลิงก์ R1–R2",
+    "เพราะลิงก์คือ 10.10.1.4/30 ซึ่ง .2 อยู่นอกวงนี้",
+    "เพราะลิงก์ serial ต้องใช้ IPv6 เท่านั้น ใส่ IPv4 ไม่ได้",
+    "เพราะลิงก์ serial ต้องใช้ mask /24 ไม่ใช่ /30"
+   ],
+   "a": 1,
+   "why": [
+    "broadcast ของ 10.10.1.0/30 คือ .3",
+    "ถูก: /30 ช่วง .4–.7 ใช้ได้ .5 กับ .6 จึงต้องตั้ง R2 = 10.10.1.5",
+    "serial ใช้ IPv4 ได้",
+    "ลิงก์ router–router ใช้ /30"
+   ]
+  },
+  {
+   "q": "PC2 trace ไปถึง 2001:db8:1:3::2 (R3) แต่ PC4 trace ไม่ถึง IPv6 ใดเลย ปัญหาน่าจะอยู่ที่",
+   "c": [
+    "R2 S0/0/1",
+    "PC4 default gateway",
+    "R1 G0/0",
+    "สาย serial R1–R2"
+   ],
+   "a": 1,
+   "why": [
+    "R2 ปกติเพราะ PC2 ผ่านไปถึง R3 ได้",
+    "ถูก: PC4 ออกจากเครื่องไม่ได้แม้ hop แรก แก้เป็น fe80::3",
+    "ถ้า R1 G0/0 เสีย PC ฝั่ง R1 จะมีปัญหา แต่ที่นี่ PC2 ผ่านได้ และ PC4 ติดตั้งแต่ hop แรก จึงเป็นที่ PC4 เอง",
+    "PC2 trace ผ่าน serial ไปถึง R3 ได้ แปลว่าลิงก์ระหว่าง router ใช้ได้"
+   ]
+  },
+  {
+   "q": "ใน show ip route ของ R1 รายการ 10.10.1.6/32 ที่มีรหัส L หมายถึงอะไร",
+   "c": [
+    "เครือข่ายที่ R1 เรียนรู้มาจาก OSPF ของ router อื่น",
+    "local route คือ IP ของ interface R1 เอง",
+    "default route ที่ R1 ใช้ส่งทุกอย่างที่ไม่รู้จัก",
+    "เส้นทางที่ถูก block ไว้ไม่ให้ส่ง packet ผ่าน"
+   ],
+   "a": 1,
+   "why": [
+    "OSPF ใช้รหัส O",
+    "ถูก: L = local host route ของ interface (S0/0/1 = 10.10.1.6)",
+    "default route แสดงเป็น 0.0.0.0/0 (มักมี S* นำหน้า) ไม่ใช่ /32 ที่มีรหัส L",
+    "routing table ไม่มีรหัสสำหรับเส้นทางที่ถูก block ตัว L คือ Local"
+   ]
+  },
+  {
+   "q": "ความแตกต่างระหว่าง ping กับ tracert คือ",
+   "c": [
+    "ping บอกทุก hop ที่ผ่าน ส่วน tracert บอกแค่ถึงหรือไม่ถึง",
+    "ping บอกแค่ถึง/ไม่ถึง ส่วน tracert บอกว่าไปถึง hop ไหนแล้วขาด",
+    "ทั้งสองคำสั่งใช้ได้กับ IPv6 เท่านั้น ใช้กับ IPv4 ไม่ได้",
+    "ไม่ต่างกัน ทั้งสองคำสั่งแสดงผลแบบเดียวกันทุกอย่าง"
+   ],
+   "a": 1,
+   "why": [
+    "สลับกัน: ping ส่ง echo แล้วรอตอบ จึงรู้แค่ถึง/ไม่ถึง ส่วน tracert ไล่ TTL ทีละ hop",
+    "ถูก: ping ไม่บอกตำแหน่งปัญหา tracert แสดงทุก hop",
+    "ทั้งสองคำสั่งใช้ได้กับ IPv4 และ IPv6 ในแล็บนี้ก็ใช้ทั้งสองแบบ",
+    "ต่างกันที่ข้อมูลที่ได้: tracert บอกตำแหน่ง hop ที่ขาด ping บอกไม่ได้"
+   ]
+  },
+  {
+   "q": "subnet mask 255.255.255.224 คือ prefix เท่าไร และ block เท่าไร",
+   "c": [
+    "/26, 64",
+    "/27, 32",
+    "/28, 16",
+    "/30, 4"
+   ],
+   "a": 1,
+   "why": [
+    "/26 = .192",
+    "ถูก: 256 − 224 = 32 → /27 (LAN ของ PC1 = 10.10.1.96/27)",
+    "/28 = .240",
+    "/30 = .252"
+   ]
+  }
+ ],
+ "nlab-13": [
+  {
+   "q": "DNS ในแล็บนี้ใช้ transport protocol และ port อะไร",
+   "c": [
+    "TCP 53",
+    "UDP 53",
+    "TCP 80",
+    "UDP 25"
+   ],
+   "a": 1,
+   "why": [
+    "DNS query ในแล็บเป็น UDP",
+    "ถูก: DNS ใช้ UDP port 53 ไม่มี seq/ack",
+    "80 คือ HTTP",
+    "25 คือ SMTP และเป็น TCP"
+   ]
+  },
+  {
+   "q": "ทำไม HTTP PDU ก้อนแรกถึงล่าช้า",
+   "c": [
+    "เพราะ UDP ต้องรอ ACK ก่อนส่งข้อมูลก้อนแรก",
+    "เพราะ TCP ต้องทำ three-way handshake ก่อนส่ง",
+    "เพราะต้องรอ DNS ตอบชื่อก่อนส่ง HTTP ทุกครั้ง",
+    "เพราะ server ยังปิดอยู่ ต้องรอให้เปิดก่อน"
+   ],
+   "a": 1,
+   "why": [
+    "HTTP ใช้ TCP ไม่ใช่ UDP",
+    "ถูก: ต้อง SYN → SYN+ACK → ACK ก่อนส่ง HTTP data",
+    "ในแล็บพิมพ์ IP ตรง ไม่ต้องใช้ DNS",
+    "server ทำงานปกติ"
+   ]
+  },
+  {
+   "q": "ลำดับ three-way handshake ของ TCP คือ",
+   "c": [
+    "SYN → ACK → FIN",
+    "SYN → SYN+ACK → ACK",
+    "ACK → SYN → PSH",
+    "PSH → ACK → SYN"
+   ],
+   "a": 1,
+   "why": [
+    "FIN ใช้ปิด connection",
+    "ถูก: ตามที่เห็นใน FTP และ SMTP",
+    "ACK ขึ้นต้นไม่ได้เพราะยังไม่มีอะไรให้ตอบรับ และ PSH ใช้ตอนส่งข้อมูลหลังเชื่อมต่อแล้ว",
+    "PSH ใช้ตอนส่งข้อมูล"
+   ]
+  },
+  {
+   "q": "TCP port 25 และ 110 คือ protocol ใด",
+   "c": [
+    "HTTP และ FTP",
+    "SMTP และ POP3",
+    "DNS และ SMTP",
+    "POP3 และ SMTP"
+   ],
+   "a": 1,
+   "why": [
+    "HTTP 80, FTP 21",
+    "ถูก: SMTP 25 (ส่งอีเมล), POP3 110 (ดึงอีเมล)",
+    "DNS ใช้ port 53 ไม่ใช่ 25 และ 25 คือ SMTP ไม่ใช่คู่ DNS/SMTP",
+    "สลับลำดับ: 25 = SMTP, 110 = POP3"
+   ]
+  },
+  {
+   "q": "ข้อใดถูกต้องเกี่ยวกับ UDP ที่เห็นใน DNS PDU",
+   "c": [
+    "มี sequence และ acknowledgement number ใน header",
+    "ไม่มี sequence/ack number เพราะไม่สร้าง connection",
+    "ต้องทำ three-way handshake ก่อนส่ง DNS query",
+    "รับประกันว่าข้อมูลไปถึงปลายทางครบและตามลำดับ"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือ TCP",
+    "ถูก: UDP connectionless จึงไม่ reliable",
+    "UDP ไม่มี handshake",
+    "UDP ไม่มี ACK และ retransmission จึงไม่รับประกันการส่ง ถ้าหายต้องให้ application ถามใหม่เอง"
+   ]
+  },
+  {
+   "q": "หลายบทสนทนา (HTTP, FTP, DNS, Email) ใช้สายเดียวกันพร้อมกันได้ เรียกว่าอะไร และอะไรทำให้ข้อมูลไปถึง application ถูกตัว",
+   "c": [
+    "Fragmentation / แยกด้วย IP address",
+    "Conversation multiplexing / port number",
+    "Routing / แยกด้วย MAC address",
+    "Encapsulation / แยกด้วยค่า TTL"
+   ],
+   "a": 1,
+   "why": [
+    "fragmentation คือการหั่น packet ที่ใหญ่เกิน MTU และ IP address พาไปถึงเครื่อง ไม่ได้แยก application",
+    "ถูก: multiplexing และใช้ port number แยก application",
+    "routing คือการหาเส้นทางระหว่างวง ส่วน MAC ใช้ส่งใน link เดียว ไม่ได้บอกว่าเป็น application ไหน",
+    "encapsulation คือการห่อข้อมูลทีละ layer และ TTL กันไม่ให้ packet วนไม่จบ ไม่ใช่ตัวแยก application"
+   ]
+  },
+  {
+   "q": "เมื่อ server ตอบกลับ client ค่า port ใน segment เป็นอย่างไร",
+   "c": [
+    "source และ destination port เหมือนเดิม",
+    "source และ destination port สลับกัน",
+    "ใช้ port 0 ทั้งคู่",
+    "ใช้ port 80 ทั้งคู่"
+   ],
+   "a": 1,
+   "why": [
+    "ต้องสลับเพื่อส่งกลับ",
+    "ถูก: server ใช้ well-known port เป็น source และ port ชั่วคราวของ client เป็น destination",
+    "ไม่มีการใช้ port 0",
+    "client ใช้ port ชั่วคราว"
+   ]
+  }
+ ],
+ "nlab-14": [
+  {
+   "q": "ก่อนจะสร้าง RSA key สำหรับ SSH ได้ ต้องตั้งค่าอะไรก่อน",
+   "c": [
+    "exec-timeout และ login block-for",
+    "hostname และ ip domain-name",
+    "service password-encryption",
+    "no ip domain-lookup"
+   ],
+   "a": 1,
+   "why": [
+    "ไม่เกี่ยวกับการสร้าง key",
+    "ถูกต้อง: ชื่อ key = hostname.domain เช่น RTA.CCNA.com",
+    "เป็นการเข้ารหัส password ไม่เกี่ยวกับ key",
+    "แค่กันการแปลชื่อตอนพิมพ์ผิด"
+   ]
+  },
+  {
+   "q": "คำสั่ง login block-for 180 attempts 4 within 120 หมายความว่าอะไร",
+   "c": [
+    "บล็อก 120 วินาที ถ้าผิด 4 ครั้งใน 180 วินาที",
+    "บล็อก 180 วินาที ถ้าผิด 4 ครั้งใน 120 วินาที",
+    "ให้ลองได้ 180 ครั้ง",
+    "ตัด session หลัง 180 วินาที"
+   ],
+   "a": 1,
+   "why": [
+    "สลับตัวเลข: block-for 180 คือระยะเวลาบล็อก ส่วน within 120 คือช่วงเวลาที่นับครั้งที่ผิด",
+    "ถูกต้อง (3 นาที เมื่อผิด 4 ครั้งใน 2 นาที)",
+    "attempts 4 คือจำนวนครั้งที่ผิดได้ ไม่มีส่วนไหนให้ลอง 180 ครั้ง 180 คือระยะเวลาบล็อก (วินาที)",
+    "นั่นคือ exec-timeout"
+   ]
+  },
+  {
+   "q": "คำสั่งใดทำให้ VTY รับการเชื่อมต่อแบบ SSH เท่านั้น",
+   "c": [
+    "login local",
+    "transport input ssh",
+    "ip ssh enable",
+    "crypto key generate rsa"
+   ],
+   "a": 1,
+   "why": [
+    "ใช้ user ในเครื่องตรวจ login",
+    "ถูกต้อง: ไม่รับ Telnet",
+    "ไม่มีคำสั่งนี้ใน IOS ของแล็บ SSH เปิดได้เมื่อมี domain + RSA key แล้วจำกัดที่ VTY ด้วย transport input ssh",
+    "crypto key generate rsa สร้างกุญแจที่ SSH ต้องใช้ แต่ VTY ยังรับ Telnet ได้ถ้าไม่จำกัด transport input"
+   ]
+  },
+  {
+   "q": "ทำไมแล็บให้ใช้ SSH แทน Telnet",
+   "c": [
+    "SSH ส่งข้อมูลได้เร็วกว่า Telnet หลายเท่า",
+    "SSH เข้ารหัสข้อมูล ส่วน Telnet ส่งเป็น plaintext",
+    "Telnet ใช้กับ switch และ router ไม่ได้แล้ว",
+    "SSH ไม่ต้องใส่ username และ password"
+   ],
+   "a": 1,
+   "why": [
+    "SSH ไม่ได้เร็วกว่า (มีขั้นเข้ารหัสเพิ่มด้วย) เหตุผลคือความปลอดภัยของข้อมูล",
+    "ถูกต้อง: Telnet ส่งทุกอย่างรวมถึงรหัสผ่านเป็นข้อความธรรมดา ใครดัก packet ก็อ่านได้ SSH เข้ารหัสทั้ง session",
+    "Telnet ยังใช้ได้กับอุปกรณ์ Cisco ทุกตัว แล็บจึงต้องสั่ง transport input ssh เพื่อปิดเอง",
+    "SSH ในแล็บยังต้อง login ด้วย username/secret ที่สร้างไว้ (login local)"
+   ]
+  },
+  {
+   "q": "security passwords min-length 10 ทำอะไร",
+   "c": [
+    "เข้ารหัส password ที่มีความยาว 10 ตัวขึ้นไป",
+    "บังคับให้ password ยาวอย่างน้อย 10 ตัวอักษร",
+    "ล็อกการ login หลังใส่ password ผิด 10 ครั้ง",
+    "ตัด session ที่ไม่มีการใช้งานเกิน 10 นาที"
+   ],
+   "a": 1,
+   "why": [
+    "การเข้ารหัสเป็นหน้าที่ของ service password-encryption และ secret คำสั่งนี้แค่กำหนดความยาวขั้นต่ำ",
+    "ถูกต้อง: ตั้งรหัสสั้นกว่า 10 ตัว IOS จะปฏิเสธ ช่วยกันรหัสที่เดาง่าย",
+    "นั่นคือ login block-for",
+    "นั่นคือ exec-timeout"
+   ]
+  },
+  {
+   "q": "exec-timeout 6 บน line vty หมายถึงอะไร",
+   "c": [
+    "ตัด session ที่ไม่มีการใช้งานหลัง 6 นาที",
+    "ตัด session ที่ไม่มีการใช้งานหลัง 6 วินาที",
+    "อนุญาตให้ login ผ่าน VTY ได้พร้อมกันสูงสุด 6 คน",
+    "ต้องรอ 6 นาทีหลัง login ผิดก่อนลองใหม่ได้"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: exec-timeout <นาที> [วินาที] ตัด session ที่ว่างเกิน 6 นาที กันคนลืม logout ทิ้งไว้",
+    "หน่วยของตัวเลขแรกคือนาที ถ้าจะเป็นวินาทีต้องเขียน exec-timeout 0 6",
+    "จำนวนคนที่ login พร้อมกันได้ขึ้นกับจำนวน line vty (0 4 = 5 คน) ไม่ใช่ exec-timeout",
+    "การรอหลัง login ผิดคือ login block-for ไม่ใช่ exec-timeout"
+   ]
+  },
+  {
+   "q": "บน SW1 ต้องตั้ง IP ที่ไหน และต้องมีคำสั่งอะไรเพิ่มเพื่อให้จัดการจากวงอื่นได้",
+   "c": [
+    "ที่ F0/1 · ip route 0.0.0.0 0.0.0.0 172.16.1.1",
+    "ที่ interface vlan 1 · ip default-gateway 172.16.1.1",
+    "ที่ G0/1 · ip domain-name CCNA.com",
+    "ที่ line vty 0 15 · login local"
+   ],
+   "a": 1,
+   "why": [
+    "switch L2 ไม่ตั้ง IP ที่พอร์ต",
+    "ถูกต้อง: switch L2 มี IP ได้ที่ SVI (interface vlan 1) และต้องมี default-gateway ชี้ไปที่ RTA เพื่อตอบกลับข้ามวง",
+    "พอร์ต G0/1 เป็นพอร์ต L2 ใส่ IP ไม่ได้ และ domain-name ใช้สร้าง RSA key ไม่เกี่ยวกับการข้ามวง",
+    "line vty ไม่ได้มี IP เป็นแค่ช่องทาง login ส่วน login local บอกให้ใช้ user ในเครื่องตรวจ"
+   ]
+  },
+  {
+   "q": "คำสั่งใดใช้ปิดพอร์ตที่ไม่ได้ใช้บน SW1 ตามแล็บ",
+   "c": [
+    "interface range f0/2 - 24, g0/2 แล้ว shutdown",
+    "no interface f0/2 - 24 แล้ว copy run start",
+    "disable ports 2 - 24 แล้ว copy run start",
+    "interface range f0/2 - 24 แล้ว switchport mode off"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง (เหลือ F0/1 และ G0/1)",
+    "no interface ใช้ลบ interface เสมือน เช่น loopback ลบพอร์ตจริงไม่ได้ และไม่ได้ปิดพอร์ต",
+    "IOS ไม่มีคำสั่ง disable ports การปิดพอร์ตต้องเข้า interface แล้วสั่ง shutdown",
+    "switchport mode รับแค่ access/trunk/dynamic ไม่มี off และไม่ได้ปิดพอร์ต"
+   ]
+  },
+  {
+   "q": "router ใช้ line vty 0 4 ส่วน switch ในแล็บใช้ช่วงใด",
+   "c": [
+    "line vty 0 4",
+    "line vty 0 15",
+    "line vty 1 16",
+    "line console 0"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือของ router",
+    "ถูกต้อง: 16 lines",
+    "VTY นับเริ่มที่ 0 เสมอ switch มี 16 line จึงเป็น 0 15 ไม่ใช่ 1 16",
+    "console ไม่ใช่ VTY"
+   ]
+  },
+  {
+   "q": "ทดสอบ SSH จาก PCA ไป RTA ใช้คำสั่งใด",
+   "c": [
+    "telnet 172.16.1.1",
+    "ssh -l <username> 172.16.1.1",
+    "ping -ssh 172.16.1.1",
+    "connect ssh 172.16.1.1"
+   ],
+   "a": 1,
+   "why": [
+    "Telnet ถูกปิดแล้ว",
+    "ถูกต้อง: -l คือชื่อผู้ใช้ เข้าได้จะเห็น RTA>",
+    "ping ไม่มีตัวเลือก -ssh ping ทดสอบได้แค่การเชื่อมต่อ IP ไม่ได้ login",
+    "PC ใน Packet Tracer ไม่มีคำสั่ง connect ต้องใช้ ssh -l <user> <IP>"
+   ]
+  },
+  {
+   "q": "ข้อใดปลอดภัยที่สุดสำหรับรหัสเข้า privileged EXEC",
+   "c": [
+    "enable password",
+    "enable secret",
+    "line password",
+    "banner motd"
+   ],
+   "a": 1,
+   "why": [
+    "เก็บ plaintext",
+    "ถูกต้อง: เก็บเป็น hash",
+    "เป็นรหัสของ line",
+    "เป็นข้อความเตือน ไม่ใช่รหัส"
+   ]
+  },
+  {
+   "q": "no ip domain-lookup มีไว้ทำอะไร",
+   "c": [
+    "ปิดการเชื่อมต่อ SSH ที่ค้างอยู่ทั้งหมด",
+    "กันไม่ให้ router เอาคำสั่งที่พิมพ์ผิดไปถาม DNS",
+    "ลบ domain name ที่ตั้งไว้ออกจาก config",
+    "ปิดการแจก IP แบบ DHCP บน router"
+   ],
+   "a": 1,
+   "why": [
+    "คำสั่งนี้ไม่เกี่ยวกับ SSH เลย SSH ยังใช้งานได้ปกติ",
+    "ถูกต้อง: ถ้าไม่ปิด พิมพ์คำสั่งผิด router จะคิดว่าเป็นชื่อโฮสต์แล้วถาม DNS ทำให้ค้างรอหลายวินาที",
+    "ip domain-name ยังอยู่ (ต้องใช้สร้าง RSA key) คำสั่งนี้แค่ปิดการถาม DNS",
+    "DHCP เป็นบริการแจก IP ไม่เกี่ยวกับการแปลชื่อด้วย DNS"
+   ]
+  }
+ ]
+}

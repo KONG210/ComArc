@@ -1,0 +1,428 @@
+{
+ "se-09": [
+  {
+   "q": "ข้อความ \"find() ต้องใช้ binary search algorithm\" เป็นการออกแบบระดับใด",
+   "c": [
+    "Architectural design",
+    "Detailed design",
+    "Requirements",
+    "Implementation"
+   ],
+   "a": 1,
+   "why": [
+    "architectural design เป็นเรื่องส่วนหลักของระบบและความสัมพันธ์ ไม่ลงถึง algorithm",
+    "ถูกต้อง: การระบุ algorithm/data structure ภายใน component คือ detailed design",
+    "requirements บอกว่าระบบต้องทำอะไร ไม่ระบุ algorithm",
+    "implementation คือการเขียนโค้ดจริง"
+   ]
+  },
+  {
+   "q": "สถาปัตยกรรมใดไม่เหมาะกับแอปที่ต้องโต้ตอบกับผู้ใช้ (interactive) เพราะได้ output หลังผ่านการแปลงทั้งชุด",
+   "c": [
+    "Layered",
+    "Client-Server",
+    "Pipe and Filter",
+    "Microservice"
+   ],
+   "a": 2,
+   "why": [
+    "layered ใช้กับแอป interactive ได้ ข้อเสียคือชั้นเยอะช้า",
+    "client-server ใช้กับ interactive ได้ปกติ",
+    "ถูกต้อง: pipe & filter ข้อมูลไหลผ่าน filter ทีละขั้น จึงไม่เหมาะกับ interactive",
+    "microservice ไม่ได้มีข้อจำกัดนี้"
+   ]
+  },
+  {
+   "q": "โมดูลหนึ่งเรียกใช้ตัวแปรภายในของอีกโมดูลโดยตรง เป็นลักษณะใด",
+   "c": [
+    "Low coupling (พึ่งพากันน้อย)",
+    "Data coupling (ส่งแค่ข้อมูล)",
+    "Content coupling (high coupling)",
+    "High cohesion (ภายในสอดคล้อง)"
+   ],
+   "a": 2,
+   "why": [
+    "เป็นตรงข้าม การเข้าถึงภายในทำให้พึ่งพากันมาก",
+    "data coupling คือส่งแค่ข้อมูลที่จำเป็นผ่าน interface",
+    "ถูกต้อง: เข้าถึงข้อมูลภายในของอีกโมดูล = content coupling ระดับ coupling ที่แย่ที่สุด",
+    "cohesion วัดภายในโมดูล ไม่ใช่การพึ่งพาระหว่างโมดูล"
+   ]
+  },
+  {
+   "q": "ระดับ cohesion ที่ดีที่สุดคือ",
+   "c": [
+    "Coincidental",
+    "Functional",
+    "Content",
+    "Data"
+   ],
+   "a": 1,
+   "why": [
+    "coincidental แย่ที่สุด ทำหลายอย่างไม่เกี่ยวกัน",
+    "ถูกต้อง: functional cohesion = โมดูลทำหน้าที่เดียว",
+    "content เป็นระดับของ coupling",
+    "data เป็นระดับของ coupling"
+   ]
+  },
+  {
+   "q": "หลักการคู่ใดมักขัดแย้งกัน",
+   "c": [
+    "Cohesion กับ Coupling",
+    "Simplicity กับ Beauty",
+    "Simplicity กับ Design for reuse",
+    "Simplicity กับ Small modules"
+   ],
+   "a": 2,
+   "why": [
+    "cohesion–coupling–information hiding สนับสนุนกัน",
+    "simplicity กับ beauty สนับสนุนกัน",
+    "ถูกต้อง: ออกแบบให้ใช้ซ้ำได้มักต้องทั่วไปขึ้น ทำให้ซับซ้อนขึ้น",
+    "simplicity กับ small modules สนับสนุนกัน"
+   ]
+  }
+ ],
+ "se-10": [
+  {
+   "q": "ใน Fagan inspection ขั้นตอนใดที่ห้ามถกเรื่องวิธีแก้ ให้หาแต่ defect",
+   "c": [
+    "Planning",
+    "Preparation",
+    "Inspection",
+    "Follow-up"
+   ],
+   "a": 2,
+   "why": [
+    "planning คือเตรียมเอกสาร คน สถานที่",
+    "preparation คือผู้เข้าร่วมศึกษาเอกสาร",
+    "ถูกต้อง: ขั้น inspection เน้นหา defect ไม่สนับสนุนการหาวิธีแก้หรือถก design",
+    "follow-up คือ moderator ตรวจว่าแก้ครบ"
+   ]
+  },
+  {
+   "q": "ใครเป็นคนแก้ defect ในขั้น Rework",
+   "c": [
+    "Moderator",
+    "Author (ผู้เขียน)",
+    "Reader",
+    "ทั้งทีม"
+   ],
+   "a": 1,
+   "why": [
+    "moderator ตรวจยืนยันในขั้น follow-up",
+    "ถูกต้อง: ผู้เขียนแก้ defect ทั้งหมดในขั้น rework",
+    "reader มีหน้าที่อ่านและ paraphrase งานให้ทีมฟังในขั้น inspection meeting ไม่ได้เป็นคนแก้",
+    "ทีมช่วยหา แต่คนแก้คือ author"
+   ]
+  },
+  {
+   "q": "SQL จัดอยู่ใน programming paradigm ใด",
+   "c": [
+    "Imperative",
+    "Declarative",
+    "Object-oriented",
+    "Logic"
+   ],
+   "a": 1,
+   "why": [
+    "imperative บอกวิธีทำทีละขั้น เช่น C, Python",
+    "ถูกต้อง: SQL ระบุว่าต้องการอะไร ไม่ได้บอกวิธีทำ",
+    "SQL ไม่ได้สร้าง object ที่มี attributes/methods",
+    "ตัวอย่าง logic programming คือ Prolog"
+   ]
+  },
+  {
+   "q": "Refactoring คืออะไร",
+   "c": [
+    "เขียนโปรแกรมใหม่ทั้งหมดตั้งแต่ต้น",
+    "เพิ่มฟีเจอร์ใหม่ตามที่ลูกค้าขอเพิ่ม",
+    "ปรับโครงสร้างภายในโดยพฤติกรรมไม่เปลี่ยน",
+    "แก้ bug ทั้งหมดให้หมดไปจากระบบ"
+   ],
+   "a": 2,
+   "why": [
+    "สไลด์บอกชัดว่า refactoring ไม่ใช่การเขียนใหม่ตั้งแต่ต้น",
+    "เพิ่มฟีเจอร์เปลี่ยนพฤติกรรม ไม่ใช่ refactoring",
+    "ถูกต้อง: ตามนิยามของ Fowler: ไม่เปลี่ยน external behavior แต่ปรับ internal structure",
+    "การแก้ bug เปลี่ยนพฤติกรรม ไม่ใช่ refactoring"
+   ]
+  },
+  {
+   "q": "comment ข้อใดละเมิด Rule 1 (ห้ามซ้ำกับโค้ด)",
+   "c": [
+    "// TODO: รองรับ comma เป็นตัวคั่นทศนิยม",
+    "// via https://stackoverflow.com/a/46018816",
+    "i = i + 1; // add 1 to i",
+    "// fix bug #42: index เริ่มที่ 0"
+   ],
+   "a": 2,
+   "why": [
+    "นี่คือ Rule 9 ใช้ mark งานที่ยังไม่เสร็จ ถูกต้องแล้ว",
+    "นี่คือ Rule 6 ให้ลิงก์ที่มาของโค้ดที่ copy มา",
+    "ถูกต้อง: comment บอกสิ่งที่โค้ดบอกอยู่แล้ว ไม่ได้ให้ข้อมูลเพิ่ม",
+    "นี่คือ Rule 8 comment ตอนแก้ bug"
+   ]
+  }
+ ],
+ "se-11": [
+  {
+   "q": "คำสั่ง git ใดย้ายการเปลี่ยนแปลงจาก working directory เข้า staging area",
+   "c": [
+    "git commit",
+    "git add",
+    "git push",
+    "git pull"
+   ],
+   "a": 1,
+   "why": [
+    "commit ย้ายจาก staging เข้า local repository",
+    "ถูกต้อง: git add ใส่การเปลี่ยนแปลงเข้า staging area (index)",
+    "push ส่ง local commits ไป remote",
+    "pull ดึงจาก remote มา merge"
+   ]
+  },
+  {
+   "q": "git push ถูก reject เพราะอะไรบ่อยที่สุด",
+   "c": [
+    "ยังไม่ได้ git add ไฟล์ที่แก้ไข",
+    "remote มี commit ใหม่ที่ local ยังไม่มี",
+    "ชื่อ branch ยาวเกินกว่าที่ remote รับได้",
+    "มีไฟล์ใน commit ที่ใหญ่เกิน 1KB"
+   ],
+   "a": 1,
+   "why": [
+    "ถ้าไม่ได้ add/commit จะไม่มีอะไรให้ push แต่ไม่ถูก reject",
+    "ถูกต้อง: ต้อง pull เอางานของคนอื่นมาก่อน แล้วค่อย push",
+    "git ไม่มีข้อจำกัดความยาวชื่อ branch แบบนี้ push ที่ถูก reject ส่วนใหญ่เพราะ local ตามหลัง remote",
+    "git รองรับไฟล์ใหญ่กว่า 1KB ได้ปกติ (GitHub เตือนที่ 50MB) ไม่ใช่สาเหตุที่พบบ่อย"
+   ]
+  },
+  {
+   "q": "ใน Git branching model ถ้าเจอ bug วิกฤตใน production ต้องแก้ทันที ควรใช้ branch ใด",
+   "c": [
+    "Feature branch",
+    "Release branch",
+    "Hotfix branch",
+    "Develop branch"
+   ],
+   "a": 2,
+   "why": [
+    "feature ใช้พัฒนา feature ใหม่",
+    "release ใช้เตรียม release ใหม่",
+    "ถูกต้อง: hotfix แตกจาก tag บน master เพื่อแก้ production ทันที แล้ว merge กลับ master และ develop",
+    "develop สะท้อนงานสำหรับ release ถัดไป ไม่ใช่ production"
+   ]
+  },
+  {
+   "q": "ข้อใดเป็นตัวอย่างของ attribute-based version identification",
+   "c": [
+    "ตั้งเลขเป็น V1, V1.1, V2.0 ตามลำดับ",
+    "ระบุด้วยชุด attribute เช่น Date, Creator",
+    "ตั้งชื่อไฟล์เป็น final, final_final2",
+    "ระบุจาก commit message ของแต่ละครั้ง"
+   ],
+   "a": 1,
+   "why": [
+    "นี่คือ version numbering (linear derivation)",
+    "ถูกต้อง: ใช้ชุด attribute ร่วมกันระบุเวอร์ชัน",
+    "ไม่ใช่เทคนิคระบุเวอร์ชันที่ไม่กำกวม",
+    "commit message อธิบายการเปลี่ยนแปลง ไม่ใช่วิธี identify"
+   ]
+  },
+  {
+   "q": "ข้อใดเป็น configuration item ได้",
+   "c": [
+    "เฉพาะ source code",
+    "เฉพาะเอกสาร requirement",
+    "เวอร์ชันของ compiler ที่ใช้",
+    "ไม่มีข้อใดเลย"
+   ],
+   "a": 2,
+   "why": [
+    "CI ไม่ได้มีแค่โค้ด",
+    "เอกสาร requirement เป็น CI ได้ แต่ไม่ใช่เท่านั้น",
+    "ถูกต้อง: system configuration เช่น เวอร์ชัน compiler เป็น CI ได้ (เกือบทุกอย่างที่เปลี่ยนได้คือ CI)",
+    "มีหลายอย่างเป็น CI ได้"
+   ]
+  }
+ ],
+ "se-12": [
+  {
+   "q": "\"Are we building the software right?\" คือคำถามของอะไร",
+   "c": [
+    "Validation",
+    "Verification",
+    "Quality control",
+    "Debugging"
+   ],
+   "a": 1,
+   "why": [
+    "validation ถามว่า building the RIGHT software หรือไม่ (ตรงความต้องการจริง)",
+    "ถูกต้อง: verification ตรวจว่าผลของแต่ละ phase ตรงกับ requirement ของ phase ก่อน = ทำถูกวิธี",
+    "QC คือกิจกรรมตรวจคุณภาพผลิตภัณฑ์ ไม่ใช่คำถามนี้",
+    "debugging คือหาสาเหตุ failure"
+   ]
+  },
+  {
+   "q": "โค้ดเขียน for (i = 1; ...) แทน i = 0 ทำให้ผลรวมที่แสดงผิด การเขียน i = 1 นั้นเรียกว่าอะไร",
+   "c": [
+    "Failure",
+    "Error",
+    "Fault",
+    "Bug report"
+   ],
+   "a": 2,
+   "why": [
+    "failure คือพฤติกรรมภายนอกที่ผิด (ผลรวมที่แสดงผิด)",
+    "error คือสถานะภายในที่ผิดขณะรัน",
+    "ถูกต้อง: fault คือข้อบกพร่องแบบ static ที่อยู่ในโค้ด",
+    "bug report เป็นเอกสาร ไม่ใช่คำศัพท์ในหัวข้อนี้"
+   ]
+  },
+  {
+   "q": "input รับค่า 1–1000 ด้วย BVA แบบ reduced ต้องทดสอบค่าใดบ้าง",
+   "c": [
+    "1, 500, 1000",
+    "0, 1, 1000, 1001",
+    "−1, 0, 1, 2, 999, 1000, 1001",
+    "500 อย่างเดียว"
+   ],
+   "a": 1,
+   "why": [
+    "นี่ใกล้ ECP (ตัวแทน) ไม่ได้ทดสอบขอบด้านนอก",
+    "ถูกต้อง: reduced ใช้ค่าขอบล่าง/บนของแต่ละ class: 0 (<1), 1 และ 1000 (valid), 1001 (>1000)",
+    "นี่คือ all cases ไม่ใช่ reduced",
+    "ค่าเดียวไม่ใช่ BVA"
+   ]
+  },
+  {
+   "q": "โปรแกรมมี decision node 3 ตัว จำนวน independent paths คือเท่าไร",
+   "c": [
+    "3",
+    "4",
+    "6",
+    "8"
+   ],
+   "a": 1,
+   "why": [
+    "3 คือจำนวน decision ยังไม่ได้บวก 1 (path พื้นฐานที่ไม่เข้าเงื่อนไขใดเลย)",
+    "ถูกต้อง: #independent paths = #decisions + 1 = 4",
+    "6 ไม่ได้มาจากสูตรใด สูตรคือ decision + 1 (หรือ E − N + 2) จึงได้ 4",
+    "8 = 2³ คือจำนวน logical paths เมื่อ decision 3 ตัวเรียงกัน"
+   ]
+  },
+  {
+   "q": "ข้อใดเป็นข้อดีของ inspection เมื่อเทียบกับ testing",
+   "c": [
+    "ใช้ได้กับ source code เท่านั้น",
+    "จับ defect ได้เร็วตั้งแต่เอกสารระหว่างทาง",
+    "ต้องรันโปรแกรมจริงเพื่อหา defect",
+    "จำเป็นต่อการวัด performance ของระบบ"
+   ],
+   "a": 1,
+   "why": [
+    "นี่คือลักษณะของ testing",
+    "ถูกต้อง: inspection ใช้กับ intermediate artifacts (design, docs) และจับ defect ได้ early",
+    "inspection ไม่ต้องรันโปรแกรม",
+    "นี่คือข้อดีที่สไลด์ให้กับ testing"
+   ]
+  },
+  {
+   "q": "การหา unused variables และ unreachable code โดยไม่รันโปรแกรมเรียกว่า",
+   "c": [
+    "Dynamic analysis",
+    "Static analysis",
+    "System testing",
+    "Profiling"
+   ],
+   "a": 1,
+   "why": [
+    "dynamic analysis ทำขณะโปรแกรมรัน เช่น memory leak",
+    "ถูกต้อง: static analysis ตรวจโดยไม่รัน หา syntax error, unused variable, unreachable code",
+    "system testing ต้องรันทั้งระบบ",
+    "profiling เป็น dynamic analysis"
+   ]
+  }
+ ],
+ "se-13": [
+  {
+   "q": "ระดับการทดสอบใดมีต้นทุนต่ำที่สุดและรันบ่อยที่สุด",
+   "c": [
+    "System testing",
+    "Integration testing",
+    "Unit testing",
+    "Acceptance testing"
+   ],
+   "a": 2,
+   "why": [
+    "system test ต้นทุนสูงสุด รันไม่บ่อย",
+    "integration ปานกลาง",
+    "ถูกต้อง: unit test เล็กสุด เร็วสุด ต้นทุนต่ำ รันบ่อย",
+    "acceptance ทดสอบกับผู้ใช้ ต้นทุนสูง"
+   ]
+  },
+  {
+   "q": "ถ้าพบ module fault ระหว่าง integration testing แปลว่าอะไร",
+   "c": [
+    "integration testing ทำงานดี ไม่ต้องทำอะไร",
+    "unit testing ไม่เพียงพอ",
+    "ต้องเปลี่ยนเป็น system testing",
+    "interface spec ผิดแน่นอน"
+   ],
+   "a": 1,
+   "why": [
+    "ควรเจอที่ระดับ unit ก่อน",
+    "ถูกต้อง: สไลด์บอกว่า module fault ที่โผล่ตอน integration เป็นสัญญาณว่า unit testing ไม่พอ (integration ชดเชยไม่ได้)",
+    "system testing ไม่ได้แก้ปัญหานี้",
+    "ถ้า fault อยู่ที่ interface ระหว่าง module ที่ถูกต้องแล้ว จึงจะโยงไปที่ interface spec"
+   ]
+  },
+  {
+   "q": "annotation ใดบอก JUnit ว่า method นี้เป็น test",
+   "c": [
+    "@Run",
+    "@Test",
+    "@Assert",
+    "@Unit"
+   ],
+   "a": 1,
+   "why": [
+    "ไม่มี annotation นี้ใน JUnit",
+    "ถูกต้อง: @Test บอกว่า method รันเป็น test ได้",
+    "assert เป็นเมธอด (assertEquals ฯลฯ) ไม่ใช่ annotation",
+    "ไม่มี annotation นี้"
+   ]
+  },
+  {
+   "q": "หลังแก้ bug แล้วรัน test เดิมทั้งหมดเพื่อดูว่าส่วนอื่นยังทำงานได้ เรียกว่าอะไร",
+   "c": [
+    "Acceptance testing",
+    "Regression testing",
+    "Usability testing",
+    "Smoke testing"
+   ],
+   "a": 1,
+   "why": [
+    "acceptance ตรวจว่าตรง requirement ของผู้ใช้/ธุรกิจ",
+    "ถูกต้อง: regression testing ตรวจว่าการแก้ใหม่ไม่ทำให้ของเดิมพัง",
+    "usability ตรวจความง่ายในการใช้",
+    "smoke testing ไม่ได้อยู่ในบทนี้"
+   ]
+  },
+  {
+   "q": "การเปรียบเทียบ 2 แบบหน้าจอว่าแบบไหนผู้ใช้ทำงานได้ดีกว่า คือ usability method ใด",
+   "c": [
+    "Task-based testing",
+    "A/B testing",
+    "Survey",
+    "Unit testing"
+   ],
+   "a": 1,
+   "why": [
+    "task-based ให้ผู้ใช้ทำ task แล้วสังเกตจุดติดขัด",
+    "ถูกต้อง: A/B testing เปรียบเทียบสอง design",
+    "survey เก็บความพึงพอใจ",
+    "unit testing ไม่ใช่ usability method"
+   ]
+  }
+ ]
+}

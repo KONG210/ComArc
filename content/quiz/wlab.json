@@ -1,0 +1,119 @@
+{
+ "wlab-11": [
+  {
+   "q": "ใน WebLab 11 ฟอร์มค้นหาอาจารย์ต้องตั้งค่า form อย่างไร",
+   "c": [
+    "method=\"GET\" action=\"/form-submit\"",
+    "method=\"POST\" action=\"/form-submit\"",
+    "method=\"POST\" action=\"/\"",
+    "method=\"PUT\" action=\"/search\""
+   ],
+   "a": 1,
+   "why": [
+    "โจทย์กำหนดให้ใช้ POST ไม่ใช่ GET",
+    "ถูกต้อง: โจทย์ให้ submit ด้วย POST ไปที่ /form-submit",
+    "route / ใช้แสดงหน้า searchProf.html ไม่ใช่รับฟอร์ม",
+    "HTML form ส่งได้แค่ GET/POST และ path ไม่ตรงโจทย์"
+   ]
+  },
+  {
+   "q": "ควรเขียน SQL ค้นหาอาจารย์จาก emp_num อย่างไรให้ปลอดภัย",
+   "code": "const empNum = req.body.empNum;",
+   "c": [
+    "query(\"SELECT … WHERE emp_num = \" + empNum)",
+    "query(\"SELECT … WHERE emp_num = ?\", [empNum], cb)",
+    "query(\"SELECT * FROM Professor\") แล้วกรองใน JS",
+    "query(empNum, \"SELECT * FROM Professor\")"
+   ],
+   "a": 1,
+   "why": [
+    "ต่อ string ตรงๆ เสี่ยง SQL injection",
+    "ถูกต้อง: ใช้ placeholder ? แล้วส่งค่าเป็น array",
+    "ดึงทั้งตารางมากรองเอง สิ้นเปลือง",
+    "ลำดับ argument ผิด"
+   ]
+  },
+  {
+   "q": "ตัดสินว่าพบหรือไม่พบอาจารย์จากอะไร",
+   "c": [
+    "error เป็น null",
+    "results.length > 0",
+    "results.affectedRows > 0",
+    "res.statusCode === 200"
+   ],
+   "a": 1,
+   "why": [
+    "error เป็น null แปลว่า query สำเร็จ แต่อาจไม่พบข้อมูลก็ได้ (0 rows)",
+    "ถูกต้อง: SELECT ได้ array ถ้ามีอย่างน้อย 1 แถวคือพบ → found.html ไม่งั้น notfound.html",
+    "affectedRows ใช้กับ INSERT/UPDATE/DELETE",
+    "status ของ response ไม่ได้บอกผลค้นหา"
+   ]
+  },
+  {
+   "q": "ค่าตั้งค่าอย่าง PORT, DB_USER ควรเก็บที่ไหนตามโจทย์",
+   "c": [
+    "เขียนเป็นค่าคงที่ไว้ใน app.js",
+    "ไฟล์ .env แล้วอ่านด้วย process.env",
+    "ซ่อนไว้ใน tag ของไฟล์ HTML",
+    "ใส่เป็น field ใน package.json"
+   ],
+   "a": 1,
+   "why": [
+    "โจทย์ห้าม hardcode ให้เก็บใน .env",
+    "ถูกต้อง: require('dotenv').config() แล้วอ่าน process.env.PORT",
+    "HTML ฝั่ง client ห้ามมีรหัส DB",
+    "package.json ใช้เก็บ meta-data/dependencies"
+   ]
+  }
+ ],
+ "wlab-12": [
+  {
+   "q": "ใน WebLab 12 ใช้ฟังก์ชันใดเรียก spoonacular API ฝั่ง browser ตามโจทย์",
+   "c": [
+    "axios.get",
+    "fetch",
+    "XMLHttpRequest เท่านั้น",
+    "require('http')"
+   ],
+   "a": 1,
+   "why": [
+    "axios ใช้ใน L13 ฝั่ง Node แต่โจทย์ lab นี้ให้ใช้ fetch",
+    "ถูกต้อง: โจทย์ให้เขียน HTML + JS เรียก Search Recipes ด้วย fetch",
+    "XHR ก็เรียกได้แต่โจทย์กำหนด fetch",
+    "require ใช้ใน Node ไม่ใช่ browser"
+   ]
+  },
+  {
+   "q": "ผลการค้นหาอาหารจาก complexSearch อยู่ใน property ใดของ JSON",
+   "c": [
+    "data.recipes",
+    "data.results",
+    "data.items",
+    "data"
+   ],
+   "a": 1,
+   "why": [
+    "ไม่ใช่ชื่อ property ของ complexSearch",
+    "ถูกต้อง: ผลอยู่ใน data.results (array ที่มี id, title, image) เหมือนตัวอย่าง res.data.results ใน L13",
+    "ไม่ใช่ชื่อ property ของ API นี้",
+    "data คือทั้งก้อน ต้องเข้าไปที่ results"
+   ]
+  },
+  {
+   "q": "API key ของ spoonacular ส่งไปอย่างไร",
+   "c": [
+    "ใส่ใน body ของ POST",
+    "ใส่เป็น query parameter apiKey",
+    "ใส่ไว้ใน cookie ของ browser",
+    "ไม่ต้องส่งเลย"
+   ],
+   "a": 1,
+   "why": [
+    "complexSearch เรียกด้วย GET",
+    "ถูกต้อง: ส่ง apiKey ใน URL (เหมือน params ใน L13)",
+    "API นี้ไม่ได้ใช้ cookie",
+    "ต้องส่ง ไม่งั้นได้ 401"
+   ]
+  }
+ ]
+}

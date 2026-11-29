@@ -1,0 +1,1534 @@
+{
+ "sel-8": [
+  {
+   "q": "จาก Lab 8 ข้อใดเป็นลักษณะของ prompt ที่ดี",
+   "c": [
+    "เขียนสั้นที่สุดเท่าที่ทำได้ ให้ AI เติมเอง",
+    "ชัดเจน เป็นขั้นตอน ระบุเทคนิคและข้อจำกัด",
+    "ใช้คำกว้างๆ แล้วให้ AI ตัดสินใจรายละเอียดเอง",
+    "ต้องเขียนเป็นภาษาอังกฤษเท่านั้นจึงจะได้ผล"
+   ],
+   "a": 1,
+   "why": [
+    "สั้นเกินมักกำกวม ต้องแก้หลายรอบ",
+    "ถูกต้อง: เช่น ฟีเจอร์ CSV ต้องระบุ UTF-8 BOM, CRLF, การ escape จึงได้ผลถูก",
+    "คำกว้างทำให้ AI ต้องเดา ผลลัพธ์มักไม่ตรงกับที่ต้องการ",
+    "ภาษาไทยก็ใช้ได้ (ใน lab คุณใช้ prompt ภาษาไทย)"
+   ]
+  },
+  {
+   "q": "ทำไมไม่ควรไว้ใจระบบที่ AI สร้างโดยไม่ตรวจสอบ",
+   "c": [
+    "เพราะ AI เขียนโค้ดที่รันได้จริงไม่ได้เลย",
+    "AI อาจไม่คิดเรื่องความปลอดภัย จึงต้อง review และ test",
+    "เพราะ AI ใช้เวลาสร้างระบบช้าเกินไป",
+    "เพราะ AI ทำได้แค่ส่วน UI ของระบบเท่านั้น"
+   ],
+   "a": 1,
+   "why": [
+    "AI เขียนโค้ดได้ แต่คุณภาพไม่รับประกัน",
+    "ถูกต้อง: เช่น CSV injection หรือช่องโหว่ข้อมูลรั่ว AI จะไม่ป้องกันถ้าไม่สั่ง จึงต้องตรวจ",
+    "ความเร็วไม่ใช่ปัญหา AI สร้างได้เร็ว ปัญหาคือคุณภาพและความปลอดภัยที่ไม่ได้ถูกตรวจ",
+    "AI เขียนได้ทั้ง backend และ logic ปัญหาไม่ใช่ขอบเขตงาน แต่ไม่มีใครรับประกันความถูกต้อง"
+   ]
+  },
+  {
+   "q": "ข้อจำกัดของ vibe coding ตาม L10 คือข้อใด",
+   "c": [
+    "ผู้ใช้ต้องมีพื้นฐานเขียนโปรแกรมสูงมาก",
+    "logic ซับซ้อนทำยาก ผูก platform และพึ่ง AI มาก",
+    "พัฒนาได้ช้ากว่าการเขียนโค้ดเองเสมอ",
+    "ใช้สร้างโปรแกรมได้เฉพาะภาษา Java"
+   ],
+   "a": 1,
+   "why": [
+    "vibe coding barrier ต่ำ ไม่ต้องมีพื้นสูง",
+    "ถูกต้อง: ตามสไลด์ L10 vibe coding เหมาะกับงานง่าย แต่ logic ซับซ้อนทำยาก ติดกับ platform และพึ่ง AI จนไม่เข้าใจโค้ดเอง",
+    "ข้อดีคือ interactive และเร็ว",
+    "vibe coding ไม่ได้ผูกกับภาษาใด AI สร้างได้หลายภาษา"
+   ]
+  }
+ ],
+ "sel-9": [
+  {
+   "q": "push branch ใหม่ dev_me ขึ้น GitHub ครั้งแรกใช้คำสั่งใด",
+   "c": [
+    "git push origin (ไม่ระบุ branch)",
+    "git push -u origin dev_me",
+    "git branch -a dev_me",
+    "git fetch -p origin"
+   ],
+   "a": 1,
+   "why": [
+    "branch ใหม่ยังไม่มี upstream push เฉย ๆ จะไม่รู้ว่าส่งไปที่ไหน",
+    "ถูกต้อง: --set-upstream (-u) ผูก branch local กับ remote ครั้งแรก",
+    "branch -a แค่แสดง branch ทั้งหมด",
+    "fetch -p ลบการอ้างอิง branch remote ที่ถูกลบ"
+   ]
+  },
+  {
+   "q": "git fetch ต่างจาก git pull อย่างไร",
+   "c": [
+    "เหมือนกันทุกอย่าง เป็นแค่ชื่อเรียกต่างกัน",
+    "fetch ดึงมาแต่ยังไม่ merge, pull = fetch + merge",
+    "fetch ส่ง commit ขึ้น remote, pull ดึงลงมา",
+    "pull ลบ branch ที่ remote ไม่มีแล้วออกไป"
+   ],
+   "a": 1,
+   "why": [
+    "ต่างกันที่การ merge: fetch ดึงมาเก็บไว้เฉยๆ ส่วน pull ดึงแล้ว merge เข้า branch ที่อยู่",
+    "ถูกต้อง: fetch แค่ดึงมาดู, pull ดึงแล้ว merge เข้า branch ปัจจุบัน",
+    "การส่งขึ้น remote คือ push ทั้ง fetch และ pull เป็นการดึงลงมา",
+    "pull ไม่ลบ branch การลบ remote-tracking ที่หายไปแล้วคือ fetch -p"
+   ]
+  },
+  {
+   "q": "สร้างไฟล์และ commit ใน branch dev_me แล้ว git checkout master จะเห็นไฟล์นั้นไหม",
+   "c": [
+    "เห็น เพราะทุก branch อยู่ใน repo เดียวกัน",
+    "ไม่เห็น จนกว่าจะ merge เข้า master",
+    "เห็น แต่แก้ไขไฟล์นั้นใน master ไม่ได้",
+    "ไม่เห็น เพราะไฟล์ถูกลบไปถาวรแล้ว"
+   ],
+   "a": 1,
+   "why": [
+    "แต่ละ branch มีสถานะไฟล์ของตัวเอง",
+    "ถูกต้อง: lab ให้ลอง ls เทียบกัน ไฟล์ feature ไม่อยู่ใน master จนกว่าจะ merge (ผ่าน pull request)",
+    "git ไม่มีสิทธิ์แบบเห็นแต่แก้ไม่ได้ ไฟล์ไม่ปรากฏใน master เลยจนกว่าจะ merge",
+    "ไฟล์ยังอยู่ใน branch dev_me"
+   ]
+  },
+  {
+   "q": "ใน Lab 9 ขั้นตอนใดต้องทำก่อนกด Merge pull request",
+   "c": [
+    "ลบ branch ของ PR ทิ้งก่อน",
+    "ให้ทุกคนในทีม review และ comment",
+    "รัน git init ใน repo ใหม่อีกครั้ง",
+    "สร้าง repo ใหม่ไว้รับโค้ดที่ merge"
+   ],
+   "a": 1,
+   "why": [
+    "ลบ branch ทำหลัง merge",
+    "ถูกต้อง: ทุกคนต้อง comment อย่างน้อย 1 ครั้งในทุก PR และ review ซ้ำหลังแก้ ก่อน merge",
+    "git init ใช้สร้าง repo ใหม่ ไม่เกี่ยวกับการ merge PR และจะไม่มี PR ให้ merge",
+    "PR merge เข้า branch ใน repo เดิม ไม่ต้องสร้าง repo ใหม่"
+   ]
+  }
+ ],
+ "sel-10": [
+  {
+   "q": "โค้ด calculate_total_price มี for, if age < 12, elif age < 60 จำนวน independent path คือ",
+   "c": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "a": 2,
+   "why": [
+    "นับ decision ไม่ครบ",
+    "3 คือจำนวน decision (for, if, elif) ยังไม่ได้บวก 1 สำหรับ path พื้นฐาน",
+    "ถูกต้อง: decision 3 ตัว (for, if, elif) + 1 = 4 (else ไม่นับเป็น decision)",
+    "else ไม่นับเป็น decision แยก"
+   ]
+  },
+  {
+   "q": "test case ใดทำให้รัน path ที่ไม่เข้า loop เลย",
+   "c": [
+    "[5]",
+    "[30]",
+    "[]",
+    "[70]"
+   ],
+   "a": 2,
+   "why": [
+    "[5] เข้า loop และไป branch age < 12",
+    "[30] เข้า loop ไป branch 12 ≤ age < 60",
+    "ถูกต้อง: list ว่าง for ไม่ทำงาน ได้ S1–C1–S6 คืนค่า 0",
+    "[70] เข้า loop ไป else"
+   ]
+  },
+  {
+   "q": "ช่องโหว่ใดชัดที่สุดของโค้ดนี้ในฐานะ tester",
+   "c": [
+    "ใช้ for loop แทน while loop",
+    "ไม่ตรวจ input เช่นอายุ −5 ได้ราคา 50",
+    "ตั้งชื่อฟังก์ชันยาวเกินไป",
+    "ใช้ return เพื่อส่งค่า total"
+   ],
+   "a": 1,
+   "why": [
+    "เลือก loop แบบไหนไม่ใช่ช่องโหว่",
+    "ถูกต้อง: −5 < 12 เป็นจริงจึงคิด 50 บาท ทั้งที่อายุติดลบเป็นไปไม่ได้",
+    "ชื่อยาวไม่ใช่ช่องโหว่",
+    "การ return ถูกต้องแล้ว"
+   ]
+  }
+ ],
+ "sel-q2": [
+  {
+   "q": "ในสัญลักษณ์แบบ Gane & Sarson process มีลักษณะอย่างไร",
+   "c": [
+    "วงกลมมีชื่อ process อยู่ข้างใน",
+    "สี่เหลี่ยมมุมมนมีเลขด้านบน",
+    "เส้นคู่ขนานมีชื่ออยู่ระหว่างเส้น",
+    "สามเหลี่ยมมีลูกศรชี้เข้าออก"
+   ],
+   "a": 1,
+   "why": [
+    "วงกลมเป็นแบบ Yourdon",
+    "ถูก: Gane & Sarson วาด process เป็นสี่เหลี่ยมมุมมน แบ่งส่วนบนใส่เลข เช่น 1.0 และชื่อ process ด้านล่าง",
+    "เส้นคู่ขนานเป็น data store แบบ Yourdon",
+    "DFD ไม่มีสัญลักษณ์สามเหลี่ยมเลยทั้งสองแบบ"
+   ]
+  },
+  {
+   "q": "ข้อใดต่างระหว่าง DFD กับ flowchart",
+   "c": [
+    "DFD แสดงลำดับเวลาและเงื่อนไขของงาน",
+    "DFD แสดงข้อมูลไหล ไม่แสดงลำดับหรือเงื่อนไข",
+    "flowchart มี data store แบบเดียวกับ DFD",
+    "ไม่ต่างกัน ใช้แทนกันได้ทุกกรณี"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือ flowchart",
+    "ถูก: DFD เน้นข้อมูลไหลผ่าน process/store/entity",
+    "flowchart ไม่ได้ใช้ data store ในความหมายนี้",
+    "ต่างกัน: flowchart แสดงลำดับขั้นและเงื่อนไข (control flow) ส่วน DFD แสดงว่าข้อมูลไหลจากไหนไปไหน"
+   ]
+  },
+  {
+   "q": "External entity คืออะไร",
+   "c": [
+    "ที่เก็บข้อมูลถาวรของระบบ",
+    "คนหรือระบบภายนอกที่รับส่งข้อมูล",
+    "การประมวลผลที่เกิดในระบบ",
+    "ข้อมูลที่ไหลระหว่างส่วนต่างๆ"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือ data store",
+    "ถูก: external entity อยู่นอกขอบเขตระบบ เป็นต้นทางหรือปลายทางของข้อมูล เช่น Customer, Bank",
+    "นั่นคือ process",
+    "นั่นคือ data flow"
+   ]
+  },
+  {
+   "q": "Context diagram มีลักษณะใด",
+   "c": [
+    "มีหลาย process และหลาย data store",
+    "มี process เดียวกับ entity ไม่มี store",
+    "มีแต่ data store โดยไม่มี process",
+    "แสดงลำดับการทำงานแบบ if และ loop"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือ level 0 ขึ้นไป",
+    "ถูก: process 0 ตัวเดียวแทนทั้งระบบ",
+    "ต้องมี process",
+    "DFD ไม่แสดง control flow"
+   ]
+  },
+  {
+   "q": "process ที่มี output แต่ไม่มี input เรียกว่าอะไร",
+   "c": [
+    "Black hole",
+    "Miracle",
+    "Gray hole",
+    "Balancing error"
+   ],
+   "a": 1,
+   "why": [
+    "black hole คือเข้าอย่างเดียว",
+    "ถูก: สร้างข้อมูลจากความว่างเปล่า",
+    "gray hole มี input แต่ไม่พอ",
+    "balancing เป็นเรื่องระหว่างระดับ"
+   ]
+  },
+  {
+   "q": "flow ด้านล่างผิดหลักใด และควรแก้อย่างไร",
+   "c": [
+    "ไม่ผิด entity เขียนลง store ได้ตรงๆ",
+    "Entity ↔ Store ต้องเพิ่ม process คั่น",
+    "Miracle ต้องลบ flow นี้ออกไป",
+    "Gray hole ต้องเพิ่ม input ให้ครบ"
+   ],
+   "a": 1,
+   "why": [
+    "ผิด: entity อยู่นอกระบบ จะเขียนหรืออ่าน store ตรงไม่ได้ ต้องผ่าน process",
+    "ถูก: entity เขียน store ตรงไม่ได้",
+    "miracle คือ process ที่มีแต่ output ในรูปนี้ปัญหาคือ entity ต่อ store ตรง ไม่ใช่ process",
+    "gray hole เป็นปัญหาของ process ที่ input ไม่พอ ในรูปนี้ไม่มี process เลย"
+   ],
+   "code": "Registrar Staff --new student--> [D1 Students]"
+  },
+  {
+   "q": "เมื่อตอบข้อสอบ 'หาจุดผิดใน DFD' ควรเขียนอะไรให้ครบ",
+   "c": [
+    "แค่วงกลมจุดผิด",
+    "ตำแหน่ง ชื่อข้อผิดพลาด และวิธีแก้",
+    "วาดแผนภาพใหม่ทั้งหมดเท่านั้น",
+    "จำนวนจุดผิด"
+   ],
+   "a": 1,
+   "why": [
+    "ไม่พอ ผู้ตรวจไม่รู้ว่าเราเข้าใจ",
+    "ถูก: บอกว่าผิดตรงไหน ผิดเพราะอะไร แก้อย่างไร",
+    "วาดใหม่ทั้งหมดไม่จำเป็นและเสียเวลา ผู้ตรวจต้องการเห็นว่าเรารู้ว่าผิดตรงไหน เพราะอะไร แก้อย่างไร",
+    "บอกแค่จำนวนไม่พอ ต้องระบุตำแหน่ง ชื่อข้อผิดพลาด และวิธีแก้ของแต่ละจุด"
+   ]
+  },
+  {
+   "q": "flow จาก D1 Menu ไป D2 Orders โดยตรงผิดเพราะ",
+   "c": [
+    "เพราะ flow นี้ไม่มีชื่อกำกับ",
+    "store ย้ายข้อมูลเองไม่ได้ ต้องมี process",
+    "เพราะ data store ต้องอยู่ใน context",
+    "ไม่ผิด store ส่งข้อมูลหากันได้"
+   ],
+   "a": 1,
+   "why": [
+    "ปัญหาหลักคือไม่มี process",
+    "ถูก: ต้องมี process อ่านจาก store หนึ่งแล้วเขียนอีก store",
+    "context ไม่มี data store",
+    "ผิด: store เป็นแค่ที่เก็บ ไม่มีความสามารถย้ายข้อมูลเอง ต้องมี process อ่านแล้วเขียน"
+   ]
+  },
+  {
+   "q": "ต้องการไม่ให้ไฟล์ *.log ถูก commit ทำอย่างไร",
+   "c": [
+    "สั่ง git rm *.log ก่อน commit ทุกครั้ง",
+    "ใส่ pattern *.log ในไฟล์ .gitignore",
+    "สั่ง git stash *.log ก่อน commit",
+    "สั่ง git reset --hard หลัง commit"
+   ],
+   "a": 1,
+   "why": [
+    "git rm ลบไฟล์ทิ้งทุกรอบ ไม่ได้ป้องกันถาวร และไฟล์ log ใหม่ก็จะถูก add ได้อีก",
+    "ถูก: .gitignore ป้องกันการ stage/commit ตาม pattern",
+    "stash เก็บชั่วคราว",
+    "ทำให้งานหาย"
+   ]
+  },
+  {
+   "q": "ข้อใดอธิบาย git fetch ได้ถูกต้อง",
+   "c": [
+    "ดึงข้อมูลจาก remote และ merge ทันที",
+    "ดึงข้อมูลจาก remote มาไว้ แต่ยังไม่ merge",
+    "ส่งข้อมูลขึ้น remote",
+    "ลบ branch remote"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือ git pull",
+    "ถูก: fetch ดึงมาดูก่อน",
+    "นั่นคือ push",
+    "การลบ branch บน remote คือ git push -d ส่วน fetch แค่ดึงข้อมูลลงมา"
+   ]
+  },
+  {
+   "q": "git rebase [branch] ทำอะไร",
+   "c": [
+    "ย้าย commit ของ branch ปัจจุบันไปต่อท้าย branch ที่ระบุ",
+    "ลบ commit ทั้งหมดของ branch ที่ระบุออกไป",
+    "ดึงข้อมูลล่าสุดจาก remote ของ branch ที่ระบุ",
+    "ยกเลิกการ stage ไฟล์ทั้งหมดของ branch ที่ระบุ"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: apply commits of current branch ahead of specified one",
+    "rebase ไม่ได้ลบ commit แต่ย้ายไปต่อท้ายใหม่ (commit จะได้ SHA ใหม่)",
+    "นั่นคือ fetch",
+    "นั่นคือ reset [file]"
+   ]
+  },
+  {
+   "q": "คำสั่งใดใช้ดูว่าไฟล์ถูกแก้อะไรไปบ้าง (ก่อน add)",
+   "c": [
+    "git log",
+    "git diff <file>",
+    "git status -v",
+    "git show-branch"
+   ],
+   "a": 1,
+   "why": [
+    "log ดูประวัติ commit",
+    "ถูก: git diff แสดงบรรทัดที่เปลี่ยน",
+    "git status บอกแค่ว่าไฟล์ไหนถูกแก้ ไม่ได้แสดงบรรทัดที่เปลี่ยน และแล็บไม่ได้ใช้ -v",
+    "show-branch แสดงความสัมพันธ์ของ branch และ commit ไม่ได้แสดงการแก้ในไฟล์"
+   ]
+  },
+  {
+   "q": "git push ได้ผลด้านล่าง ควรทำอย่างไร",
+   "c": [
+    "git push --force ทุกครั้ง",
+    "git pull ก่อน แล้วค่อย push",
+    "git init ใหม่",
+    "ลบ repo"
+   ],
+   "a": 1,
+   "why": [
+    "ไม่ใช่วิธีที่สอน และเสี่ยงทับงานคนอื่น",
+    "ถูก: remote มีของใหม่ที่ local ยังไม่มี",
+    "git init สร้าง repo ใหม่ ไม่ได้แก้ปัญหาที่ remote มี commit ที่ local ยังไม่มี",
+    "ลบ repo ทำให้งานหาย และไม่จำเป็น แค่ pull ของใหม่ลงมา merge ก่อนก็ push ได้"
+   ],
+   "code": "$ git push\n ! [rejected]        master -> master (fetch first)"
+  },
+  {
+   "q": "git pull เท่ากับคำสั่งใดรวมกัน",
+   "c": [
+    "fetch + merge",
+    "add + commit",
+    "clone + push",
+    "branch + checkout"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: pull = fetch แล้ว merge เข้า branch ปัจจุบัน",
+    "นั่นคือการบันทึก",
+    "clone คัดลอก repo ครั้งแรก push ส่งขึ้น remote ไม่ใช่ส่วนประกอบของ pull",
+    "นั่นคือสร้างและย้าย branch"
+   ]
+  },
+  {
+   "q": "BVA ใช้ได้ดีกับ input แบบใด",
+   "c": [
+    "ค่าที่เรียงลำดับได้เป็นช่วง (ordinal)",
+    "ค่าที่ไม่มีลำดับ เช่น สีหรือชื่อ",
+    "ไฟล์รูปภาพที่ผู้ใช้อัปโหลด",
+    "ทุกชนิดได้ผลเท่ากันหมด"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: ต้องมีขอบให้ทดสอบ",
+    "ไม่มีขอบ ใช้ ECP แทน",
+    "ไฟล์รูปไม่มีขอบตัวเลขให้ทดสอบโดยตรง BVA ต้องใช้กับค่าที่มีช่วง",
+    "ไม่เท่ากัน: ค่าที่ไม่มีลำดับไม่มีขอบให้ BVA ทดสอบ ต้องใช้ ECP"
+   ]
+  },
+  {
+   "q": "โค้ดใน Lab 10 มี decision 3 จุด จำนวน independent paths คือ",
+   "c": [
+    "3",
+    "4",
+    "6",
+    "8"
+   ],
+   "a": 1,
+   "why": [
+    "3 คือจำนวน decision ยังไม่ได้บวก 1 สำหรับ path พื้นฐาน",
+    "ถูก: decisions + 1 = 4",
+    "6 ไม่ได้มาจากสูตรใด สูตรคือ decision + 1 = 4",
+    "นั่นคือจำนวน path ทั้งหมดถ้าคูณกัน"
+   ]
+  },
+  {
+   "q": "ข้อใดเป็นจุดเด่นของ white-box testing",
+   "c": [
+    "ทดสอบได้โดยไม่ต้องดูโค้ด",
+    "ทุก independent path ถูกรันอย่างน้อย 1 ครั้ง",
+    "หาค่าที่ขอบของ input ได้ดีที่สุด",
+    "ให้ผู้ใช้จริงเป็นคนทดสอบระบบ"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือ black-box",
+    "ถูก: white-box ออกแบบจากโค้ด จึงรับประกันว่าทุก independent path ถูกรันอย่างน้อย 1 ครั้ง",
+    "นั่นคือ BVA",
+    "นั่นคือ acceptance"
+   ]
+  },
+  {
+   "q": "ช่องโหว่ของ calculate_total_price ที่พบในแล็บคือ",
+   "c": [
+    "คำนวณราคาผู้ใหญ่ผิดเงื่อนไข",
+    "ไม่ตรวจ input อายุติดลบได้ราคาเด็ก",
+    "loop ทำงานไม่จบเมื่อ list ยาว",
+    "return ค่าผิดชนิดข้อมูลกลับไป"
+   ],
+   "a": 1,
+   "why": [
+    "ราคาผู้ใหญ่ถูกต้องตามเงื่อนไข age >= 60 / else แล้ว",
+    "ถูก: −5 < 12 จึงได้ 50",
+    "for วนตามจำนวนสมาชิกใน list จึงจบเสมอ",
+    "คืนค่าเป็นตัวเลขรวมถูกต้องแล้ว"
+   ]
+  }
+ ],
+ "sel-q2a": [
+  {
+   "q": "Context diagram มีลักษณะใด",
+   "c": [
+    "มีหลาย process และหลาย data store",
+    "มี process เดียวกับ entity ไม่มี store",
+    "มีแต่ data store โดยไม่มี process",
+    "แสดงลำดับการทำงานแบบ if และ loop"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือ level 0 ขึ้นไป",
+    "ถูก: process 0 ตัวเดียวแทนทั้งระบบ",
+    "ต้องมี process",
+    "DFD ไม่แสดง control flow"
+   ]
+  },
+  {
+   "q": "ชื่อ process ใดตั้งได้ถูกหลัก",
+   "c": [
+    "Invoice",
+    "Customer Data",
+    "Generate Invoice",
+    "D1 Invoice"
+   ],
+   "a": 2,
+   "why": [
+    "คำนามอย่างเดียว ไม่บอกการกระทำ",
+    "เป็นชื่อแบบข้อมูล",
+    "ถูก: กริยา + กรรม",
+    "เป็นรูปแบบชื่อ data store"
+   ]
+  },
+  {
+   "q": "ข้อใดต่างระหว่าง DFD กับ flowchart",
+   "c": [
+    "DFD แสดงลำดับเวลาและเงื่อนไขของงาน",
+    "DFD แสดงข้อมูลไหล ไม่แสดงลำดับหรือเงื่อนไข",
+    "flowchart มี data store แบบเดียวกับ DFD",
+    "ไม่ต่างกัน ใช้แทนกันได้ทุกกรณี"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือ flowchart",
+    "ถูก: DFD เน้นข้อมูลไหลผ่าน process/store/entity",
+    "flowchart ไม่ได้ใช้ data store ในความหมายนี้",
+    "ต่างกัน: flowchart แสดงลำดับขั้นและเงื่อนไข (control flow) ส่วน DFD แสดงว่าข้อมูลไหลจากไหนไปไหน"
+   ]
+  },
+  {
+   "q": "ถ้าแตก process 2.0 เป็นแผนภาพระดับถัดไป process ย่อยควรมีเลขอะไร",
+   "c": [
+    "2.0, 3.0, 4.0",
+    "2.1, 2.2, 2.3",
+    "1.1, 1.2, 1.3",
+    "A, B, C"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือ process ระดับเดียวกัน",
+    "ถูก: level 1 ของ 2.0 ใช้ 2.1, 2.2 …",
+    "เป็นของ process 1.0",
+    "DFD ใช้ตัวเลขแบบ แม่.ลูก ไม่ใช้ตัวอักษร A, B, C"
+   ]
+  },
+  {
+   "q": "ในสัญลักษณ์แบบ DeMarco & Yourdon process ใช้รูปอะไร",
+   "c": [
+    "สี่เหลี่ยม",
+    "วงกลม",
+    "กล่องเปิดด้านขวา",
+    "ลูกศร"
+   ],
+   "a": 1,
+   "why": [
+    "สี่เหลี่ยมคือ external entity",
+    "ถูก: process เป็นวงกลม",
+    "กล่องเปิดคือ data store",
+    "ลูกศรคือ data flow"
+   ]
+  },
+  {
+   "q": "ในสัญลักษณ์แบบ Gane & Sarson process มีลักษณะอย่างไร",
+   "c": [
+    "วงกลมมีชื่อ process อยู่ข้างใน",
+    "สี่เหลี่ยมมุมมนมีเลขด้านบน",
+    "เส้นคู่ขนานมีชื่ออยู่ระหว่างเส้น",
+    "สามเหลี่ยมมีลูกศรชี้เข้าออก"
+   ],
+   "a": 1,
+   "why": [
+    "วงกลมเป็นแบบ Yourdon",
+    "ถูก: Gane & Sarson วาด process เป็นสี่เหลี่ยมมุมมน แบ่งส่วนบนใส่เลข เช่น 1.0 และชื่อ process ด้านล่าง",
+    "เส้นคู่ขนานเป็น data store แบบ Yourdon",
+    "DFD ไม่มีสัญลักษณ์สามเหลี่ยมเลยทั้งสองแบบ"
+   ]
+  },
+  {
+   "q": "External entity คืออะไร",
+   "c": [
+    "ที่เก็บข้อมูลถาวรของระบบ",
+    "คนหรือระบบภายนอกที่รับส่งข้อมูล",
+    "การประมวลผลที่เกิดในระบบ",
+    "ข้อมูลที่ไหลระหว่างส่วนต่างๆ"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือ data store",
+    "ถูก: external entity อยู่นอกขอบเขตระบบ เป็นต้นทางหรือปลายทางของข้อมูล เช่น Customer, Bank",
+    "นั่นคือ process",
+    "นั่นคือ data flow"
+   ]
+  },
+  {
+   "q": "Context diagram ใช้เลขอะไรกับ process",
+   "c": [
+    "1.0",
+    "0",
+    "D0",
+    "A"
+   ],
+   "a": 1,
+   "why": [
+    "1.0 ใช้ใน level 0",
+    "ถูก: process เดียวเลข 0",
+    "D ใช้กับ data store",
+    "process ใช้ตัวเลขเสมอ context diagram มี process เดียวจึงใช้ 0"
+   ]
+  },
+  {
+   "q": "ชื่อ data flow ควรเป็นแบบใด",
+   "c": [
+    "คำกริยา เช่น Calculate",
+    "คำนาม เช่น order details",
+    "ไม่ต้องตั้งชื่อก็ได้",
+    "ใช้ชื่อ entity ปลายทาง"
+   ],
+   "a": 1,
+   "why": [
+    "กริยาใช้กับ process",
+    "ถูก: data flow คือข้อมูล จึงตั้งชื่อเป็นคำนามที่บอกว่าเป็นข้อมูลอะไร ส่วนคำกริยาใช้กับ process",
+    "flow ต้องมีชื่อ",
+    "ชื่อ flow ต้องบอกว่าเป็นข้อมูลอะไร ไม่ใช่บอกว่าไปหาใคร"
+   ]
+  },
+  {
+   "q": "จาก flow ด้านล่าง process 2.0 เขียนข้อมูลลง data store ใด",
+   "c": [
+    "D1 Members",
+    "D2 Books",
+    "D3 Loans",
+    "ไม่มี"
+   ],
+   "a": 2,
+   "why": [
+    "2.0 อ่านจาก D1",
+    "2.0 อ่านจาก D2",
+    "ถูก: ลูกศรออกจาก 2.0 เข้า D3 = เขียน",
+    "มีการเขียนลง D3"
+   ],
+   "code": "Member --borrow request--> (2.0 Borrow Book)\n[D1 Members] --member status--> (2.0)\n[D2 Books] --book info--> (2.0)\n(2.0) --loan record--> [D3 Loans]"
+  },
+  {
+   "q": "ใน Level 1 ของ 2.0 มี flow 'marked answers' จาก 2.1 ไป 2.2 ซึ่งไม่มีใน Level 0 ข้อใดถูก",
+   "c": [
+    "ไม่ balance ต้องเพิ่ม flow นี้ใน Level 0",
+    "ไม่ผิด เพราะเป็น flow ภายในระหว่าง process ลูก",
+    "ผิด ต้องลบ process 2.2 ทิ้งไป",
+    "ผิด ต้องเปลี่ยน flow เป็น data store"
+   ],
+   "a": 1,
+   "why": [
+    "flow ภายในไม่ต้องแสดงในแม่",
+    "ถูก: balancing ดูเฉพาะ flow ที่ข้ามขอบ",
+    "2.2 ไม่ได้ผิดอะไร flow ระหว่าง process ลูกเป็นเรื่องปกติ",
+    "ไม่จำเป็น process ส่งข้อมูลหากันตรงๆ ได้ ไม่ต้องผ่าน store"
+   ]
+  },
+  {
+   "q": "ลูกศรที่ออกจาก data store ไปยัง process หมายถึงอะไร",
+   "c": [
+    "process เขียนข้อมูลลง store",
+    "process อ่านข้อมูลจาก store",
+    "store ส่งข้อมูลให้ entity",
+    "ลบข้อมูลใน store"
+   ],
+   "a": 1,
+   "why": [
+    "เขียนคือลูกศรเข้า store",
+    "ถูก: ลูกศรออกจาก store เข้า process = process อ่านข้อมูล ส่วนลูกศรเข้า store = เขียน",
+    "ต้องผ่าน process",
+    "DFD ไม่ได้แสดงแบบนี้"
+   ]
+  }
+ ],
+ "sel-q2b": [
+  {
+   "q": "process ที่มีข้อมูลเข้าแต่ไม่มีข้อมูลออกเรียกว่าอะไร",
+   "c": [
+    "Miracle",
+    "Black hole",
+    "Gray hole",
+    "Data sink"
+   ],
+   "a": 1,
+   "why": [
+    "miracle คือออกอย่างเดียวไม่มีเข้า",
+    "ถูก: black hole ข้อมูลเข้าไปแล้วหายไป",
+    "gray hole คือ input ไม่พอสร้าง output",
+    "ไม่ใช่ศัพท์ของข้อผิดพลาดนี้"
+   ]
+  },
+  {
+   "q": "process ที่มี output แต่ไม่มี input เรียกว่าอะไร",
+   "c": [
+    "Black hole",
+    "Miracle",
+    "Gray hole",
+    "Balancing error"
+   ],
+   "a": 1,
+   "why": [
+    "black hole คือเข้าอย่างเดียว",
+    "ถูก: สร้างข้อมูลจากความว่างเปล่า",
+    "gray hole มี input แต่ไม่พอ",
+    "balancing เป็นเรื่องระหว่างระดับ"
+   ]
+  },
+  {
+   "q": "process 'Calculate Grade' รับเฉพาะ 'student ID' แล้วส่ง 'grade report' ออก เป็นข้อผิดพลาดแบบใด",
+   "c": [
+    "Black hole",
+    "Miracle",
+    "Gray hole",
+    "ไม่ผิด"
+   ],
+   "a": 2,
+   "why": [
+    "มี output อยู่",
+    "มี input อยู่",
+    "ถูก: input ไม่พอที่จะคำนวณเกรด (ไม่มีคะแนน)",
+    "input ไม่เพียงพอต่อ output"
+   ]
+  },
+  {
+   "q": "ข้อใดเป็น data flow ที่ถูกต้องใน DFD",
+   "c": [
+    "Customer → Supplier",
+    "D1 Orders → D2 Invoices",
+    "Customer → 1.0 Place Order",
+    "Customer → D1 Orders"
+   ],
+   "a": 2,
+   "why": [
+    "entity ไป entity ตรงๆ ไม่วาด",
+    "store ไป store ต้องผ่าน process",
+    "ถูก: entity ส่งข้อมูลให้ process",
+    "entity เขียน data store ตรงไม่ได้ ต้องผ่าน process"
+   ]
+  },
+  {
+   "q": "Level 0 มี external entity 'Bank' ที่ไม่มีใน context diagram เป็นปัญหาเรื่องใด",
+   "c": [
+    "Black hole",
+    "Unbalanced DFD",
+    "Miracle",
+    "ไม่มีปัญหา"
+   ],
+   "a": 1,
+   "why": [
+    "ไม่เกี่ยวกับ process",
+    "ถูก: ระดับลูกมี entity/flow ใหม่ที่แม่ไม่มี",
+    "ไม่เกี่ยวกับ process",
+    "ต้อง balance กัน"
+   ]
+  },
+  {
+   "q": "flow จาก D1 Menu ไป D2 Orders โดยตรงผิดเพราะ",
+   "c": [
+    "เพราะ flow นี้ไม่มีชื่อกำกับ",
+    "store ย้ายข้อมูลเองไม่ได้ ต้องมี process",
+    "เพราะ data store ต้องอยู่ใน context",
+    "ไม่ผิด store ส่งข้อมูลหากันได้"
+   ],
+   "a": 1,
+   "why": [
+    "ปัญหาหลักคือไม่มี process",
+    "ถูก: ต้องมี process อ่านจาก store หนึ่งแล้วเขียนอีก store",
+    "context ไม่มี data store",
+    "ผิด: store เป็นแค่ที่เก็บ ไม่มีความสามารถย้ายข้อมูลเอง ต้องมี process อ่านแล้วเขียน"
+   ]
+  },
+  {
+   "q": "process ด้านล่างมีข้อผิดพลาดแบบใด",
+   "c": [
+    "Miracle",
+    "Black hole",
+    "Gray hole",
+    "ไม่ผิด"
+   ],
+   "a": 1,
+   "why": [
+    "มี input อยู่",
+    "ถูก: มีเข้าแต่ไม่มีออก",
+    "ไม่ใช่เรื่อง input ไม่พอ",
+    "ผิด: process ที่มีแต่ input ไม่มี output คือ black hole ข้อมูลเข้าไปแล้วหายไปเฉยๆ"
+   ],
+   "code": "[D1 Records] --old records--> (4.0 Archive Records)"
+  },
+  {
+   "q": "flow ด้านล่างผิดหลักใด",
+   "c": [
+    "Black hole",
+    "Entity → Entity",
+    "Store → Store",
+    "ไม่ผิด"
+   ],
+   "a": 1,
+   "why": [
+    "black hole เป็นปัญหาของ process ในรูปนี้เป็น entity สองตัวคุยกัน",
+    "ถูก: entity คุยกันตรงๆ ไม่วาดใน DFD",
+    "ไม่มี store",
+    "ผิด: entity คุยกันเองเกิดนอกระบบ ไม่ต้องวาดใน DFD"
+   ],
+   "code": "Customer --purchase order--> Supplier"
+  },
+  {
+   "q": "flow ด้านล่างผิดหลักใด และควรแก้อย่างไร",
+   "c": [
+    "ไม่ผิด entity เขียนลง store ได้ตรงๆ",
+    "Entity ↔ Store ต้องเพิ่ม process คั่น",
+    "Miracle ต้องลบ flow นี้ออกไป",
+    "Gray hole ต้องเพิ่ม input ให้ครบ"
+   ],
+   "a": 1,
+   "why": [
+    "ผิด: entity อยู่นอกระบบ จะเขียนหรืออ่าน store ตรงไม่ได้ ต้องผ่าน process",
+    "ถูก: entity เขียน store ตรงไม่ได้",
+    "miracle คือ process ที่มีแต่ output ในรูปนี้ปัญหาคือ entity ต่อ store ตรง ไม่ใช่ process",
+    "gray hole เป็นปัญหาของ process ที่ input ไม่พอ ในรูปนี้ไม่มี process เลย"
+   ],
+   "code": "Registrar Staff --new student--> [D1 Students]"
+  },
+  {
+   "q": "process ด้านล่างผิดแบบใด",
+   "c": [
+    "Black hole",
+    "Miracle",
+    "Gray hole",
+    "ไม่ผิด"
+   ],
+   "a": 2,
+   "why": [
+    "black hole คือไม่มี output แต่ process นี้มี output ออกไป",
+    "miracle คือไม่มี input แต่ process นี้มี input เข้ามาบ้าง",
+    "ถูก: ไม่มีชั่วโมงทำงานหรืออัตราค่าจ้างเข้ามา จะคำนวณเงินเดือนไม่ได้",
+    "input ไม่พอ"
+   ],
+   "code": "Employee --employee ID--> (5.0 Calculate Pay)\n(5.0) --paycheck--> Employee"
+  },
+  {
+   "q": "Level 0 มี process 3.0 ส่ง 'shipment' และ 'tracking number' ออก แต่ Level 1 ของ 3.0 ส่ง 'shipment', 'tracking number' และ 'delivery date' ออก เป็นปัญหาอะไร",
+   "c": [
+    "Black hole",
+    "Unbalanced",
+    "Store → Store",
+    "ไม่ผิด"
+   ],
+   "a": 1,
+   "why": [
+    "black hole คือ process ไม่มี output แต่ที่นี่ทั้งแม่และลูกมี output",
+    "ถูก: ลูกมี output ข้ามขอบที่แม่ไม่มี",
+    "ไม่มี flow ระหว่าง store สองตัวในโจทย์นี้",
+    "ผิด: output ที่ข้ามขอบของลูกต้องตรงกับแม่ทุกตัว delivery date เกินมา"
+   ]
+  },
+  {
+   "q": "ข้อใดเป็นข้อผิดพลาดของการตั้งชื่อ",
+   "c": [
+    "1.0 Validate Order",
+    "2.0 Report",
+    "D1 Customers",
+    "order details"
+   ],
+   "a": 1,
+   "why": [
+    "ถูกหลัก กริยา + กรรม",
+    "ถูก: process ต้องเป็นการกระทำ เช่น Generate Report",
+    "ชื่อ store เป็นคำนามถูกแล้ว",
+    "ชื่อ flow เป็นคำนามถูกแล้ว"
+   ]
+  },
+  {
+   "q": "ข้อใดเป็น data flow ที่ถูกต้อง",
+   "c": [
+    "[D1 Menu] --> [D2 Orders]",
+    "Chef --> Waiter",
+    "(1.0 Take Order) --> (2.0 Calc Bill)",
+    "Customer --> [D2 Orders]"
+   ],
+   "a": 2,
+   "why": [
+    "store → store ผิด",
+    "entity → entity ผิด",
+    "ถูก: process ไป process ได้",
+    "entity → store ผิด"
+   ]
+  },
+  {
+   "q": "เมื่อตอบข้อสอบ 'หาจุดผิดใน DFD' ควรเขียนอะไรให้ครบ",
+   "c": [
+    "แค่วงกลมจุดผิด",
+    "ตำแหน่ง ชื่อข้อผิดพลาด และวิธีแก้",
+    "วาดแผนภาพใหม่ทั้งหมดเท่านั้น",
+    "จำนวนจุดผิด"
+   ],
+   "a": 1,
+   "why": [
+    "ไม่พอ ผู้ตรวจไม่รู้ว่าเราเข้าใจ",
+    "ถูก: บอกว่าผิดตรงไหน ผิดเพราะอะไร แก้อย่างไร",
+    "วาดใหม่ทั้งหมดไม่จำเป็นและเสียเวลา ผู้ตรวจต้องการเห็นว่าเรารู้ว่าผิดตรงไหน เพราะอะไร แก้อย่างไร",
+    "บอกแค่จำนวนไม่พอ ต้องระบุตำแหน่ง ชื่อข้อผิดพลาด และวิธีแก้ของแต่ละจุด"
+   ]
+  }
+ ],
+ "sel-q2c": [
+  {
+   "q": "คำสั่งใดนำไฟล์ที่แก้แล้วเข้า staging area",
+   "c": [
+    "git commit",
+    "git add",
+    "git push",
+    "git stage --all"
+   ],
+   "a": 1,
+   "why": [
+    "commit บันทึกจาก staging เข้า local repo",
+    "ถูก: git add",
+    "push ส่งขึ้น remote",
+    "ไม่ใช่คำสั่งที่ใช้ในแล็บ"
+   ]
+  },
+  {
+   "q": "ข้อใดอธิบาย git fetch ได้ถูกต้อง",
+   "c": [
+    "ดึงข้อมูลจาก remote และ merge ทันที",
+    "ดึงข้อมูลจาก remote มาไว้ แต่ยังไม่ merge",
+    "ส่งข้อมูลขึ้น remote",
+    "ลบ branch remote"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือ git pull",
+    "ถูก: fetch ดึงมาดูก่อน",
+    "นั่นคือ push",
+    "การลบ branch บน remote คือ git push -d ส่วน fetch แค่ดึงข้อมูลลงมา"
+   ]
+  },
+  {
+   "q": "git pull เท่ากับคำสั่งใดรวมกัน",
+   "c": [
+    "fetch + merge",
+    "add + commit",
+    "clone + push",
+    "branch + checkout"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: pull = fetch แล้ว merge เข้า branch ปัจจุบัน",
+    "นั่นคือการบันทึก",
+    "clone คัดลอก repo ครั้งแรก push ส่งขึ้น remote ไม่ใช่ส่วนประกอบของ pull",
+    "นั่นคือสร้างและย้าย branch"
+   ]
+  },
+  {
+   "q": "push branch ใหม่ dev_a ขึ้น GitHub ครั้งแรกใช้คำสั่งใด",
+   "c": [
+    "git push origin (ไม่ระบุ branch)",
+    "git push -u origin dev_a",
+    "git pull origin dev_a",
+    "git branch -a dev_a"
+   ],
+   "a": 1,
+   "why": [
+    "ครั้งแรกยังไม่มี upstream จะ push ไม่ได้",
+    "ถูก: ผูก local กับ remote ด้วย --set-upstream (-u)",
+    "pull ใช้ดึง",
+    "branch -a ใช้ดู branch ทั้งหมด"
+   ]
+  },
+  {
+   "q": "commit Feature.java ใน branch dev แล้ว checkout master จะเห็นไฟล์นี้ไหม",
+   "c": [
+    "เห็น เพราะทุก branch อยู่ใน repo เดียวกัน",
+    "ไม่เห็น จนกว่าจะ merge dev เข้า master",
+    "เห็น แต่เฉพาะหลังจาก push ขึ้น remote",
+    "ไม่เห็น เพราะไฟล์ถูกลบไปถาวรแล้ว"
+   ],
+   "a": 1,
+   "why": [
+    "แต่ละ branch มีชุดไฟล์ของตัวเอง",
+    "ถูก: ตามแล็บ ls ใน master ไม่เห็นไฟล์ feature",
+    "push ไม่ได้ทำให้ไฟล์ข้าม branch",
+    "ไฟล์ยังอยู่ใน dev"
+   ]
+  },
+  {
+   "q": "git status แสดง 'Untracked files: se.txt' หมายความว่า",
+   "c": [
+    "se.txt ถูก commit แล้ว",
+    "Git ยังไม่ได้ติดตาม se.txt",
+    "se.txt ถูกแก้แต่ยังไม่ add",
+    "se.txt อยู่ใน staging"
+   ],
+   "a": 1,
+   "why": [
+    "committed จะไม่แสดงในรายการนี้",
+    "ถูก: ต้อง git add เพื่อเริ่มติดตาม",
+    "นั่นคือ modified",
+    "นั่นคือ Changes to be committed"
+   ]
+  },
+  {
+   "q": "คำสั่งใดใช้ดูว่าไฟล์ถูกแก้อะไรไปบ้าง (ก่อน add)",
+   "c": [
+    "git log",
+    "git diff <file>",
+    "git status -v",
+    "git show-branch"
+   ],
+   "a": 1,
+   "why": [
+    "log ดูประวัติ commit",
+    "ถูก: git diff แสดงบรรทัดที่เปลี่ยน",
+    "git status บอกแค่ว่าไฟล์ไหนถูกแก้ ไม่ได้แสดงบรรทัดที่เปลี่ยน และแล็บไม่ได้ใช้ -v",
+    "show-branch แสดงความสัมพันธ์ของ branch และ commit ไม่ได้แสดงการแก้ในไฟล์"
+   ]
+  },
+  {
+   "q": "หลัง PR ถูก merge และลบ branch บน GitHub แล้ว คำสั่งใดลบการอ้างอิง branch remote ที่ไม่มีแล้วในเครื่อง",
+   "c": [
+    "git fetch -p",
+    "git pull --rebase",
+    "git push -d",
+    "git log --all"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: -p (prune) ลบ remote-tracking ที่ถูกลบแล้ว",
+    "pull --rebase ดึงและ rebase งาน ไม่ได้ลบ remote-tracking branch ที่หายไป",
+    "ใช้ลบบน remote",
+    "แค่ดูประวัติ"
+   ]
+  },
+  {
+   "q": "ขั้นตอนใดถูกต้องสำหรับ code review ผ่าน Pull Request ตามแล็บ",
+   "c": [
+    "merge เข้า master ก่อน แล้วค่อยให้ทีม review",
+    "push → เปิด PR → comment → แก้ → merge → ลบ branch",
+    "commit ตรงเข้า master ทุกครั้งโดยไม่เปิด PR",
+    "ลบ branch ก่อน แล้วค่อยเปิด PR ให้ทีมดู"
+   ],
+   "a": 1,
+   "why": [
+    "ต้อง review ก่อน merge",
+    "ถูก: ตาม flow ใน Lab 9",
+    "master ต้องเสถียร จึง merge ผ่าน PR",
+    "ต้องมี branch ถึงจะเปิด PR"
+   ]
+  },
+  {
+   "q": "คำสั่งใดใช้ดูประวัติ commit พร้อมรายชื่อไฟล์ที่เปลี่ยน",
+   "c": [
+    "git log --name-status",
+    "git diff --name",
+    "git status --log",
+    "git branch -vv"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: ใช้ในแล็บ",
+    "git diff เทียบความต่างของเนื้อหา ไม่ได้แสดงประวัติ commit และไม่มีตัวเลือก --name",
+    "git status ไม่มีตัวเลือก --log และไม่ได้แสดงประวัติ commit",
+    "ดู branch และ tracking"
+   ]
+  },
+  {
+   "q": "คำสั่งใดยกเลิกการ stage ไฟล์ โดยยังเก็บการแก้ไว้ใน working directory",
+   "c": [
+    "git reset [file]",
+    "git reset --hard [commit]",
+    "git rm [file]",
+    "git stash drop"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: unstage while retaining the changes",
+    "--hard ล้างทั้ง staging และ working tree งานหาย",
+    "git rm ลบไฟล์ออกจากโปรเจกต์",
+    "ทิ้ง stash บนสุด"
+   ]
+  },
+  {
+   "q": "ต้องการดูสิ่งที่ stage แล้วแต่ยังไม่ commit ใช้คำสั่งใด",
+   "c": [
+    "git diff",
+    "git diff --staged",
+    "git status --diff",
+    "git log -p"
+   ],
+   "a": 1,
+   "why": [
+    "git diff แสดงสิ่งที่ยังไม่ stage",
+    "ถูก: diff of what is staged but not yet committed",
+    "ไม่มีคำสั่งนี้ใน cheat sheet",
+    "log แสดงประวัติ"
+   ]
+  },
+  {
+   "q": "git log branchB..branchA แสดงอะไร",
+   "c": [
+    "commit ที่อยู่ใน branchB แต่ไม่อยู่ใน branchA",
+    "commit ที่อยู่ใน branchA แต่ไม่อยู่ใน branchB",
+    "commit ทั้งหมดของทั้งสอง branch",
+    "commit ที่ทั้งสอง branch มีร่วมกัน"
+   ],
+   "a": 1,
+   "why": [
+    "กลับด้าน: A..B คือของที่อยู่ใน B แต่ไม่อยู่ใน A ที่นี่เขียน B..A จึงเป็นของ A",
+    "ถูก: commits on branchA that are not on branchB",
+    "การแสดงทุก commit ของทั้งสองคือ git log --all ส่วน .. คัดเฉพาะที่ต่างกัน",
+    "commit ร่วมกันคือ merge-base ส่วน B..A ตัดของที่ B มีออก จึงเหลือเฉพาะของ A"
+   ]
+  },
+  {
+   "q": "กำลังแก้งานค้างแต่ต้องสลับ branch ด่วนโดยยังไม่ commit ควรใช้คำสั่งใด",
+   "c": [
+    "git stash",
+    "git reset --hard",
+    "git rm",
+    "git rebase"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: เก็บการแก้ชั่วคราว แล้วกลับมา git stash pop",
+    "จะทำให้งานหาย",
+    "git rm ลบไฟล์ออกจาก project งานค้างจะหาย ไม่ได้เก็บไว้กลับมาทำต่อ",
+    "rebase ย้าย commit"
+   ]
+  },
+  {
+   "q": "git stash pop ต่างจาก git stash drop อย่างไร",
+   "c": [
+    "pop ทิ้งงานบนสุด drop เอางานกลับมา",
+    "pop เอางานบนสุดกลับมา drop ทิ้งงานบนสุด",
+    "เหมือนกันทุกอย่าง แค่ชื่อต่างกัน",
+    "pop ใช้กับ remote drop ใช้กับ local"
+   ],
+   "a": 1,
+   "why": [
+    "กลับกัน: pop เอางานกลับมาใช้ ส่วน drop ทิ้งไปเลย",
+    "ถูก: ตาม cheat sheet",
+    "ต่างกัน: pop นำงานกลับมาใส่ working directory แล้วลบออกจาก stack ส่วน drop ลบทิ้งเฉยๆ",
+    "ใช้ใน local"
+   ]
+  },
+  {
+   "q": "git merge [branch] ทำอะไร",
+   "c": [
+    "รวมประวัติของ branch ปัจจุบันเข้าไปใน branch ที่ระบุ",
+    "รวมประวัติของ branch ที่ระบุเข้ามาใน branch ปัจจุบัน",
+    "สร้าง branch ใหม่",
+    "ลบ branch ที่ระบุ"
+   ],
+   "a": 1,
+   "why": [
+    "ทิศทางกลับกัน",
+    "ถูก: merge the specified branch's history into the current one",
+    "นั่นคือ git branch [name]",
+    "การลบ branch คือ git branch -d [branch] merge ไม่ได้ลบอะไร"
+   ]
+  },
+  {
+   "q": "git rebase [branch] ทำอะไร",
+   "c": [
+    "ย้าย commit ของ branch ปัจจุบันไปต่อท้าย branch ที่ระบุ",
+    "ลบ commit ทั้งหมดของ branch ที่ระบุออกไป",
+    "ดึงข้อมูลล่าสุดจาก remote ของ branch ที่ระบุ",
+    "ยกเลิกการ stage ไฟล์ทั้งหมดของ branch ที่ระบุ"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: apply commits of current branch ahead of specified one",
+    "rebase ไม่ได้ลบ commit แต่ย้ายไปต่อท้ายใหม่ (commit จะได้ SHA ใหม่)",
+    "นั่นคือ fetch",
+    "นั่นคือ reset [file]"
+   ]
+  },
+  {
+   "q": "git rm [file] ต่างจากการลบไฟล์เองใน file explorer อย่างไร",
+   "c": [
+    "ไม่ต่างกัน ผลลัพธ์เหมือนกันทุกอย่าง",
+    "git rm ลบไฟล์และ stage การลบไว้ให้",
+    "git rm ลบไฟล์เฉพาะบน remote เท่านั้น",
+    "git rm ย้ายไฟล์ไปไว้ในถังขยะของเครื่อง"
+   ],
+   "a": 1,
+   "why": [
+    "ต่างกัน: ลบเองยังต้องสั่ง git add/rm เพื่อ stage การลบ ส่วน git rm ทำให้เสร็จในคำสั่งเดียว",
+    "ถูก: delete the file from project and stage the removal",
+    "ทำงานใน local",
+    "git rm ลบไฟล์จริงจากโฟลเดอร์ ไม่ได้ย้ายไปถังขยะ แต่กู้ได้จาก commit เก่า"
+   ]
+  },
+  {
+   "q": "ต้องการไม่ให้ไฟล์ *.log ถูก commit ทำอย่างไร",
+   "c": [
+    "สั่ง git rm *.log ก่อน commit ทุกครั้ง",
+    "ใส่ pattern *.log ในไฟล์ .gitignore",
+    "สั่ง git stash *.log ก่อน commit",
+    "สั่ง git reset --hard หลัง commit"
+   ],
+   "a": 1,
+   "why": [
+    "git rm ลบไฟล์ทิ้งทุกรอบ ไม่ได้ป้องกันถาวร และไฟล์ log ใหม่ก็จะถูก add ได้อีก",
+    "ถูก: .gitignore ป้องกันการ stage/commit ตาม pattern",
+    "stash เก็บชั่วคราว",
+    "ทำให้งานหาย"
+   ]
+  },
+  {
+   "q": "คำสั่งใดเพิ่ม URL ของ repository ภายนอกเป็นชื่อเล่น เช่น origin",
+   "c": [
+    "git remote add [alias] [url]",
+    "git clone [alias]",
+    "git push [alias] [url]",
+    "git config remote [url]"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: add a git URL as an alias",
+    "clone ดึงทั้ง repo",
+    "push ส่งข้อมูล",
+    "ไม่ใช่รูปแบบใน cheat sheet"
+   ]
+  },
+  {
+   "q": "git reset --hard [commit] มีผลอย่างไร",
+   "c": [
+    "unstage ไฟล์ที่ระบุเพียงไฟล์เดียว",
+    "ล้าง staging และเขียน working tree ทับ",
+    "สร้าง commit ใหม่ที่ย้อนกลับการแก้",
+    "ส่ง commit ที่ระบุขึ้นไปบน remote"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือ reset [file]",
+    "ถูก: งานที่ยังไม่ commit จะหาย",
+    "การสร้าง commit ใหม่เพื่อย้อนคือ git revert ส่วน reset --hard ย้าย branch และทิ้งงาน",
+    "reset ทำงานใน local อย่างเดียว การส่งขึ้น remote คือ push"
+   ]
+  },
+  {
+   "q": "ต้องการดูประวัติ commit ของไฟล์แม้ไฟล์ถูกเปลี่ยนชื่อมาแล้ว ใช้คำสั่งใด",
+   "c": [
+    "git log --follow [file]",
+    "git show [file]",
+    "git diff --staged",
+    "git log --stat"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: even across renames",
+    "show ใช้ดู object ตาม SHA",
+    "diff --staged ดูความต่างของสิ่งที่ stage ไว้ ไม่ได้แสดงประวัติ commit",
+    "ไม่เฉพาะไฟล์และไม่ติดตามการเปลี่ยนชื่อ"
+   ]
+  },
+  {
+   "q": "git status แสดง 'Changes not staged for commit: modified: se.txt' ขั้นต่อไปควรเป็นอะไร",
+   "c": [
+    "git commit",
+    "git add se.txt",
+    "git push",
+    "git init"
+   ],
+   "a": 1,
+   "why": [
+    "ต้อง stage ก่อน",
+    "ถูก: modified → add → staged",
+    "ยังไม่ได้ commit",
+    "repo มีอยู่แล้ว"
+   ],
+   "code": "$ git status\nChanges not staged for commit:\n        modified:   se.txt"
+  },
+  {
+   "q": "จากผล git branch ด้านล่าง ตอนนี้อยู่ branch ไหน",
+   "c": [
+    "dev_kong",
+    "master",
+    "ทั้งสอง",
+    "ไม่มี"
+   ],
+   "a": 1,
+   "why": [
+    "ไม่มี * หน้า",
+    "ถูก: * อยู่หน้า branch ปัจจุบัน",
+    "อยู่ได้ทีละ branch",
+    "ต้องอยู่สักหนึ่ง branch เสมอ ดูจาก * ที่อยู่หน้าชื่อ"
+   ],
+   "code": "$ git branch\n  dev_kong\n* master"
+  },
+  {
+   "q": "git push ได้ผลด้านล่าง ควรทำอย่างไร",
+   "c": [
+    "git push --force ทุกครั้ง",
+    "git pull ก่อน แล้วค่อย push",
+    "git init ใหม่",
+    "ลบ repo"
+   ],
+   "a": 1,
+   "why": [
+    "ไม่ใช่วิธีที่สอน และเสี่ยงทับงานคนอื่น",
+    "ถูก: remote มีของใหม่ที่ local ยังไม่มี",
+    "git init สร้าง repo ใหม่ ไม่ได้แก้ปัญหาที่ remote มี commit ที่ local ยังไม่มี",
+    "ลบ repo ทำให้งานหาย และไม่จำเป็น แค่ pull ของใหม่ลงมา merge ก่อนก็ push ได้"
+   ],
+   "code": "$ git push\n ! [rejected]        master -> master (fetch first)"
+  },
+  {
+   "q": "'nothing to commit, working tree clean' หมายความว่า",
+   "c": [
+    "ยังไม่ได้สั่ง git init ในโฟลเดอร์",
+    "ไม่มีไฟล์ที่แก้หรือ stage ค้างอยู่",
+    "มีไฟล์ใหม่ที่ยังเป็น untracked อยู่",
+    "commit ทั้งหมดถูก push ขึ้นไปแล้ว"
+   ],
+   "a": 1,
+   "why": [
+    "ถ้าไม่ init จะขึ้น not a git repository",
+    "ถูก: ทุกการเปลี่ยนแปลงถูก commit แล้ว working tree ตรงกับ commit ล่าสุด",
+    "ถ้ามีจะแสดง Untracked files",
+    "ไม่ได้บอกสถานะ remote"
+   ],
+   "code": "$ git status\nnothing to commit, working tree clean"
+  }
+ ],
+ "sel-q2d": [
+  {
+   "q": "Boundary Value Analysis เป็นเทคนิคแบบใด",
+   "c": [
+    "White-box ดูจากโค้ด",
+    "Black-box ดูจาก spec",
+    "Integration testing",
+    "Code review"
+   ],
+   "a": 1,
+   "why": [
+    "path analysis คือ white-box",
+    "ถูก: BVA และ ECP ออกแบบจาก spec",
+    "เป็นระดับการทดสอบ ไม่ใช่เทคนิคนี้",
+    "code review เป็นการตรวจโค้ดแบบไม่รัน (static) ไม่ใช่เทคนิคออกแบบ test case จาก spec"
+   ]
+  },
+  {
+   "q": "class 12–17 ใน Lab 12 มี Reduced case เป็นค่าใด",
+   "c": [
+    "11, 18",
+    "12, 13",
+    "12, 17",
+    "13, 16"
+   ],
+   "a": 2,
+   "why": [
+    "อยู่นอก class",
+    "นั่นคือ belonging ฝั่งขอบล่างเท่านั้น",
+    "ถูก: ขอบล่างและขอบบนของ class",
+    "13, 16 อยู่ใน class แต่ไม่ใช่ขอบ reduced ใช้ค่าขอบพอดีคือ 12 และ 17"
+   ]
+  },
+  {
+   "q": "All Cases ของขอบล่างของ class 18–60 คือ",
+   "c": [
+    "17, 18, 19",
+    "18, 19, 20",
+    "16, 17, 18",
+    "18, 60"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: ขอบ −1, ขอบ, ขอบ +1",
+    "ไม่ได้รวมขอบ −1",
+    "นั่นคือขอบบนของ 12–17",
+    "นั่นคือ reduced"
+   ]
+  },
+  {
+   "q": "ข้อใดคือ Belonging Cases ของ class 0–11 (จาก All Cases −1, 0, 1 / 10, 11, 12)",
+   "c": [
+    "−1, 0, 1, 10, 11, 12",
+    "0, 1, 10, 11",
+    "0, 11",
+    "−1, 12"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือ All Cases",
+    "ถูก: เก็บเฉพาะค่าที่อยู่ใน 0–11",
+    "นั่นคือ reduced",
+    "เป็นค่านอก class"
+   ]
+  },
+  {
+   "q": "Reduced test cases ทั้งหมดของ Lab 12 มีกี่ค่า",
+   "c": [
+    "6",
+    "8",
+    "10",
+    "12"
+   ],
+   "a": 2,
+   "why": [
+    "6 ค่าครอบคลุมได้แค่ 3 class แต่ Lab 12 มี 5 class (Low, 0–11, 12–17, 18–60, 61–200, High) ต้องได้ 10",
+    "ไม่นับ 61–200 และ High",
+    "ถูก: −1, 0, 11, 12, 17, 18, 60, 61, 200, 201",
+    "12 เกินมา reduced ใช้ค่าขอบของแต่ละ class class ละ 2 ค่า (Low/High อย่างละ 1) รวม 10"
+   ]
+  },
+  {
+   "q": "อายุ 201 ในตาราง Lab 12 ควรได้ผลลัพธ์อะไร",
+   "c": [
+    "100 Baht",
+    "200 Baht",
+    "Free",
+    "Error: Invalid"
+   ],
+   "a": 3,
+   "why": [
+    "100 คือ 61–200",
+    "200 คือ 18–60",
+    "Free คือ 0–11",
+    "ถูก: อยู่ใน High class (> 200)"
+   ]
+  },
+  {
+   "q": "ECP ต่างจาก BVA อย่างไร",
+   "c": [
+    "ECP เลือกค่าที่ขอบ ส่วน BVA เลือกค่าใดก็ได้",
+    "ECP ใช้ตัวแทน 1 ค่าต่อ class, BVA ใช้ค่าที่ขอบ",
+    "ทั้งสองเหมือนกัน แค่ชื่อเรียกต่างกัน",
+    "ECP เป็น white-box ส่วน BVA เป็น black-box"
+   ],
+   "a": 1,
+   "why": [
+    "กลับกัน: ECP เลือกตัวแทนค่าใดก็ได้ใน class ส่วน BVA เจาะที่ขอบ",
+    "ถูก: ECP เชื่อว่าค่าใน class เดียวกันให้ผลแบบเดียวกัน จึงใช้ค่าเดียว ส่วน BVA เน้นขอบที่มักเกิด bug",
+    "ต่างกันที่การเลือกค่า ECP เลือกตัวแทน BVA เลือกขอบ",
+    "ทั้งคู่เป็น black-box"
+   ]
+  },
+  {
+   "q": "BVA ใช้ได้ดีกับ input แบบใด",
+   "c": [
+    "ค่าที่เรียงลำดับได้เป็นช่วง (ordinal)",
+    "ค่าที่ไม่มีลำดับ เช่น สีหรือชื่อ",
+    "ไฟล์รูปภาพที่ผู้ใช้อัปโหลด",
+    "ทุกชนิดได้ผลเท่ากันหมด"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: ต้องมีขอบให้ทดสอบ",
+    "ไม่มีขอบ ใช้ ECP แทน",
+    "ไฟล์รูปไม่มีขอบตัวเลขให้ทดสอบโดยตรง BVA ต้องใช้กับค่าที่มีช่วง",
+    "ไม่เท่ากัน: ค่าที่ไม่มีลำดับไม่มีขอบให้ BVA ทดสอบ ต้องใช้ ECP"
+   ]
+  },
+  {
+   "q": "โค้ดใน Lab 10 มี decision 3 จุด จำนวน independent paths คือ",
+   "c": [
+    "3",
+    "4",
+    "6",
+    "8"
+   ],
+   "a": 1,
+   "why": [
+    "3 คือจำนวน decision ยังไม่ได้บวก 1 สำหรับ path พื้นฐาน",
+    "ถูก: decisions + 1 = 4",
+    "6 ไม่ได้มาจากสูตรใด สูตรคือ decision + 1 = 4",
+    "นั่นคือจำนวน path ทั้งหมดถ้าคูณกัน"
+   ]
+  },
+  {
+   "q": "ฟังก์ชันด้านล่างมี independent paths กี่ path",
+   "c": [
+    "3",
+    "4",
+    "5",
+    "6"
+   ],
+   "a": 2,
+   "why": [
+    "นับ decision ไม่ครบ",
+    "4 คือจำนวน decision (weight<=0, >5, >1, express) ยังไม่ได้บวก 1",
+    "ถูก: decision 4 จุด (weight<=0, >5, >1, express) + 1",
+    "6 เกินมา decision มี 4 จุด สูตร decision + 1 จึงได้ 5"
+   ],
+   "code": "def shipping_fee(weight, express):\n    if weight <= 0: return -1\n    fee = 40\n    if weight > 5: fee = 150\n    elif weight > 1: fee = 80\n    if express: fee += 50\n    return fee"
+  },
+  {
+   "q": "Test case ใดทำให้ path 'ไม่เข้า loop เลย' ของ calculate_total_price ถูกรัน",
+   "c": [
+    "[0]",
+    "[]",
+    "[12]",
+    "[60]"
+   ],
+   "a": 1,
+   "why": [
+    "เข้า loop 1 รอบ",
+    "ถูก: list ว่าง loop ไม่ทำงาน คืนค่า 0",
+    "[12] มีสมาชิก 1 ตัว loop ทำงาน 1 รอบ (เข้า elif) ไม่ใช่ path ไม่เข้า loop",
+    "[60] มีสมาชิก 1 ตัว loop ทำงาน 1 รอบ (เข้า else) ไม่ใช่ path ไม่เข้า loop"
+   ]
+  },
+  {
+   "q": "ช่องโหว่ของ calculate_total_price ที่พบในแล็บคือ",
+   "c": [
+    "คำนวณราคาผู้ใหญ่ผิดเงื่อนไข",
+    "ไม่ตรวจ input อายุติดลบได้ราคาเด็ก",
+    "loop ทำงานไม่จบเมื่อ list ยาว",
+    "return ค่าผิดชนิดข้อมูลกลับไป"
+   ],
+   "a": 1,
+   "why": [
+    "ราคาผู้ใหญ่ถูกต้องตามเงื่อนไข age >= 60 / else แล้ว",
+    "ถูก: −5 < 12 จึงได้ 50",
+    "for วนตามจำนวนสมาชิกใน list จึงจบเสมอ",
+    "คืนค่าเป็นตัวเลขรวมถูกต้องแล้ว"
+   ]
+  },
+  {
+   "q": "Linearly independent set of paths หมายถึง",
+   "c": [
+    "path ที่ยาวที่สุดในโปรแกรม",
+    "ชุด path ที่แต่ละเส้นเพิ่ม segment ใหม่ และครอบคลุมทุก segment",
+    "path ที่ไม่ผ่าน decision ใดเลย",
+    "ทุก path ที่เป็นไปได้รวม loop หลายรอบ"
+   ],
+   "a": 1,
+   "why": [
+    "ความยาวไม่ใช่เกณฑ์ เกณฑ์คือแต่ละ path ต้องเพิ่ม segment ใหม่",
+    "ถูก: แต่ละ path ต้องมีอย่างน้อย 1 segment ที่ path ก่อนหน้าไม่มี และรวมกันต้องผ่านทุก segment",
+    "path แบบนั้นมีได้แค่เส้นเดียว ไม่ครอบคลุมทุก segment",
+    "ไม่ต้องนับ loop หลายรอบ"
+   ]
+  },
+  {
+   "q": "ข้อใดเป็นจุดเด่นของ white-box testing",
+   "c": [
+    "ทดสอบได้โดยไม่ต้องดูโค้ด",
+    "ทุก independent path ถูกรันอย่างน้อย 1 ครั้ง",
+    "หาค่าที่ขอบของ input ได้ดีที่สุด",
+    "ให้ผู้ใช้จริงเป็นคนทดสอบระบบ"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือ black-box",
+    "ถูก: white-box ออกแบบจากโค้ด จึงรับประกันว่าทุก independent path ถูกรันอย่างน้อย 1 ครั้ง",
+    "นั่นคือ BVA",
+    "นั่นคือ acceptance"
+   ]
+  }
+ ]
+}

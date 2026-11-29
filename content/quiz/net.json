@@ -1,0 +1,1520 @@
+{
+ "net-4": [
+  {
+   "q": "IP 192.168.10.0/26 มี Broadcast address ของวงแรกคืออะไร",
+   "c": [
+    "192.168.10.62",
+    "192.168.10.63",
+    "192.168.10.64",
+    "192.168.10.255"
+   ],
+   "a": 1,
+   "why": [
+    "นี่คือ last usable IP ไม่ใช่ broadcast",
+    "ถูกต้อง: /26 → block 64 วงแรก .0–.63 broadcast = .63",
+    "นี่คือ network address ของวงที่ 2",
+    "นี่จะเป็น broadcast ถ้าเป็น /24"
+   ]
+  },
+  {
+   "q": "เซิร์ฟเวอร์ 10.10.15.110/28 อยู่ใน network address ใด",
+   "c": [
+    "10.10.15.96",
+    "10.10.15.100",
+    "10.10.15.110",
+    "10.10.15.112"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: /28 → block 16 → floor(110/16)=6 → 6×16 = 96 ช่วง .96–.111",
+    "100 หาร 16 ไม่ลงตัว network ต้องหาร block ลงตัว",
+    "นี่คือ IP ของ host ไม่ใช่ network",
+    "112 คือ network ของวงถัดไป (.112–.127)"
+   ]
+  },
+  {
+   "q": "ต้องการวงที่รองรับ 50 เครื่อง ควรใช้ prefix ใดเพื่อประหยัดที่สุด",
+   "c": [
+    "/25",
+    "/26",
+    "/27",
+    "/24"
+   ],
+   "a": 1,
+   "why": [
+    "/25 ได้ 126 เครื่อง ใช้ได้แต่เปลืองกว่า",
+    "ถูกต้อง: 50+2 = 52 → 2^6 = 64 พอ → 32−6 = /26 ใช้ได้ 62 เครื่อง",
+    "/27 ได้แค่ 30 เครื่อง ไม่พอ",
+    "/24 ได้ 254 เปลืองมาก"
+   ]
+  },
+  {
+   "q": "datagram data 3,200 bytes ผ่าน MTU 1,000 (header 20) ชิ้นที่ 2 มี fragment offset เท่าไร",
+   "c": [
+    "122",
+    "980",
+    "976",
+    "123"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: max data = floor(980/8)×8 = 976 → ชิ้นที่ 2 เริ่มที่ byte 976 → offset = 976/8 = 122",
+    "980 หาร 8 ไม่ลงตัว data ต่อชิ้นจึงต้องเหลือ 976 และ offset นับเป็นหน่วย 8 bytes",
+    "976 คือ byte เริ่มต้น ต้องหาร 8 ก่อน",
+    "ถ้าใช้ 980/8 = 122.5 ปัดขึ้นผิด ต้องปัดลง data ให้หาร 8 ลงตัว"
+   ]
+  },
+  {
+   "q": "ข้อใดไม่มีใน IPv6 header เมื่อเทียบกับ IPv4",
+   "c": [
+    "Source address",
+    "Hop limit",
+    "Checksum",
+    "Flow label"
+   ],
+   "a": 2,
+   "why": [
+    "IPv6 มี source address ขนาด 128 bit",
+    "hop limit มี (ทำหน้าที่คล้าย TTL)",
+    "ถูกต้อง: IPv6 ตัด checksum (และ fragmentation, options) ออกเพื่อให้ router ประมวลผลเร็ว",
+    "flow label เป็นของใหม่ใน IPv6"
+   ]
+  },
+  {
+   "q": "ข้อความ DHCP แรกที่ client ส่งเมื่อเข้าเครือข่ายใหม่คืออะไร และส่งแบบใด",
+   "c": [
+    "DHCP request แบบ unicast",
+    "DHCP discover แบบ broadcast",
+    "DHCP offer แบบ broadcast",
+    "DHCP ack แบบ unicast"
+   ],
+   "a": 1,
+   "why": [
+    "request เป็นขั้นที่ 3 หลังได้ offer",
+    "ถูกต้อง: client ยังไม่มี IP จึง broadcast DHCP discover (src 0.0.0.0:68 → 255.255.255.255:67)",
+    "offer ส่งจาก server ไม่ใช่ client",
+    "ack เป็นขั้นสุดท้ายจาก server"
+   ]
+  }
+ ],
+ "net-5": [
+  {
+   "q": "OSPF ใช้อัลกอริทึมใดคำนวณเส้นทาง",
+   "c": [
+    "Bellman-Ford",
+    "Dijkstra",
+    "Path vector",
+    "Hot potato"
+   ],
+   "a": 1,
+   "why": [
+    "Bellman-Ford เป็นของ distance vector (เช่น RIP)",
+    "ถูกต้อง: OSPF เป็น link-state ทุก router มี topology ครบแล้วใช้ Dijkstra",
+    "path vector คือแนวทางของ BGP",
+    "hot potato เป็นนโยบายเลือก gateway ใน BGP"
+   ]
+  },
+  {
+   "q": "BGP ที่ใช้กระจายข้อมูลเส้นทางให้ router ภายใน AS เดียวกันเรียกว่าอะไร",
+   "c": [
+    "eBGP",
+    "iBGP",
+    "OSPF",
+    "ICMP"
+   ],
+   "a": 1,
+   "why": [
+    "eBGP ใช้คุยกับ router ต่าง AS",
+    "ถูกต้อง: iBGP กระจาย reachability ภายใน AS",
+    "OSPF เป็น intra-AS routing ไม่ใช่ BGP",
+    "ICMP ใช้แจ้ง error"
+   ]
+  },
+  {
+   "q": "router 2d ไปหา X ได้ทาง gateway 2a (intra cost 201) หรือ 2c (263) แต่ทาง 2a มี AS hop มากกว่า ถ้าใช้ hot potato routing จะเลือกอะไร",
+   "c": [
+    "2c เพราะผ่านจำนวน AS hop น้อยกว่า",
+    "2a เพราะ intra-domain cost ต่ำกว่า",
+    "สุ่มเลือกระหว่าง 2a กับ 2c แบบเท่าๆ กัน",
+    "ส่งออกทั้งสองทางเพื่อกระจายโหลด"
+   ],
+   "a": 1,
+   "why": [
+    "AS hop เป็นเกณฑ์ของ AS-PATH ใน BGP ปกติ แต่ hot potato ไม่สน inter-domain cost เลย ดูแค่ intra-domain cost ไปหา gateway",
+    "ถูกต้อง: hot potato เลือก gateway ที่ intra-domain cost ต่ำสุด รีบส่งออกจาก AS ตัวเอง",
+    "routing ไม่ได้สุ่ม hot potato มีเกณฑ์ชัดเจนคือเลือก gateway ที่ intra-domain cost ต่ำสุด",
+    "BGP เลือกเส้นทางที่ดีที่สุดเพียงเส้นเดียวต่อ prefix ไม่ได้ส่งซ้ำสองทาง"
+   ]
+  },
+  {
+   "q": "traceroute ได้ ICMP type 11 code 0 กลับมาจาก router ระหว่างทาง ความหมายคืออะไร",
+   "c": [
+    "Port unreachable",
+    "TTL expired",
+    "Echo reply",
+    "Host unknown"
+   ],
+   "a": 1,
+   "why": [
+    "type 3 code 3 = port unreachable (ได้จากปลายทางตอนจบ)",
+    "ถูกต้อง: type 11 code 0 = TTL expired router ทิ้ง datagram และแจ้งกลับ",
+    "echo reply คือ type 0",
+    "host unknown คือ type 3 code 7"
+   ]
+  },
+  {
+   "q": "ใน SDN ข้อความ OpenFlow ที่ switch ใช้แจ้ง controller เมื่อ link/port มีการเปลี่ยนแปลงคือ",
+   "c": [
+    "packet-out",
+    "modify-state",
+    "port status",
+    "features"
+   ],
+   "a": 2,
+   "why": [
+    "packet-out เป็น controller → switch",
+    "modify-state เป็น controller → switch (แก้ flow table)",
+    "ถูกต้อง: port status เป็น switch → controller แจ้ง port เปลี่ยน (เช่น link failure)",
+    "features เป็น controller ถาม switch"
+   ]
+  }
+ ],
+ "net-6": [
+  {
+   "q": "UDP ใช้ข้อมูลใดในการ demultiplex segment ไปยัง socket",
+   "c": [
+    "source IP เท่านั้น",
+    "destination port เท่านั้น",
+    "4-tuple",
+    "source port + destination port"
+   ],
+   "a": 1,
+   "why": [
+    "UDP ไม่ได้ดู source IP ในการเลือก socket",
+    "ถูกต้อง: UDP demux ด้วย destination port อย่างเดียว (dest port เดียวกันแม้ต่าง source → socket เดียวกัน)",
+    "4-tuple เป็นของ TCP",
+    "UDP ไม่ใช้ source port เลือก socket"
+   ]
+  },
+  {
+   "q": "Host A ส่ง Seq=42 พร้อมข้อมูล 1 byte ('C') Host B ต้องตอบ ACK เท่าไร",
+   "c": [
+    "42",
+    "43",
+    "79",
+    "80"
+   ],
+   "a": 1,
+   "why": [
+    "ACK ต้องเป็น byte ถัดไปที่คาด ไม่ใช่ byte ที่ได้รับ",
+    "ถูกต้อง: ACK = 42 + 1 byte = 43 (cumulative ACK บอก byte ถัดไปที่อยากได้)",
+    "79 เป็น seq ของ B เอง",
+    "80 เป็น ACK ที่ A ตอบ B ภายหลัง"
+   ]
+  },
+  {
+   "q": "EstimatedRTT = 100 ms, SampleRTT ใหม่ = 120 ms, α = 0.125 EstimatedRTT ใหม่คือ",
+   "c": [
+    "102.5 ms",
+    "110 ms",
+    "117.5 ms",
+    "120 ms"
+   ],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: 0.875×100 + 0.125×120 = 87.5 + 15 = 102.5",
+    "110 คือค่าเฉลี่ยธรรมดา ไม่ใช่ EWMA",
+    "สลับน้ำหนัก (0.125×100 + 0.875×120) ผิด",
+    "ไม่ได้ใช้ค่าล่าสุดตรง ๆ ต้องถ่วงน้ำหนัก"
+   ]
+  },
+  {
+   "q": "TCP Reno cwnd = 12 MSS แล้วได้ triple duplicate ACK ค่า ssthresh และ cwnd ใหม่คือ",
+   "c": [
+    "ssthresh = 6, cwnd = 1",
+    "ssthresh = 6, cwnd = 9",
+    "ssthresh = 12, cwnd = 6",
+    "ssthresh = 6, cwnd = 12"
+   ],
+   "a": 1,
+   "why": [
+    "cwnd = 1 เป็นกรณี timeout (หรือ TCP Tahoe)",
+    "ถูกต้อง: ssthresh = 12/2 = 6, cwnd = ssthresh + 3 = 9 แล้วเข้า fast recovery",
+    "ssthresh ต้องลดเหลือครึ่ง",
+    "cwnd ต้องลดลง"
+   ]
+  },
+  {
+   "q": "ข้อใดอธิบายความต่างของ flow control กับ congestion control ถูกต้อง",
+   "c": [
+    "flow control ป้องกันไม่ให้เครือข่ายทั้งเส้นทางเกิดความแออัด",
+    "flow control ป้องกันผู้ส่งส่งเร็วเกินกว่าที่ผู้รับคนเดียวรับไหว (rwnd)",
+    "congestion control ใช้ field rwnd ที่ผู้รับส่งกลับมาใน header",
+    "ทั้งสองอย่างคือกลไกเดียวกัน แค่เรียกต่างชื่อกัน"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือ congestion control",
+    "ถูกต้อง: flow control = ผู้รับคุมผู้ส่งผ่าน rwnd ไม่ให้ buffer ล้น · congestion control = หลายผู้ส่งไม่ท่วมเครือข่าย (cwnd)",
+    "congestion control ใช้ cwnd",
+    "ต่างกันที่ปัญหาและตัวแปรที่ใช้"
+   ]
+  },
+  {
+   "q": "ทำไม 2-way handshake จึงไม่พอสำหรับ TCP",
+   "c": [
+    "เพราะการส่งแค่ 2 ข้อความทำให้เปิด connection ช้าเกินไป",
+    "เพราะ message เก่าที่ delay อาจทำให้เกิด half-open connection",
+    "เพราะ 2-way handshake ไม่มี checksum ตรวจ error ของ segment",
+    "เพราะ 2-way ถูกจองไว้ให้ UDP ใช้ ซึ่ง TCP ใช้ซ้ำไม่ได้"
+   ],
+   "a": 1,
+   "why": [
+    "3-way ใช้ข้อความมากกว่า 2-way ด้วยซ้ำ เหตุผลที่เพิ่มขั้นตอนจึงไม่ใช่เรื่องความเร็ว แต่เป็นความถูกต้องของ connection",
+    "ถูกต้อง: เครือข่ายมี delay/retransmit/สลับลำดับ req_conn เก่ามาถึงทีหลังทำให้ server เปิด connection โดยไม่มี client หรือรับ data ซ้ำ",
+    "ทุก TCP segment มี checksum อยู่แล้วไม่ว่า handshake แบบไหน ปัญหาของ 2-way คือ message เก่าที่ delay มาถึงทีหลัง",
+    "UDP เป็น connectionless ไม่มี handshake เลยสักแบบ"
+   ]
+  }
+ ],
+ "net-final": [
+  {
+   "q": "ข้อใดอธิบาย white-box switch ได้ถูกต้องที่สุด",
+   "c": [
+    "ฮาร์ดแวร์ proprietary ที่รวม OS และ protocol จากผู้ผลิตเดียว",
+    "ฮาร์ดแวร์ทั่วไป (commodity) ที่แยกจากซอฟต์แวร์และควบคุมผ่าน open API",
+    "switch ที่ใช้ได้เฉพาะใน LAN ไม่สามารถทำ routing ได้",
+    "อุปกรณ์ที่ทำหน้าที่ NAT เท่านั้น"
+   ],
+   "a": 1,
+   "why": [
+    "นี่คือแบบดั้งเดิม (monolithic, vertically integrated) ซึ่งเป็นสิ่งที่ white-box มาแทน",
+    "ถูก: white-box = commodity hardware + open API แข่งกันที่ซอฟต์แวร์ ควบคุมด้วย SDN",
+    "white-box ทำ generalized forwarding ได้ทั้ง router/switch/firewall/NAT ผ่าน match+action",
+    "NAT เป็นแค่หนึ่งในหน้าที่ที่ match+action ทำได้"
+   ]
+  },
+  {
+   "q": "ใน SDN ที่ใช้ white-box switch, controller คุยกับ switch ผ่านอะไร",
+   "c": [
+    "Northbound API เช่น REST",
+    "Southbound API เช่น OpenFlow",
+    "BGP",
+    "SNMP เท่านั้น"
+   ],
+   "a": 1,
+   "why": [
+    "northbound ใช้คุยกับ network-control apps ด้านบน",
+    "ถูก: southbound (เช่น OpenFlow บน TCP) ใช้คุยกับ switch ด้านล่าง",
+    "BGP เป็น inter-AS routing protocol ไม่ใช่ API ของ controller",
+    "SNMP อยู่ใน communication layer ได้ แต่คำตอบมาตรฐานของ southbound คือ OpenFlow"
+   ]
+  },
+  {
+   "q": "packet ของ flow ใหม่เข้ามาที่ switch แล้วไม่ match กฎใดเลย นอกจากกฎ * → send to controller ลำดับต่อไปคืออะไร",
+   "c": [
+    "switch ส่ง port status ให้ controller แล้วรอคำสั่งต่อไป",
+    "ส่ง packet-in ให้ controller แล้วรอติดตั้ง flow entry",
+    "switch flood packet ออกทุก port ทันทีโดยไม่ถาม controller",
+    "switch ทิ้ง packet นั้นไปเลย แล้วจบการทำงานของ flow นี้"
+   ],
+   "a": 1,
+   "why": [
+    "port status ใช้แจ้งว่า port/link เปลี่ยนสถานะ เช่น link เสีย",
+    "ถูก: packet-in → controller คำนวณ → modify-state เพิ่ม flow entry (+ packet-out ปล่อย packet แรก)",
+    "flood เป็น action ของ switch แบบ MAC ที่ไม่รู้ปลายทาง ไม่ใช่สิ่งที่เกิดเมื่อกฎสั่ง send to controller",
+    "กฎสั่ง send to controller ไม่ใช่ drop"
+   ]
+  },
+  {
+   "q": "เหตุผลที่ IPv6 ตัด header checksum ออกคือข้อใด",
+   "c": [
+    "เพราะ IPv6 รับประกันว่าไม่มี bit error เกิดขึ้นระหว่างทางเลย",
+    "ให้ router ไม่ต้องคำนวณใหม่ทุก hop เพราะ layer อื่นตรวจแล้ว",
+    "เพราะ checksum ถูกย้ายไปเก็บไว้ใน field flow label แทนแล้ว",
+    "เพื่อให้มีที่ว่างใน header ไปใส่ field อื่นที่ยาวขึ้นแทน"
+   ],
+   "a": 1,
+   "why": [
+    "error ยังเกิดได้ แต่ link layer และ transport layer ตรวจให้แล้ว",
+    "ถูก: hop limit เปลี่ยนทุก hop ถ้ามี checksum ต้องคำนวณใหม่ทุก router ตัดออกจึงเร็วขึ้น",
+    "flow label ใช้ระบุ flow ไม่เกี่ยวกับ checksum",
+    "การตัด checksum ทำให้ header ประมวลผลง่ายขึ้น ไม่ได้ยาวขึ้น"
+   ]
+  },
+  {
+   "q": "ใน IPv6 ถ้า packet ใหญ่เกิน MTU ของ link ถัดไป router จะทำอย่างไร",
+   "c": [
+    "แบ่ง fragment เองที่ router แบบเดียวกับที่ IPv4 ทำ",
+    "ทิ้ง packet แล้วส่ง ICMPv6 Packet Too Big กลับไปให้ต้นทาง",
+    "บีบอัดข้อมูลใน packet ให้เล็กลงพอดีกับ MTU แล้วส่งต่อ",
+    "ห่อ packet ส่งผ่าน tunnel IPv4 ที่รองรับ MTU ได้ใหญ่กว่า"
+   ],
+   "a": 1,
+   "why": [
+    "IPv6 ไม่ให้ router ทำ fragmentation",
+    "ถูก: ต้นทางต้องลดขนาด packet เอง (router ทำงานน้อยลง)",
+    "IP ไม่มีกลไกบีบอัดแบบนี้",
+    "tunneling ใช้ตอนต้องผ่าน router IPv4 ไม่ได้เกี่ยวกับ MTU"
+   ]
+  },
+  {
+   "q": "field ใดของ IPv6 ใช้แทนที่ options ของ IPv4",
+   "c": [
+    "flow label",
+    "hop limit",
+    "next header",
+    "priority"
+   ],
+   "a": 2,
+   "why": [
+    "flow label ใช้ระบุ packet ใน flow เดียวกัน",
+    "hop limit ทำหน้าที่แทน TTL",
+    "ถูก: next header ชี้ไปยัง extension header หรือ upper-layer protocol ทำให้ header หลักคงที่ 40 bytes",
+    "priority ใช้บอกลำดับความสำคัญ"
+   ]
+  },
+  {
+   "q": "ใน tunneling B(v4/v6) → C(v4) → D(v4) → E(v4/v6) ขณะ packet วิ่งระหว่าง C กับ D, IPv4 header มี src/dst เป็นอะไร",
+   "c": [
+    "src A, dst F",
+    "src B, dst E",
+    "src C, dst D",
+    "src B, dst F"
+   ],
+   "a": 1,
+   "why": [
+    "A, F อยู่ใน IPv6 header ด้านใน",
+    "ถูก: IPv4 ด้านนอกใช้ address ของปลายอุโมงค์ทั้งสองฝั่งคือ B และ E",
+    "C, D เป็นแค่ router ระหว่างทาง",
+    "F เป็นปลายทางของ IPv6 ไม่ใช่ปลายอุโมงค์"
+   ]
+  },
+  {
+   "q": "บริษัทต่อ Internet ผ่าน ISP 2 เจ้า และไม่ต้องการให้ traffic ระหว่าง ISP ทั้งสองวิ่งผ่านบริษัท ควรออกแบบอย่างไร",
+   "c": [
+    "ใช้ OSPF area 0 ครอบทั้งบริษัทและ ISP ทั้งสองเจ้า",
+    "ใช้นโยบาย BGP ไม่ประกาศเส้นทางที่ได้จาก ISP หนึ่งต่อให้อีก ISP",
+    "เพิ่ม link cost ใน OSPF ของเส้นที่ต่อไปหา ISP ให้สูงขึ้น",
+    "เปลี่ยนจาก BGP มาใช้ RIP กับ ISP ทั้งสองเจ้าแทน"
+   ],
+   "a": 1,
+   "why": [
+    "OSPF เป็น intra-AS ใช้กับ ISP ที่เป็น AS อื่นไม่ได้",
+    "ถูก: เหมือนตัวอย่าง dual-homed x ในสไลด์ ไม่ประกาศ route ไปหา C ให้ B จึงไม่กลายเป็นทางผ่าน",
+    "link cost มีผลแค่ภายใน AS",
+    "RIP เป็น intra-AS DV protocol ไม่มี policy ระหว่าง AS"
+   ]
+  },
+  {
+   "q": "จากตาราง Dijkstra ที่ u: หลังเพิ่ม x (D(x)=1) โดย c(x,w)=3 และ D(w) เดิม = 5 ค่า D(w) ใหม่เป็นเท่าไร",
+   "c": [
+    "5",
+    "4",
+    "3",
+    "8"
+   ],
+   "a": 1,
+   "why": [
+    "5 คือค่าเดิมผ่าน link ตรง u–w ซึ่งแพงกว่า",
+    "ถูก: min(5, 1+3) = 4 ผ่าน x",
+    "3 ได้ในขั้นถัดไปตอนเพิ่ม y (2+1)",
+    "8 เกิดจากบวกผิด (5+3) คือเอาค่าเดิมของ w ไปบวก c(x,w) ที่ถูกต้องต้องใช้ D(x)+c(x,w) = 1+3 แล้วเทียบกับ 5"
+   ]
+  },
+  {
+   "q": "ข้อใดเป็นเหตุผลที่ควรใช้ link-state (OSPF) ภายใน AS มากกว่า distance vector (RIP)",
+   "c": [
+    "link-state ใช้ CPU และหน่วยความจำน้อยกว่า distance vector เสมอ",
+    "link-state รู้ topology ทั้งหมดและ converge เร็ว ไม่เกิด count-to-infinity",
+    "link-state ส่งข้อมูลเส้นทางให้เฉพาะ router เพื่อนบ้านติดกัน",
+    "link-state คำนวณเส้นทางด้วย Bellman-Ford แบบกระจายทีละ hop"
+   ],
+   "a": 1,
+   "why": [
+    "LS ใช้ CPU/memory มากกว่า DV",
+    "ถูก: ทุก router มีแผนที่ครบแล้วรัน Dijkstra เอง ปรับตัวเร็ว",
+    "LS flood ให้ทุก router ใน area ส่วน DV ส่งให้เพื่อนบ้าน",
+    "LS ใช้ Dijkstra ส่วน Bellman-Ford เป็นของ DV"
+   ]
+  }
+ ],
+ "net-q3": [
+  {
+   "q": "MTU = 1200 bytes, IP header 20 bytes ขนาด data สูงสุดต่อ 1 fragment คือเท่าไร",
+   "c": [
+    "1180",
+    "1176",
+    "1184",
+    "1200"
+   ],
+   "a": 1,
+   "why": [
+    "1180/8 = 147.5 ไม่ลงตัว ใช้ไม่ได้",
+    "ถูก: 1180/8 = 147.5 → ปัดลง 147 × 8 = 1176",
+    "ปัดขึ้น 148 × 8 = 1184 แล้ว +20 = 1204 เกิน MTU",
+    "ลืมหัก header 20 bytes"
+   ]
+  },
+  {
+   "q": "Data payload 3200 bytes, MTU 1000 fragment ที่ 4 มี offset เท่าไร",
+   "c": [
+    "369",
+    "366",
+    "244",
+    "272"
+   ],
+   "a": 1,
+   "why": [
+    "มาจาก 2958/8 ซึ่งผิดเพราะชิ้นที่ 4 เริ่มที่ byte 2928",
+    "ถูก: ชิ้นที่ 4 เริ่ม byte 976×3 = 2928 → 2928/8 = 366",
+    "244 เป็น offset ของชิ้นที่ 3",
+    "272 คือขนาด data ของชิ้นที่ 4 ไม่ใช่ offset"
+   ]
+  },
+  {
+   "q": "Data payload 3200 bytes, MTU 1000 fragment สุดท้ายมี Total Length และ MF เท่าไร",
+   "c": [
+    "272, MF=0",
+    "292, MF=0",
+    "292, MF=1",
+    "996, MF=0"
+   ],
+   "a": 1,
+   "why": [
+    "272 คือ data ยังไม่บวก header 20",
+    "ถูก: data 272 + 20 = 292 และเป็นชิ้นสุดท้าย MF = 0",
+    "ชิ้นสุดท้าย MF ต้องเป็น 0",
+    "996 คือ total length ของชิ้นที่เต็ม"
+   ]
+  },
+  {
+   "q": "IP datagram ขนาด 4000 bytes (รวม header) ส่งผ่าน MTU 1500 จะได้กี่ fragment และชิ้นสุดท้ายมี data กี่ bytes",
+   "c": [
+    "3 ชิ้น, data 1040",
+    "3 ชิ้น, data 1020",
+    "2 ชิ้น, data 2520",
+    "4 ชิ้น, data 1020"
+   ],
+   "a": 1,
+   "why": [
+    "1040 คือคำตอบเมื่อ 4000 เป็น data ล้วน (หรือคือ total length ของชิ้นสุดท้าย)",
+    "ถูก: data จริง 3980 → 1480 + 1480 + 1020 = 3 ชิ้น ชิ้นสุดท้าย data 1020 (total 1040)",
+    "ชิ้นละไม่เกิน 1480 จึงต้องมี 3 ชิ้น",
+    "3980/1480 ได้ 2.69 ปัดขึ้นเป็น 3 ไม่ใช่ 4"
+   ]
+  },
+  {
+   "q": "Prefix /27 มี subnet mask และจำนวน IP ที่แจกได้เท่าไร",
+   "c": [
+    "255.255.255.240, 14",
+    "255.255.255.224, 30",
+    "255.255.255.224, 32",
+    "255.255.255.192, 62"
+   ],
+   "a": 1,
+   "why": [
+    "นี่คือ /28",
+    "ถูก: block 2^5 = 32 → mask 256 − 32 = 224, แจกได้ 32 − 2 = 30",
+    "32 คือ IP ทั้งหมด ต้องลบ network และ broadcast",
+    "นี่คือ /26"
+   ]
+  },
+  {
+   "q": "IP 10.10.15.110/28 อยู่ในวงใด",
+   "c": [
+    "10.10.15.96 – 10.10.15.111",
+    "10.10.15.110 – 10.10.15.125",
+    "10.10.15.112 – 10.10.15.127",
+    "10.10.15.64 – 10.10.15.127"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: block 16 → floor(110/16)×16 = 96, broadcast 96+16−1 = 111",
+    "network ต้องหาร block ลงตัว 110 หาร 16 ไม่ลงตัว",
+    "110 ไม่อยู่ในช่วง 112–127",
+    "นี่คือวง /26 ไม่ใช่ /28"
+   ]
+  },
+  {
+   "q": "แบ่ง 192.168.10.0/24 เป็นวง /26 วงที่ 3 มี broadcast address อะไร",
+   "c": [
+    "192.168.10.127",
+    "192.168.10.191",
+    "192.168.10.192",
+    "192.168.10.190"
+   ],
+   "a": 1,
+   "why": [
+    "นี่คือ broadcast ของวงที่ 2",
+    "ถูก: วงที่ 3 เริ่ม .128 → broadcast 128 + 64 − 1 = .191",
+    "นี่คือ network ของวงที่ 4",
+    "นี่คือ last usable ของวงที่ 3"
+   ]
+  },
+  {
+   "q": "VLSM จาก 192.168.1.0/24: Sales 100 เครื่อง และ IT 50 เครื่อง IT ได้ network และ prefix อะไร",
+   "c": [
+    "192.168.1.100/26",
+    "192.168.1.128/26",
+    "192.168.1.128/25",
+    "192.168.1.64/26"
+   ],
+   "a": 1,
+   "why": [
+    "network ต้องต่อจาก broadcast ของ Sales และหาร block ลงตัว",
+    "ถูก: Sales /25 ใช้ .0–.127 → IT 52 IPs → 64 → /26 เริ่ม .128",
+    "IT ต้องการแค่ 52 → 64 IPs = /26 ไม่ใช่ /25",
+    ".64 อยู่ในช่วงของ Sales (.0–.127)"
+   ]
+  }
+ ],
+ "net-ais": [
+  {
+   "q": "เครือข่ายมือถือรุ่นใดเป็นรุ่นแรกที่ใช้ digital voice",
+   "c": [
+    "1G",
+    "2G",
+    "3G",
+    "4G"
+   ],
+   "a": 1,
+   "why": [
+    "1G ยังเป็น analog voice (AMPS, NMT, TACS)",
+    "ถูก: 2G (GSM, D-AMPS, IS-95) เปลี่ยนเป็น digital voice",
+    "3G เน้น mobile data / wireless internet",
+    "4G คือ mobile broadband (LTE)"
+   ]
+  },
+  {
+   "q": "ข้อใดถูกต้องเกี่ยวกับ 5G NSA (Non-Standalone)",
+   "c": [
+    "ใช้ 5G core ใหม่ทั้งหมด แยกขาดจากโครงข่าย 4G",
+    "5G RAN ทำงานร่วมกับ 4G และใช้ EPC core ร่วม",
+    "ไม่ต้องพึ่งสถานีฐาน LTE เลย ทำงานได้ด้วย 5G ล้วน",
+    "ใช้ได้เฉพาะการเชื่อมต่อผ่านดาวเทียมวงโคจรต่ำ"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือ 5G SA (Standalone)",
+    "ถูก: NSA = new 5G RAN interworking with 4G + common EPC core",
+    "NSA ยังพึ่ง LTE ทั้ง control plane",
+    "NSA เป็นเรื่องการ deploy 5G บนพื้นดินร่วมกับ 4G ส่วนดาวเทียมเป็นหัวข้อ NTN คนละเรื่องกัน"
+   ]
+  },
+  {
+   "q": "ภัยแบบ Eavesdropping ใน 5G ถูกป้องกันด้วยอะไร",
+   "c": [
+    "NIA เพื่อ integrity",
+    "NEA เพื่อ confidentiality",
+    "NEA0",
+    "QKD เท่านั้น"
+   ],
+   "a": 1,
+   "why": [
+    "NIA ป้องกัน tampering (ข้อมูลถูกแก้)",
+    "ถูก: ดักฟัง กระทบความลับ ใช้ NEA (NR Encryption Algorithm)",
+    "NEA0 คือ null encryption ไม่เข้ารหัส",
+    "สไลด์ระบุ NEA เป็นกลไกของ 5G"
+   ]
+  },
+  {
+   "q": "128-NEA2 / 128-NIA2 ใช้ cipher พื้นฐานใด",
+   "c": [
+    "SNOW 3G",
+    "ZUC",
+    "AES",
+    "ไม่มี (null)"
+   ],
+   "a": 2,
+   "why": [
+    "SNOW 3G คือเบอร์ 1",
+    "ZUC คือเบอร์ 3",
+    "ถูก: เบอร์ 2 = AES (NEA2 = AES-128-CTR, NIA2 = AES-128-CMAC) มาจาก NIST",
+    "null คือเบอร์ 0"
+   ]
+  },
+  {
+   "q": "ข้อใดถูกเกี่ยวกับ integrity protection ใน 5G",
+   "c": [
+    "ใช้กับ user plane บังคับเสมอ แต่ไม่ใช้กับ signaling",
+    "ใช้กับ signaling plane และ user plane แบบ optional",
+    "ใช้ MAC ยาว 128 bits",
+    "ไม่มีใน 5G"
+   ],
+   "a": 1,
+   "why": [
+    "กลับกัน: signaling ต้องมี ส่วน user plane เป็น optional",
+    "ถูก: NIA ใช้กับ signaling plane messages และ user plane data (optional)",
+    "key 128 bits แต่ MAC 32 bits",
+    "5G มี NIA สำหรับ integrity"
+   ]
+  },
+  {
+   "q": "ดาวเทียมวงโคจรใดอยู่ใกล้โลกที่สุด",
+   "c": [
+    "GEO ~35,785.5 km",
+    "MEO 2,000–20,350 km",
+    "LEO 300–2,000 km",
+    "ทั้งสามเท่ากัน"
+   ],
+   "a": 2,
+   "why": [
+    "GEO ไกลที่สุด",
+    "MEO อยู่กลาง",
+    "ถูก: LEO (Low Earth Orbit) 300–2,000 km เช่น Starlink",
+    "ระยะต่างกันมาก"
+   ]
+  },
+  {
+   "q": "NTN แบบ Regenerative payload ต่างจาก Non-regenerative อย่างไร",
+   "c": [
+    "ดาวเทียมทำหน้าที่แค่สะท้อนสัญญาณกลับลงมา (bent-pipe)",
+    "มี 5G RAN (on-board processor) อยู่บนดาวเทียม",
+    "ไม่ต้องมี 5G core ภาคพื้นดินอีกต่อไปเพราะอยู่บนดาวเทียมหมด",
+    "ใช้ได้เฉพาะกับ HAPS ส่วนดาวเทียมใช้แบบนี้ไม่ได้"
+   ],
+   "a": 1,
+   "why": [
+    "นั่นคือ non-regenerative / transparent",
+    "ถูก: regenerative = non-transparent มี 5G RAN บนดาวเทียม คุยกับ gateway ด้วย NGc/NGu",
+    "ทั้งสองแบบยังต้องมี 5G CN ภาคพื้น",
+    "ใช้ได้ทั้ง satellite และ HAPS"
+   ]
+  },
+  {
+   "q": "การโกนหัวทาสเขียนข้อความแล้วรอผมขึ้น (499 BCE) เป็นตัวอย่างของอะไร",
+   "c": [
+    "Cryptography",
+    "Steganography",
+    "QKD",
+    "PQC"
+   ],
+   "a": 1,
+   "why": [
+    "cryptography คือแปลงข้อความเป็น cipher text ให้อ่านไม่ออก",
+    "ถูก: steganography = concealment ทำให้ข้อความมองไม่เห็น",
+    "QKD เป็นการแลกกุญแจด้วย photon",
+    "PQC เป็นการเข้ารหัสทนควอนตัม"
+   ]
+  },
+  {
+   "q": "หลักการสำคัญที่ทำให้ QKD ตรวจจับการดักฟังได้คือข้อใด",
+   "c": [
+    "photon เดินทางเร็วเท่าแสง",
+    "การวัด photon จะเปลี่ยนคุณสมบัติของมัน",
+    "ใช้ RSA-2048",
+    "ใช้ classical channel ส่งกุญแจ"
+   ],
+   "a": 1,
+   "why": [
+    "ความเร็วไม่ใช่ประเด็น",
+    "ถูก: any attempt to measure (eavesdrop) the photons changes their properties",
+    "QKD ไม่ใช้ RSA",
+    "classical channel ใช้ประสานงาน/authentication ส่วน key ไปทาง quantum channel"
+   ]
+  },
+  {
+   "q": "ข้อใดเป็นตัวอย่างของ Post Quantum Cryptography (PQC)",
+   "c": [
+    "RSA",
+    "Elliptic Curve Cryptography",
+    "Lattice-based cryptography",
+    "Diffie-Hellman"
+   ],
+   "a": 2,
+   "why": [
+    "RSA อาศัยการแยกตัวประกอบ ถูก Shor's algorithm ถอดได้",
+    "ECC อาศัย discrete log เสี่ยงต่อ quantum",
+    "ถูก: PQC ได้แก่ lattice-based และ code-based",
+    "DH ที่ใช้ใน IKE เสี่ยงต่อ Shor"
+   ]
+  },
+  {
+   "q": "ทำไม VPN แบบ IPsec/IKE จึงเสี่ยงจาก quantum computer",
+   "c": [
+    "เพราะใช้ AES-256 ซึ่งถูกเจาะได้ทันทีด้วย quantum computer",
+    "เพราะใช้ DH/RSA/EC ซึ่ง Shor's algorithm แก้ได้",
+    "เพราะ IPsec ส่งข้อมูลแบบไม่เข้ารหัสอยู่แล้วตั้งแต่แรก",
+    "เพราะ IKE ใช้ QKD แลกกุญแจ ซึ่ง quantum computer ดักได้"
+   ],
+   "a": 1,
+   "why": [
+    "AES เป็น symmetric cipher ที่ quantum (Grover) แค่ลดความแข็งแรงลงครึ่ง AES-256 จึงยังถือว่าปลอดภัย จุดเสี่ยงคือการแลกกุญแจแบบ public-key",
+    "ถูก: Shor's algorithm ทำให้การแยกตัวประกอบ/discrete log เป็นไปได้",
+    "IPsec เข้ารหัสข้อมูลจริง ปัญหาคือขั้นแลกกุญแจ (IKE) ใช้ DH/RSA/EC ที่ Shor's algorithm แก้ได้",
+    "QKD เป็นทางแก้ที่ใช้หลักฟิสิกส์ ไม่ได้เป็นส่วนหนึ่งของ IKE และการดักจะถูกตรวจพบ"
+   ]
+  },
+  {
+   "q": "ข้อใดไม่ใช่หลักการสำคัญ 4 ข้อของ quantum mechanics ในสไลด์",
+   "c": [
+    "Superposition",
+    "Entanglement",
+    "Fragmentation",
+    "Decoherence"
+   ],
+   "a": 2,
+   "why": [
+    "superposition เป็น 1 ใน 4",
+    "entanglement เป็น 1 ใน 4",
+    "ถูก: fragmentation เป็นเรื่อง IP ไม่ใช่ quantum (4 ข้อคือ superposition, entanglement, interference, decoherence)",
+    "decoherence เป็น 1 ใน 4"
+   ]
+  }
+ ],
+ "net-rp": [
+  {
+   "q": "OSPF, RIP, EIGRP และ BGP จัดเป็นประเภทใดตามลำดับ",
+   "c": [
+    "Link-State, Distance-Vector, Advanced DV, Path-Vector",
+    "Distance-Vector, Link-State, Path-Vector, Advanced DV",
+    "Link-State, Path-Vector, Distance-Vector, Advanced DV",
+    "Path-Vector, Distance-Vector, Link-State, Advanced DV"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: OSPF = Link-State, RIP = Distance-Vector, EIGRP = Advanced DV (Hybrid), BGP = Path-Vector",
+    "สลับ OSPF กับ RIP: OSPF รู้ทั้งแผนที่ (Link-State) ส่วน RIP เชื่อตามที่เพื่อนบอก (DV)",
+    "RIP ไม่ได้ประกาศรายการ AS ทั้งเส้น path-vector คือ BGP",
+    "OSPF ไม่ใช่ path-vector และ EIGRP ไม่ใช่ link-state ล้วน"
+   ]
+  },
+  {
+   "q": "protocol ใดเป็น EGP ที่ใช้แลกเส้นทางระหว่าง Autonomous System บน Internet",
+   "c": [
+    "OSPF แบบแบ่งหลาย Area",
+    "RIPv2 แบบ classless",
+    "BGP-4 แบบ path-vector",
+    "EIGRP แบบ DUAL"
+   ],
+   "a": 2,
+   "why": [
+    "OSPF เป็น IGP ใช้ภายใน AS แม้จะแบ่ง area ก็ยังอยู่ใน AS เดียว",
+    "RIP เป็น IGP สำหรับเครือข่ายเล็ก ใช้ข้าม AS ไม่ได้",
+    "ถูก: BGP เป็น EGP ตัวเดียวที่ใช้จริง 'glue that holds the Internet together'",
+    "EIGRP เป็น IGP ของ Cisco ใช้ภายใน AS"
+   ]
+  },
+  {
+   "q": "ข้อใดจับคู่ protocol กับอัลกอริทึมได้ถูกต้อง",
+   "c": [
+    "OSPF ใช้ Bellman-Ford, RIP ใช้ Dijkstra",
+    "OSPF ใช้ Dijkstra, EIGRP ใช้ DUAL",
+    "EIGRP ใช้ Dijkstra, BGP ใช้ DUAL",
+    "RIP ใช้ DUAL, OSPF ใช้ Bellman-Ford"
+   ],
+   "a": 1,
+   "why": [
+    "สลับกัน: Dijkstra เป็นของ OSPF (link-state) Bellman-Ford เป็นของ RIP (DV)",
+    "ถูก: OSPF รัน Dijkstra (SPF) บนแผนที่ LSDB ส่วน EIGRP ใช้ DUAL (Diffusing Update Algorithm)",
+    "EIGRP ไม่ได้ใช้ Dijkstra และ BGP เลือกเส้นตาม policy/attribute ไม่ใช่ DUAL",
+    "RIP ไม่ได้ใช้ DUAL และ OSPF ไม่ได้ใช้ Bellman-Ford"
+   ]
+  },
+  {
+   "q": "ขั้นตอนการทำงานของ OSPF ข้อใดเรียงถูกต้อง",
+   "c": [
+    "Hello → LSA flooding → Dijkstra (SPF) → ได้ตาราง",
+    "LSA flooding → Hello → Dijkstra (SPF) → ได้ตาราง",
+    "Dijkstra (SPF) → Hello → LSA flooding → ได้ตาราง",
+    "Hello → Dijkstra (SPF) → LSA flooding → ได้ตาราง"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: ต้องรู้จักเพื่อนบ้านด้วย Hello ก่อน แล้วแลก LSA จนได้ LSDB ครบ จึงรัน Dijkstra",
+    "ต้องมี neighbor/adjacency ก่อน จึงจะแลก LSA กันได้",
+    "รัน Dijkstra ก่อนไม่ได้ เพราะยังไม่มีแผนที่ (LSDB) ให้คำนวณ",
+    "ยังไม่ได้ flood LSA แผนที่ยังไม่ครบ จะคำนวณเส้นทางทั้งหมดไม่ได้"
+   ]
+  },
+  {
+   "q": "OSPF คำนวณ cost ของ link จากอะไร ทำให้ link แบบใดถูกเลือก",
+   "c": [
+    "จำนวน hop ที่ผ่าน ยิ่งน้อยยิ่งถูกเลือก",
+    "Reference BW / Interface BW ยิ่ง BW สูง cost ยิ่งต่ำ",
+    "จำนวน AS ใน path ยิ่งสั้นยิ่งถูกเลือก",
+    "Interface BW / Reference BW ยิ่ง BW ต่ำ cost ยิ่งต่ำ"
+   ],
+   "a": 1,
+   "why": [
+    "นับ hop เป็น metric ของ RIP OSPF ไม่ได้ดูแค่จำนวน router",
+    "ถูก: cost = reference bandwidth / interface bandwidth link เร็ว cost ต่ำ จึงเป็นเส้นที่ดี",
+    "จำนวน AS (AS-PATH) เป็นเกณฑ์ของ BGP ไม่ใช่ OSPF",
+    "สูตรกลับด้าน ถ้าเป็นแบบนี้ link ช้าจะถูกเลือก ซึ่งไม่สมเหตุสมผล"
+   ]
+  },
+  {
+   "q": "ใน OSPF แบบลำดับชั้น area ใดเป็น backbone ที่ทุก area ต้องเชื่อมเข้าหา",
+   "c": [
+    "Area 1 ซึ่งเป็น area แรกที่สร้าง",
+    "Area 0 ซึ่งเป็น backbone area",
+    "Area ที่มี router มากที่สุด",
+    "Area ที่ต่อกับ ISP โดยตรง"
+   ],
+   "a": 1,
+   "why": [
+    "หมายเลข area แรกที่สร้างไม่ได้ทำให้เป็น backbone backbone ต้องเป็นเลข 0",
+    "ถูก: Area 0 = backbone ทุก area ต้องต่อเข้า Area 0 และ area border router สรุปเส้นทางเข้า backbone",
+    "จำนวน router ไม่ได้กำหนด backbone",
+    "router ที่ต่อ AS อื่นคือ boundary router ไม่ได้ทำให้ area นั้นเป็น backbone"
+   ]
+  },
+  {
+   "q": "ตามสไลด์ OSPF ส่ง link-state advertisement ผ่านอะไร",
+   "c": [
+    "TCP port 179 แบบ semi-permanent",
+    "UDP port 520 ทุก 30 วินาที",
+    "ส่งบน IP โดยตรง ไม่ผ่าน TCP/UDP",
+    "UDP port 161 แบบ request/response"
+   ],
+   "a": 2,
+   "why": [
+    "TCP 179 เป็นของ BGP",
+    "UDP 520 ทุก 30 วินาทีเป็นของ RIP",
+    "ถูก: สไลด์ระบุว่า OSPF ส่ง LSA บน IP โดยตรง (IP protocol 89) ไม่ใช้ TCP/UDP",
+    "UDP 161 เป็นของ SNMP polling"
+   ]
+  },
+  {
+   "q": "ข้อใดเป็นข้อเสียของ OSPF",
+   "c": [
+    "converge ช้ามากเมื่อ link ล่ม",
+    "จำกัดขนาดเครือข่ายไว้ 15 hops",
+    "ใช้ CPU/RAM สูงและตั้งค่าซับซ้อน",
+    "ผูกขาดกับอุปกรณ์ Cisco เท่านั้น"
+   ],
+   "a": 2,
+   "why": [
+    "OSPF converge เร็ว (ข้อดี) ที่ช้าคือ RIP และ BGP",
+    "15 hops เป็นข้อจำกัดของ RIP",
+    "ถูก: ต้องเก็บ LSDB และรัน SPF จึงกินทรัพยากร และต้องตั้ง Area, Router ID, cost, DR/BDR",
+    "OSPF เป็น open standard ใช้ได้ทุกยี่ห้อ ที่ผูกกับ Cisco คือ EIGRP"
+   ]
+  },
+  {
+   "q": "DR/BDR ใน OSPF ย่อมาจากอะไร",
+   "c": [
+    "Designated Router / Backup Designated Router",
+    "Default Route / Backup Default Route",
+    "Dynamic Routing / Backup Dynamic Routing",
+    "Distance Router / Border Distance Router"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: Designated Router และ Backup Designated Router ทำหน้าที่ตัวกลางแลก LSA บน LAN ที่มีหลาย router",
+    "default route คือเส้นทาง 0.0.0.0/0 ไม่ใช่บทบาทของ router ใน OSPF",
+    "dynamic routing เป็นคำทั่วไป ไม่ใช่ชื่อบทบาทใน OSPF",
+    "ไม่มีบทบาทชื่อนี้ใน OSPF"
+   ]
+  },
+  {
+   "q": "RIP ส่ง routing update อย่างไร",
+   "c": [
+    "ส่งเฉพาะส่วนที่เปลี่ยนให้ router ที่เกี่ยวข้อง",
+    "flood LSA ให้ทุก router ใน area",
+    "ส่งทั้งตารางให้เพื่อนบ้านทุก 30 วินาที",
+    "ส่ง UPDATE ผ่าน TCP เมื่อ policy เปลี่ยน"
+   ],
+   "a": 2,
+   "why": [
+    "ส่งเฉพาะส่วนที่เปลี่ยน (partial & bounded) คือ EIGRP",
+    "flood LSA ทั้ง area คือ OSPF",
+    "ถูก: RIP ทำ periodic update ส่งทั้ง routing table ให้เพื่อนบ้านทุก 30 วินาที แม้ไม่มีอะไรเปลี่ยน",
+    "UPDATE ผ่าน TCP คือ BGP"
+   ]
+  },
+  {
+   "q": "RIP ถือว่าเส้นทางที่มี hop count เท่าใดเป็น unreachable",
+   "c": [
+    "15 hops",
+    "16 hops",
+    "30 hops",
+    "255 hops"
+   ],
+   "a": 1,
+   "why": [
+    "15 เป็นค่าสูงสุดที่ยังใช้ได้ ยังไม่ถือว่าไปไม่ถึง",
+    "ถูก: RIP ใช้ได้สูงสุด 15 hops ค่า 16 = infinity (unreachable) เพื่อตัด loop",
+    "30 คือรอบเวลา update (วินาที) ไม่ใช่ hop",
+    "255 ใกล้กับค่า TTL สูงสุด ไม่ใช่ขีดจำกัดของ RIP"
+   ]
+  },
+  {
+   "q": "เทคนิคใดที่ RIP ใช้ป้องกัน routing loop",
+   "c": [
+    "Split horizon และ hold-down timers",
+    "AS-PATH และ local preference",
+    "Feasible successor และ DUAL",
+    "Area 0 และ area border router"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: split horizon ไม่ส่งเส้นทางกลับทางที่ได้มา และ hold-down freeze เส้นทางที่เพิ่งล่มชั่วคราว",
+    "AS-PATH และ local preference เป็นกลไกของ BGP",
+    "feasible successor และ DUAL เป็นของ EIGRP",
+    "area และ ABR เป็นการแบ่งลำดับชั้นของ OSPF"
+   ]
+  },
+  {
+   "q": "RIPv2 ต่างจาก RIPv1 อย่างไร",
+   "c": [
+    "v2 เป็น classful และส่งแบบ broadcast",
+    "v2 เป็น classless, multicast, มี auth",
+    "v2 รองรับ IPv6 และเปลี่ยนชื่อเป็น RIPng",
+    "v2 เปลี่ยน metric จาก hop เป็น bandwidth"
+   ],
+   "a": 1,
+   "why": [
+    "classful + broadcast คือคุณสมบัติของ RIPv1",
+    "ถูก: RIPv2 ส่ง subnet mask ไปด้วย (VLSM/CIDR), ใช้ multicast และเพิ่ม authentication",
+    "เวอร์ชันที่รองรับ IPv6 คือ RIPng ซึ่งแยกจาก RIPv2",
+    "RIP ทุกเวอร์ชันยังใช้ hop count เป็น metric"
+   ]
+  },
+  {
+   "q": "ทำไม RIP อาจเลือกเส้นทางที่ช้ากว่า",
+   "c": [
+    "เพราะดูแค่จำนวน hop ไม่ได้ดู bandwidth",
+    "เพราะเลือกตาม policy ของผู้ดูแล",
+    "เพราะเลือกเส้นที่มี delay สูงเสมอ",
+    "เพราะสุ่มเส้นทางเมื่อ cost เท่ากัน"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: เส้น 1 hop บน link 10 Mbps ชนะเส้น 2 hop บน 1 Gbps เพราะ RIP นับแค่จำนวน router",
+    "การเลือกตาม policy เป็นแนวของ BGP",
+    "RIP ไม่ได้ดู delay เลย metric มีแค่ hop count",
+    "RIP ไม่ได้สุ่ม และปัญหาคือ metric ไม่ได้สะท้อนความเร็ว"
+   ]
+  },
+  {
+   "q": "Feasible Successor ใน EIGRP คืออะไร",
+   "c": [
+    "เส้นทางหลักที่ดีที่สุดในตาราง",
+    "เส้นทางสำรองที่การันตีไม่เกิด loop",
+    "router ที่เป็นตัวกลางบน LAN",
+    "รายการ AS ที่เส้นทางผ่านมา"
+   ],
+   "a": 1,
+   "why": [
+    "เส้นทางหลักเรียกว่า successor",
+    "ถูก: feasible successor เก็บใน topology table พร้อมใช้ เส้นหลักล่มจึงสลับได้ทันที converge เร็วสุด",
+    "ตัวกลางบน LAN คือ DR ของ OSPF",
+    "รายการ AS คือ AS-PATH ของ BGP"
+   ]
+  },
+  {
+   "q": "ข้อใดเป็นจุดเด่นของ EIGRP ที่ OSPF ทำไม่ได้",
+   "c": [
+    "แบ่งโหลดบนเส้นทางที่ cost ไม่เท่ากันได้",
+    "รองรับเครือข่ายใหญ่ด้วยการแบ่ง area",
+    "ใช้ได้กับอุปกรณ์ทุกยี่ห้ออย่างเต็มที่",
+    "คุมนโยบายการเลือกเส้นทางระหว่าง AS"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: EIGRP ทำ unequal-cost load balancing ได้ ส่วน OSPF แบ่งได้เฉพาะเส้นที่ cost เท่ากัน",
+    "การแบ่ง area เป็นจุดเด่นของ OSPF",
+    "EIGRP เปิด RFC แล้วแต่ feature ส่วนใหญ่ยังอยู่บน Cisco จึงเป็นข้อเสีย (vendor lock-in)",
+    "การคุม policy ระหว่าง AS เป็นของ BGP"
+   ]
+  },
+  {
+   "q": "EIGRP ส่ง update อย่างไรจึงประหยัด bandwidth",
+   "c": [
+    "ส่งทั้งตารางแต่บีบอัดข้อมูลก่อนส่ง",
+    "ส่งเฉพาะส่วนที่เปลี่ยน ให้ตัวที่เกี่ยวข้อง",
+    "ส่งเป็นระยะทุก 90 วินาทีแทน 30 วินาที",
+    "ให้ controller กลางส่งแทนทุก router"
+   ],
+   "a": 1,
+   "why": [
+    "EIGRP ไม่ได้ส่งทั้งตาราง และไม่ได้อาศัยการบีบอัด",
+    "ถูก: partial & bounded updates ส่งเฉพาะที่เปลี่ยนและเฉพาะผู้ที่ได้รับผลกระทบ",
+    "EIGRP ไม่ได้ส่งเป็นรอบเวลาแบบ RIP แต่ส่งเมื่อมีการเปลี่ยน",
+    "controller กลางเป็นแนวคิดของ SDN ไม่ใช่ EIGRP"
+   ]
+  },
+  {
+   "q": "EIGRP เดิมเป็นของบริษัทใด และเปิดเป็นมาตรฐานเมื่อใด",
+   "c": [
+    "Cisco · เปิดปี 2013 (RFC 7868)",
+    "IETF · เป็นมาตรฐานตั้งแต่ปี 1992",
+    "Juniper · เปิดปี 2008 (RFC 5340)",
+    "IBM · เปิดปี 1989 (RFC 1771)"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: Cisco สร้างปี 1992 เปิดปี 2013 และออก RFC 7868 (สไลด์ก็ระบุ)",
+    "IETF ไม่ได้สร้าง EIGRP เดิมเป็น Cisco proprietary",
+    "RFC 5340 คือ OSPFv3 ไม่ใช่ EIGRP",
+    "RFC 1771 คือ BGP-4 และ IBM มีส่วนกับ BGP"
+   ]
+  },
+  {
+   "q": "BGP สร้าง session กับ peer ผ่านอะไร",
+   "c": [
+    "UDP port 161",
+    "TCP port 179",
+    "ส่งบน IP โดยตรง",
+    "UDP port 520"
+   ],
+   "a": 1,
+   "why": [
+    "UDP 161 เป็น SNMP polling",
+    "ถูก: BGP ต้องกำหนด peer เอง แล้วคุยผ่าน TCP 179 (semi-permanent)",
+    "ส่งบน IP โดยตรงคือ OSPF/EIGRP",
+    "UDP 520 คือ RIP"
+   ]
+  },
+  {
+   "q": "BGP ใช้อะไรป้องกัน routing loop",
+   "c": [
+    "ทิ้งเส้นทางที่มี AS ตัวเองอยู่ใน AS-PATH",
+    "จำกัด path ไว้ไม่เกิน 15 AS",
+    "ใช้ split horizon กับทุก peer",
+    "ให้ทุก router เห็นแผนที่ทั้ง Internet"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: ถ้า router เห็น ASN ของตัวเองอยู่ใน AS-PATH แปลว่าวนกลับมา จึงไม่รับเส้นทางนั้น",
+    "ขีดจำกัด 15 เป็นของ RIP (hop) BGP ไม่มีขีดแบบนี้",
+    "split horizon เป็นเทคนิคของ RIP",
+    "BGP ไม่ได้เห็นแผนที่ทั้งหมดแบบ link-state เห็นแค่ path ที่ถูกประกาศ"
+   ]
+  },
+  {
+   "q": "eBGP กับ iBGP ต่างกันอย่างไร",
+   "c": [
+    "eBGP ต่าง AS, iBGP ภายใน AS เดียวกัน",
+    "eBGP ใช้ UDP ส่วน iBGP ใช้ TCP เสมอ",
+    "eBGP ใช้ภายใน LAN ส่วน iBGP ใช้บน Internet",
+    "eBGP เข้ารหัสได้ ส่วน iBGP เข้ารหัสไม่ได้"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: e = external (ต่าง AS) รับ/ประกาศกับเพื่อนบ้าน · i = internal กระจายเส้นทางภายนอกให้ router ใน AS",
+    "ทั้งสองแบบใช้ TCP 179 เหมือนกัน",
+    "กลับด้าน: eBGP อยู่ขอบ AS ต่อกับภายนอก iBGP อยู่ภายใน",
+    "ความต่างไม่ได้อยู่ที่การเข้ารหัส แต่อยู่ที่คุยข้าม AS หรือภายใน AS"
+   ]
+  },
+  {
+   "q": "BGP message ใดใช้ประกาศเส้นทางใหม่หรือถอนเส้นทางเดิม",
+   "c": [
+    "OPEN",
+    "UPDATE",
+    "KEEPALIVE",
+    "NOTIFICATION"
+   ],
+   "a": 1,
+   "why": [
+    "OPEN ใช้เปิด connection และ authenticate",
+    "ถูก: UPDATE ประกาศ path ใหม่หรือถอน (withdraw) path เก่า",
+    "KEEPALIVE คง connection ไว้และ ACK คำขอ OPEN",
+    "NOTIFICATION แจ้ง error และใช้ปิด connection"
+   ]
+  },
+  {
+   "q": "ทำไม BGP จึงไม่จำเป็นต้องเลือกเส้นทางที่สั้นที่สุดเสมอ",
+   "c": [
+    "เพราะเลือกตาม policy/attribute เช่น local preference",
+    "เพราะ BGP ไม่รู้ความยาวของ path เลย",
+    "เพราะเลือกเส้นที่ bandwidth ต่ำเพื่อประหยัด",
+    "เพราะสุ่มเลือก peer ทุกครั้งที่ update"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: BGP เป็น policy-based routing ผู้ดูแลกำหนดได้ว่าจะรับ/ประกาศ/เลือกเส้นไหน เช่น ตั้ง local preference ให้ ISP หลัก",
+    "BGP รู้ความยาวจาก AS-PATH แต่ policy มาก่อน",
+    "BGP ไม่ได้เลือกจาก bandwidth",
+    "BGP ไม่สุ่ม เลือกตามลำดับ attribute"
+   ]
+  },
+  {
+   "q": "บริษัทต่อ ISP 2 เจ้า และไม่อยากเป็นทางผ่าน traffic ระหว่าง ISP ทั้งสอง ควรทำอย่างไร",
+   "c": [
+    "ไม่ประกาศเส้นทางจาก ISP หนึ่งต่อให้อีกเจ้า",
+    "ใช้ OSPF Area 0 ครอบทั้งสอง ISP ไว้",
+    "ลด hop count ของ RIP ฝั่ง ISP ให้ต่ำลง",
+    "เพิ่ม feasible successor ใน EIGRP ให้มากขึ้น"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: นโยบาย BGP แบบ dual-homed ในสไลด์ ไม่ประกาศ route ต่อจึงไม่มีใครส่ง traffic ผ่าน",
+    "OSPF เป็น IGP ใช้ข้าม AS กับ ISP ไม่ได้",
+    "RIP เป็น IGP ไม่มีเรื่อง policy ระหว่าง AS",
+    "EIGRP ใช้ภายใน AS ไม่ได้ควบคุมการประกาศเส้นทางไป ISP"
+   ]
+  },
+  {
+   "q": "SNMP ใช้ port ใด",
+   "c": [
+    "TCP 179 สำหรับ polling และ trap",
+    "UDP 161 สำหรับ polling, UDP 162 สำหรับ trap",
+    "UDP 162 สำหรับ polling, UDP 161 สำหรับ trap",
+    "TCP 22 สำหรับ polling และ trap"
+   ],
+   "a": 1,
+   "why": [
+    "TCP 179 เป็นของ BGP",
+    "ถูก: manager ถาม agent ทาง UDP 161 ส่วน agent ส่ง trap/inform ไป manager ทาง UDP 162",
+    "สลับกัน: 161 = poll, 162 = trap (จำ 2 = alarm)",
+    "TCP 22 คือ SSH"
+   ]
+  },
+  {
+   "q": "SNMP message ใดที่ agent ส่งเองทันทีเมื่อเกิดเหตุ เช่น link ล่ม",
+   "c": [
+    "GetRequest",
+    "SetRequest",
+    "Trap",
+    "GetBulkRequest"
+   ],
+   "a": 2,
+   "why": [
+    "GetRequest เป็นคำถามจาก manager ไป agent",
+    "SetRequest manager ใช้ตั้งค่าใน MIB ของอุปกรณ์",
+    "ถูก: trap เป็นข้อความที่ agent ส่งเองเพื่อแจ้งเหตุผิดปกติ ไม่ต้องรอถาม",
+    "GetBulkRequest manager ใช้ขอข้อมูลก้อนใหญ่"
+   ]
+  },
+  {
+   "q": "MIB และ OID ใน SNMP คืออะไร",
+   "c": [
+    "MIB = ฐานข้อมูลค่าของอุปกรณ์, OID = รหัสของแต่ละค่า",
+    "MIB = ตัวจัดการกลาง, OID = ซอฟต์แวร์บนอุปกรณ์",
+    "MIB = รหัสผ่าน, OID = ชื่อผู้ใช้ของ SNMPv3",
+    "MIB = ตาราง routing, OID = หมายเลข AS"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: MIB เก็บโครงสร้างค่าที่อุปกรณ์มี ส่วน OID เช่น 1.3.6.1.2.1.7.1 ระบุแต่ละค่า",
+    "ตัวจัดการกลางคือ NMS/manager ส่วนซอฟต์แวร์บนอุปกรณ์คือ agent",
+    "รหัสผ่านใน v1/v2c คือ community string ไม่ใช่ MIB",
+    "ตาราง routing และ ASN ไม่ได้อยู่ในนิยามนี้"
+   ]
+  },
+  {
+   "q": "SNMP เวอร์ชันใดที่เพิ่ม authentication และ encryption",
+   "c": [
+    "SNMPv1",
+    "SNMPv2c",
+    "SNMPv3",
+    "SNMPv2 ที่ใช้ GetBulk"
+   ],
+   "a": 2,
+   "why": [
+    "v1 ส่ง community string เป็น plain text ไม่ปลอดภัย",
+    "v2c เพิ่ม GetBulk และ 64-bit counter แต่ยังใช้ community string ไม่เข้ารหัส",
+    "ถูก: SNMPv3 (RFC 3411–3418) เพิ่มทั้งยืนยันตัวตนและเข้ารหัส",
+    "GetBulk เป็นของ v2c ไม่ได้เพิ่มความปลอดภัย"
+   ]
+  },
+  {
+   "q": "OpenFlow flow table entry ประกอบด้วยส่วนใด",
+   "c": [
+    "Match, Action, Priority, Counters",
+    "Prefix, AS-PATH, NEXT-HOP",
+    "Hello, LSA, LSDB, SPF",
+    "Successor, Feasible Successor, Metric"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: match = pattern ของ header, action = ทำอะไร, priority = แก้กฎซ้อน, counters = นับ packet/byte",
+    "prefix + AS-PATH + NEXT-HOP คือ BGP route",
+    "Hello/LSA/LSDB/SPF เป็นขั้นตอนของ OSPF",
+    "successor/feasible successor เป็นของ EIGRP"
+   ]
+  },
+  {
+   "q": "ต้องการบล็อกการเชื่อมต่อ SSH ทั้งหมดด้วย OpenFlow ควรตั้งกฎใด",
+   "c": [
+    "Match TCP dst port = 22 → Action drop",
+    "Match IP Dst = 22.0.0.0 → Action forward",
+    "Match Dst MAC = 22:… → Action flood",
+    "Match TCP src port = 80 → Action drop"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: SSH ใช้ TCP port 22 กฎ match dst port 22 แล้ว drop = firewall บล็อก SSH (ตัวอย่างในสไลด์)",
+    "22.0.0.0 เป็น IP address ไม่ใช่ port และ forward ไม่ได้บล็อก",
+    "MAC ไม่เกี่ยวกับ SSH และ flood คือส่งทุก port",
+    "port 80 คือ HTTP ไม่ใช่ SSH"
+   ]
+  },
+  {
+   "q": "OpenFlow จำลองการทำงานของ router ได้ด้วย match และ action แบบใด",
+   "c": [
+    "packet-in ไป controller แล้วรับ modify-state",
+    "port status ไป controller แล้วรับ features",
+    "switch flood ทุก port แล้วเรียน MAC เอง",
+    "switch ทิ้ง packet แล้วส่ง flow-removed"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: router ดู prefix ปลายทางที่ยาวที่สุดแล้วส่งออก link",
+    "dest MAC → forward/flood คือ switch",
+    "rewrite address และ port คือ NAT",
+    "permit/deny คือ firewall"
+   ]
+  },
+  {
+   "q": "packet ของ flow ใหม่ไม่ match กฎใดเลย (มีกฎ * → send to controller) ลำดับต่อไปคือ",
+   "c": [
+    "packet-in ไป controller แล้ว controller ส่ง modify-state ติดตั้งกฎ",
+    "port status ไป controller แล้ว controller ส่ง features",
+    "switch flood packet ทุก port แล้วจำ MAC เอง",
+    "switch ทิ้ง packet แล้วส่ง flow-removed แจ้ง"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: switch ส่ง packet-in → controller คำนวณ → modify-state เพิ่ม flow entry (+ packet-out ปล่อย packet แรก)",
+    "port status ใช้แจ้ง port/link เปลี่ยน ไม่ใช่กรณี packet ใหม่",
+    "flood และเรียน MAC เป็นพฤติกรรม switch แบบเดิม ไม่ใช่ตามกฎ send to controller",
+    "กฎสั่งให้ส่งให้ controller ไม่ได้สั่ง drop และ flow-removed ใช้แจ้งว่ากฎถูกลบ"
+   ]
+  },
+  {
+   "q": "เมื่อ link ของ switch S1 ล่ม switch แจ้ง controller ด้วย OpenFlow message ใด",
+   "c": [
+    "packet-in",
+    "port status",
+    "modify-state",
+    "packet-out"
+   ],
+   "a": 1,
+   "why": [
+    "packet-in ใช้ส่ง packet ให้ controller ตัดสิน ไม่ใช่แจ้งสถานะ link",
+    "ถูก: port status แจ้งว่า port/link เปลี่ยน จากนั้น controller อัปเดต link และเรียก Dijkstra app คำนวณใหม่",
+    "modify-state ส่งจาก controller ไป switch เพื่อแก้ flow entry",
+    "packet-out ส่งจาก controller สั่ง switch ส่ง packet ออก"
+   ]
+  },
+  {
+   "q": "OpenFlow protocol ทำงานระหว่างอะไร และใช้ transport ใด",
+   "c": [
+    "controller กับ switch · ใช้ TCP",
+    "controller กับ application · ใช้ REST",
+    "switch กับ switch · ใช้ UDP",
+    "router กับ ISP · ใช้ TCP 179"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: OpenFlow เป็น southbound protocol ระหว่าง controller กับ switch แลก message ผ่าน TCP (เข้ารหัสได้)",
+    "controller ↔ app คือ northbound API เช่น REST/intent",
+    "OpenFlow ไม่ได้ใช้ให้ switch คุยกันเอง",
+    "router ↔ ISP ผ่าน TCP 179 คือ BGP"
+   ]
+  },
+  {
+   "q": "message ใดส่งจาก controller ไปยัง switch",
+   "c": [
+    "packet-in และ port status",
+    "modify-state และ packet-out",
+    "flow-removed และ port status",
+    "packet-in และ flow-removed"
+   ],
+   "a": 1,
+   "why": [
+    "ทั้งสองส่งจาก switch ไป controller (asynchronous)",
+    "ถูก: controller-to-switch มี features, configure, modify-state, packet-out",
+    "ทั้งสองเป็น switch-to-controller",
+    "ทั้งสองเป็น switch-to-controller"
+   ]
+  },
+  {
+   "q": "ข้อใดอธิบาย generalized forwarding ได้ถูกต้อง",
+   "c": [
+    "ดูได้หลาย header field และทำได้หลาย action",
+    "ส่งต่อโดยดูเฉพาะ destination IP เท่านั้น",
+    "ส่งต่อโดยดูเฉพาะ destination MAC เท่านั้น",
+    "ให้ router ทุกตัวคำนวณเส้นทางเองแยกกัน"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: match ได้ทั้ง link/network/transport header แล้ว forward, drop, modify หรือส่ง controller",
+    "ดูแค่ dest IP คือ destination-based forwarding แบบเดิม",
+    "ดูแค่ dest MAC คือ switch layer 2 แบบเดิม",
+    "การให้ทุก router คำนวณเองคือ per-router control แบบเดิม ไม่ใช่ SDN"
+   ]
+  },
+  {
+   "q": "API ที่ controller ใช้คุยกับ network-control application ด้านบนเรียกว่าอะไร",
+   "c": [
+    "Northbound API เช่น REST/intent",
+    "Southbound API เช่น OpenFlow",
+    "Eastbound API เช่น BGP",
+    "Inbound API เช่น SNMP"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: northbound = controller ↔ application ด้านบน",
+    "southbound = controller ↔ switch ด้านล่าง เช่น OpenFlow",
+    "สไลด์ไม่ได้กำหนด eastbound และ BGP ไม่ใช่ API ของ controller",
+    "ไม่มีคำนี้ในสไลด์ SNMP เป็น communication layer กับอุปกรณ์"
+   ]
+  },
+  {
+   "q": "เมื่อ router พบว่า datagram มีปัญหา (เช่น TTL หมด) ตามหลักของ IP จะทำอย่างไร",
+   "c": [
+    "ซ่อม datagram แล้วส่งต่อไปปลายทาง",
+    "ทิ้ง datagram แล้วส่ง ICMP แจ้งกลับต้นทาง",
+    "ส่ง datagram กลับไปให้ต้นทางทั้งก้อน",
+    "เก็บไว้ใน buffer รอส่งใหม่ภายหลังเอง"
+   ],
+   "a": 1,
+   "why": [
+    "IP เป็น best effort router ไม่ซ่อมข้อมูลกลางทาง",
+    "ถูก: ทิ้งแล้วแจ้งด้วย ICMP ให้ต้นทางตัดสินใจแก้เอง",
+    "router ไม่ส่ง datagram เดิมคืน ส่งแค่ ICMP ที่มีส่วนหัวของ datagram ที่เสีย",
+    "router ไม่ retransmit แทนต้นทาง การส่งใหม่เป็นหน้าที่ของ TCP ที่ต้นทาง"
+   ]
+  },
+  {
+   "q": "ICMP error message ส่งไปที่ใคร และบรรจุข้อมูลอะไร",
+   "c": [
+    "ส่งไปปลายทาง พร้อมข้อมูลทั้ง datagram เดิม",
+    "ส่งกลับต้นทาง พร้อม type, code, header + 8 bytes",
+    "ส่งให้ทุก router ในเส้นทาง พร้อม TTL ใหม่",
+    "ส่งให้ SNMP manager พร้อม OID ของ router"
+   ],
+   "a": 1,
+   "why": [
+    "ปลายทางไม่ได้รับ datagram ที่เสีย ICMP ต้องกลับไปหาต้นทาง",
+    "ถูก: ICMP ห่อใน IP (protocol 1) กลับไปที่ source มี type/code + IP header และ 8 bytes แรกของ datagram ที่ก่อ error",
+    "ICMP ไม่ได้ broadcast ให้ทุก router",
+    "การแจ้ง manager เป็นงานของ SNMP trap ไม่ใช่ ICMP"
+   ]
+  },
+  {
+   "q": "traceroute จะหยุดส่ง probe เมื่อได้รับ ICMP ใด",
+   "c": [
+    "type 11 code 0 (TTL expired)",
+    "type 3 code 3 (port unreachable)",
+    "type 0 code 0 (echo reply)",
+    "type 12 code 0 (bad IP header)"
+   ],
+   "a": 1,
+   "why": [
+    "type 11 มาจาก router ระหว่างทาง traceroute ใช้จด hop แล้วส่งต่อ ยังไม่หยุด",
+    "ถูก: probe UDP ไปถึงปลายทางที่ port ไม่มีใครฟัง ปลายทางตอบ 3/3 แปลว่าถึงแล้ว จึงหยุด",
+    "echo reply เป็นคำตอบของ ping ไม่ใช่สัญญาณหยุดของ traceroute แบบในสไลด์",
+    "bad IP header แปลว่า header เสีย ไม่ใช่สัญญาณว่าถึงปลายทาง"
+   ]
+  },
+  {
+   "q": "ผู้รับ UDP คำนวณ checksum แล้วไม่ตรงกับค่าใน segment จะเกิดอะไรขึ้น",
+   "c": [
+    "ทิ้ง segment โดยไม่แจ้งผู้ส่ง",
+    "ส่ง NAK ขอให้ผู้ส่งส่งใหม่ทันที",
+    "ส่ง ICMP type 11 กลับไปที่ผู้ส่ง",
+    "แก้ bit ที่ผิดให้ถูกแล้วส่งขึ้น app"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: UDP ไม่ reliable เมื่อตรวจเจอ error ก็ทิ้งเฉยๆ (TCP จะอาศัย timeout/ACK ซ้ำแล้วส่งใหม่)",
+    "UDP ไม่มีกลไก NAK หรือขอส่งใหม่",
+    "type 11 คือ TTL expired ไม่เกี่ยวกับ checksum",
+    "checksum ตรวจได้แค่ว่ามี error แก้ bit ไม่ได้"
+   ]
+  },
+  {
+   "q": "เมื่อ link หนึ่งในเครือข่าย OSPF ล่ม ข้อมูลการเปลี่ยนแปลงถูกส่งอย่างไร",
+   "c": [
+    "ตัวที่ติด link flood LSA ใหม่ แล้วรัน Dijkstra ใหม่",
+    "รอรอบ update 30 วินาที แล้วส่งทั้งตารางไป",
+    "ส่ง NOTIFICATION แล้วปิด TCP กับ peer ทุกตัว",
+    "ส่ง Trap ไปที่ NMS ทาง UDP 162 แล้วรอคำสั่ง"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: link-state แจ้งการเปลี่ยนด้วย LSA ใหม่ทั่ว area ทุกตัวอัปเดต LSDB แล้วคำนวณเส้นทางใหม่ (converge เร็ว)",
+    "รอรอบ 30 วินาทีและส่งทั้งตารางคือพฤติกรรมของ RIP",
+    "NOTIFICATION + ปิด TCP เป็นของ BGP",
+    "Trap ทาง UDP 162 เป็นของ SNMP"
+   ]
+  },
+  {
+   "q": "RIP จัดการเส้นทางที่ล่มอย่างไร",
+   "c": [
+    "ตั้ง metric = 16 แล้วใช้ hold-down timer",
+    "สลับไป feasible successor ทันทีโดยไม่คำนวณ",
+    "ส่ง UPDATE withdraw ไปยัง peer ผ่าน TCP",
+    "ให้ controller คำนวณ flow table ใหม่ให้"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: 16 = ไปไม่ถึง และ hold-down กันรับข่าวเก่าที่ผิดชั่วคราว ร่วมกับ split horizon จึง converge ช้า",
+    "feasible successor เป็นของ EIGRP",
+    "UPDATE withdraw ผ่าน TCP เป็นของ BGP",
+    "controller คำนวณใหม่เป็นแนวทางของ SDN/OpenFlow"
+   ]
+  },
+  {
+   "q": "BGP แจ้ง error ของ message ที่ได้รับและยุติ session ด้วย message ใด",
+   "c": [
+    "OPEN",
+    "UPDATE",
+    "KEEPALIVE",
+    "NOTIFICATION"
+   ],
+   "a": 3,
+   "why": [
+    "OPEN ใช้เปิด session และ authenticate",
+    "UPDATE ใช้ประกาศหรือถอน (withdraw) เส้นทาง ไม่ได้รายงาน error ของ message",
+    "KEEPALIVE คง session และ ACK OPEN",
+    "ถูก: NOTIFICATION รายงาน error ของ message ก่อนหน้าและใช้ปิด connection"
+   ]
+  },
+  {
+   "q": "ใน SDN เมื่อ switch พบว่า link ล่ม ลำดับใดถูกต้อง",
+   "c": [
+    "port status → controller คำนวณ → modify-state",
+    "packet-in → switch คำนวณเอง → flow-removed",
+    "Trap → NMS อัปเดต → SetRequest ทุก switch",
+    "LSA ใหม่ → ทุก switch รัน Dijkstra เองทันที"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: switch แจ้ง port status, controller อัปเดต link, Dijkstra app + flow-table-computation คำนวณ แล้วติดตั้งด้วย OpenFlow",
+    "ใน SDN switch ไม่ได้คำนวณเส้นทางเอง และ packet-in ใช้ส่ง packet ไม่ใช่แจ้ง link",
+    "นั่นคือแนวทางของ SNMP ไม่ใช่ OpenFlow",
+    "ทุกตัวรัน Dijkstra เองคือ OSPF แบบ per-router ไม่ใช่ SDN"
+   ]
+  },
+  {
+   "q": "ใน IPv6 router ได้ packet ใหญ่เกิน MTU ของ link ถัดไป ข้อมูลถูกจัดการอย่างไร",
+   "c": [
+    "router แบ่ง fragment เองแล้วส่งต่อไป",
+    "ทิ้งแล้วส่ง ICMPv6 Packet Too Big กลับ",
+    "บีบอัด packet ให้พอดี MTU แล้วส่งต่อ",
+    "ส่งต่อไปเลยแม้จะใหญ่เกิน MTU ของ link"
+   ],
+   "a": 1,
+   "why": [
+    "IPv6 ไม่ให้ router ทำ fragmentation (ต่างจาก IPv4)",
+    "ถูก: ทิ้งแล้วแจ้งต้นทางด้วย ICMPv6 ต้นทางต้องลดขนาดแล้วส่งใหม่เอง",
+    "IP ไม่มีกลไกบีบอัดแบบนี้",
+    "link ส่ง frame ที่ใหญ่เกิน MTU ไม่ได้"
+   ]
+  },
+  {
+   "q": "ทำไม ICMP error message ต้องแนบ header และ 8 bytes แรกของ datagram ที่ก่อปัญหา",
+   "c": [
+    "เพื่อให้ต้นทางรู้ว่า packet และการเชื่อมต่อใดมีปัญหา",
+    "เพื่อให้ปลายทางประกอบ datagram ขึ้นใหม่ได้",
+    "เพื่อให้ router ถัดไปส่งต่อ datagram แทน",
+    "เพื่อเพิ่มความปลอดภัยด้วยการเข้ารหัส"
+   ],
+   "a": 0,
+   "why": [
+    "ถูก: header + 8 bytes แรกครอบคลุม IP และ port ของ TCP/UDP ต้นทางจึงจับคู่ error กับ socket/การเชื่อมต่อได้",
+    "ICMP ส่งกลับต้นทาง ไม่ได้ช่วยปลายทางประกอบข้อมูล",
+    "datagram ที่เสียถูกทิ้งแล้ว ไม่มีใครส่งต่อ",
+    "ICMP ไม่ได้เข้ารหัสข้อมูล"
+   ]
+  }
+ ]
+}
