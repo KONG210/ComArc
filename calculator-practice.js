@@ -90,7 +90,7 @@
     panels.forEach((panel,index)=>{
       const card=document.createElement('section');card.className='practice-card';card.setAttribute('aria-label','โจทย์สุ่มสำหรับฝึกเขียนตอบ');
       const selectors=index===0?`<label>Algorithm<select data-choice="algorithm">${allOptions(['fcfs','sjf','priority','rr'])}</select></label>`:index===1?`<label>ประเภทโจทย์<select data-choice="kind"><option value="address">แปล Address</option><option value="replacement">Page Replacement</option></select></label><label data-replacement-options hidden>Algorithm<select data-choice="algorithm">${allOptions(['fifo','lru','second','nru'])}</select></label>`:index===3?`<label>Algorithm<select data-choice="algorithm">${allOptions(['fcfs','sstf','elevator'])}</select></label>`:'';
-      card.innerHTML=`<div class="practice-toolbar">${selectors}<button type="button" class="btn" data-new>↻ สุ่มโจทย์ใหม่</button></div><div class="practice-question" aria-live="polite"></div><div class="practice-answer"><label class="practice-answer-label">คำตอบและวิธีทำของคุณ<textarea class="practice-writing" rows="6" placeholder="เขียนสูตร แทนค่า แสดงวิธีทำ และสรุปพร้อมหน่วย"></textarea></label><small data-save-status>บันทึกโจทย์และร่างคำตอบในเครื่องนี้อัตโนมัติ</small><div class="practice-actions"><button type="button" class="btn pri" data-reveal aria-expanded="false">ดูเฉลยและวิธีทำละเอียด</button><span data-state>ยังไม่เปิดเฉลย</span></div></div><section class="practice-solution" hidden aria-label="เฉลยและวิธีทำโจทย์สุ่ม"></section>`;
+      card.innerHTML=`<div class="practice-toolbar">${selectors}<button type="button" class="btn" data-new>↻ สุ่มโจทย์ใหม่</button></div><div class="practice-question" aria-live="polite"></div><div class="practice-answer"><label class="practice-answer-label">คำตอบและวิธีทำของคุณ<textarea class="practice-writing" rows="6" placeholder="เขียนสูตร แทนค่า แสดงวิธีทำ และสรุปพร้อมหน่วย"></textarea></label><small data-save-status>บันทึกโจทย์และร่างคำตอบในเครื่องนี้อัตโนมัติ</small><div class="practice-actions"><button type="button" class="btn pri" data-reveal aria-expanded="false">เปิดบทเรียนทีละหน้า</button><span data-state>ยังไม่เปิดบทเรียน</span></div></div><section class="practice-solution" hidden aria-label="เฉลยและวิธีทำโจทย์สุ่ม"></section>`;
       panel.querySelector('.calc-card-head').after(card);
       const saved=read(storageKey+'-'+index),record={card,index,problem:null,draft:'',serial:0,revealed:false};records.push(record);
       const kindSelect=card.querySelector('[data-choice="kind"]'),algorithmSelect=card.querySelector('[data-choice="algorithm"]');
@@ -98,7 +98,7 @@
       reveal.setAttribute('aria-controls','practice-solution-'+index);solution.id='practice-solution-'+index;draft.setAttribute('aria-label','ร่างคำตอบโจทย์สุ่ม '+['CPU Scheduling','Paging','FAT และ inode','Disk Scheduling','Free Space'][index]);
       const persist=()=>write(storageKey+'-'+index,{problem:record.problem,draft:record.draft,serial:record.serial});
       function paint(){
-        record.revealed=false;solution.hidden=true;solution.replaceChildren();reveal.textContent='ดูเฉลยและวิธีทำละเอียด';reveal.setAttribute('aria-expanded','false');card.querySelector('[data-state]').textContent='ยังไม่เปิดเฉลย';
+        record.revealed=false;solution.hidden=true;solution.replaceChildren();reveal.textContent='เปิดบทเรียนทีละหน้า';reveal.setAttribute('aria-expanded','false');card.querySelector('[data-state]').textContent='ยังไม่เปิดบทเรียน';
         question.innerHTML=`<div class="practice-eyebrow">โจทย์ฝึกที่สุ่มใหม่ · ข้อ ${record.serial}</div><h3>${E(record.problem.title)}</h3><p class="practice-prompt">${E(record.problem.prompt)}</p>${givens(record.problem)}<p class="tutor-assumption"><strong>เงื่อนไขของข้อนี้</strong>${E(record.problem.assumptions)}</p><details class="practice-hint"><summary>ขอคำใบ้ · ยังไม่เปิดคำตอบ</summary><p>${E(hints[record.problem.kind])}</p></details>`;
         draft.value=record.draft;
       }
@@ -126,8 +126,8 @@
             record.revealed=true;
           }catch(error){solution.innerHTML=`<p role="alert" class="tutor-error">${E(error.message)} กรุณาสุ่มโจทย์ใหม่</p>`;}
         }
-        solution.hidden=!solution.hidden;reveal.setAttribute('aria-expanded',String(!solution.hidden));reveal.textContent=solution.hidden?'เปิดเฉลยอีกครั้ง':'ซ่อนเฉลย';card.querySelector('[data-state]').textContent=record.revealed?'เปิดเฉลยแล้ว · ตรวจเทียบวิธีทำด้วยตนเอง':'ยังไม่เปิดเฉลย';
-        if(!solution.hidden)solution.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+        solution.hidden=!solution.hidden;reveal.setAttribute('aria-expanded',String(!solution.hidden));reveal.textContent=solution.hidden?'เปิดบทเรียนอีกครั้ง':'ซ่อนบทเรียน';card.querySelector('[data-state]').textContent=record.revealed?'เปิดบทเรียนแล้ว · ลองตอบทีละขั้น':'ยังไม่เปิดบทเรียน';
+        if(!solution.hidden)T.startLesson(solution);
       };
     });
     function setMode(value){
@@ -141,3 +141,4 @@
   }
   return {generateProblem,solveProblem,mount};
 });
+

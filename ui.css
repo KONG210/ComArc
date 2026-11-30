@@ -73,3 +73,49 @@ header.top .wrap{min-height:78px;gap:20px;flex-wrap:nowrap;padding-block:12px}
 .guide-controls .btn:disabled{opacity:.45;cursor:default}
 .tutor-full>summary{cursor:pointer;font-size:1rem;font-weight:600;padding:16px 0}
 @media(max-width:600px){.guide-controls .btn{flex:1 1 40%}.tutor-guide{padding:16px}.guide-pages .result-table{max-width:100%;overflow-x:auto}}
+/* Practice-first lessons occupy one page and keep future answers hidden. */
+.lesson-active>.hero,.lesson-active>.practice-modebar,.lesson-active>.calc-switch{display:none!important}
+.lesson-active .hw-grid{margin-top:0}
+.lesson-active .is-teaching>.calc-card-head,.lesson-active .is-teaching>.tutor-intro{display:none!important}
+.lesson-active .is-teaching .calc-layout{display:block}
+.lesson-active .is-teaching .calc-fields,.lesson-active .is-teaching .result-label{display:none!important}
+.lesson-active .is-teaching .hwout:not(.lesson-output){display:none!important}
+.lesson-active .is-teaching .result-area{padding:clamp(12px,3vw,32px);border:0;background:var(--surface)}
+.lesson-active .is-teaching:has(.practice-solution.lesson-output)>.calc-layout{display:none!important}
+.lesson-active .is-teaching .practice-card:has(.lesson-output)>:not(.lesson-output){display:none!important}
+.lesson-active .is-teaching .practice-card{padding:0}
+.lesson-active .practice-solution.lesson-output{margin:0;border:0;padding:clamp(12px,3vw,32px);background:var(--surface)}
+.lesson-output{scroll-margin-top:100px}
+.tutor-guide{max-width:980px;margin-inline:auto;background:var(--surface)}
+.tutor-guide .guide-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tutor-guide .tutor-pill{font-size:.85rem}
+.tutor-guide .guide-context{padding:16px 20px;border-radius:12px;background:var(--sunk);margin:16px 0}
+.tutor-guide .guide-context p{font-size:1rem;line-height:1.9;color:var(--ink)}
+.tutor-guide .guide-question{font-weight:600;font-size:1.12rem;color:var(--ink);margin:24px 0 14px}
+.guide-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.guide-inputs label{font-size:1rem;color:var(--ink);font-weight:500}
+.guide-inputs label span{color:var(--muted);font-weight:400}
+.guide-inputs .cin{display:block;font-size:1.05rem;min-height:48px;margin-top:8px}
+.guide-inputs [aria-invalid="true"]{border:2px solid #b45309;background:color-mix(in srgb,#f59e0b 8%,var(--surface))}
+.guide-inputs [aria-invalid="false"]{border-color:var(--good,#15803d)}
+.guide-working{margin:20px 0}
+.guide-working summary{cursor:pointer;color:var(--muted);font-size:.95rem}
+.guide-working textarea{width:100%;resize:vertical;padding:14px;margin-top:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:1rem/1.8 var(--body);min-height:110px}
+.guide-answer-actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.guide-answer-actions .btn{font-size:1rem}
+.guide-feedback{font-size:1rem;line-height:1.9;color:var(--ink)}
+.guide-feedback[data-tone="correct"]{color:var(--good,#15803d);font-weight:600}
+.guide-feedback[data-tone="retry"]{color:#b45309}
+.guide-hint,.guide-solution{padding:20px;border:1px solid var(--line);border-radius:12px;margin:16px 0;font-size:1rem;background:var(--sunk)}
+.guide-solution h5{font-size:1rem;margin:0 0 14px}
+.tutor-guide [hidden],.tutor-full[hidden]{display:none!important}
+.guide-gate{font-size:.9rem;line-height:1.8;color:var(--muted)}
+.guide-ledger{margin-top:32px;border-top:1px solid var(--line);padding-top:20px}
+.guide-ledger>h4{font-size:1.1rem;margin:0 0 8px}
+.guide-ledger>p{font-size:.9rem;color:var(--muted)}
+.guide-ledger .result-table{max-height:340px;overflow:auto}
+.guide-ledger .is-current{background:color-mix(in srgb,#f59e0b 15%,var(--surface))}
+.guide-ledger .tutor-table td{min-width:unset!important;font-size:.9rem}
+.guide-ledger td:last-child{min-width:150px!important;overflow-wrap:anywhere}
+.tutor-full{max-width:980px;margin-inline:auto}
+@media(max-width:560px){.tutor-guide{padding:16px 12px}.guide-context{padding:12px!important}.guide-hint,.guide-solution{padding:14px}.guide-answer-actions .btn{flex:1 1 auto}.guide-topline>.btn{font-size:.85rem}.lesson-active .is-teaching .result-area{padding:10px}}

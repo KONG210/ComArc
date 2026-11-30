@@ -100,7 +100,7 @@
       trace.push({from:current,to:next,distance,reason});order.push(next);current=next;
     }
     const total=trace.reduce((s,x)=>s+x.distance,0);if(!Number.isSafeInteger(total))throw Error('ระยะทางรวมมากเกินไป');
-    return {start,algorithm,direction,variant:algorithm==='elevator'?'LOOK':null,order,trace,total};
+    return {requests:[...requests],start,algorithm,direction,variant:algorithm==='elevator'?'LOOK':null,order,trace,total};
   }
   function freeSpace(diskGB,blockKB){
     const g=geometry(diskGB,blockKB),slots=Math.floor(g.blockBytes/4),entriesPerBlock=slots-1;
@@ -195,16 +195,75 @@
   }
 
   // Keep the detailed reference solution, while teaching from the same computed trace.
-  function guided(items,full){
-    return `<section class="tutor-guide" data-guide aria-label="สอนคำนวณทีละขั้น"><header><span class="tutor-pill">สอนทีละ step</span><h3>ค่อย ๆ คิดไปด้วยกัน</h3><p>อ่านเหตุผลและการแทนค่า แล้วกดถัดไปเมื่อเข้าใจขั้นนี้</p></header><div class="guide-status" role="status" aria-live="polite" aria-atomic="true">ขั้นที่ 1 จาก ${items.length}: ${E(items[0][0])}</div><progress class="guide-progress" value="1" max="${items.length}" aria-label="ความคืบหน้าวิธีทำ"></progress><div class="guide-pages">${items.map(([title,body],i)=>`<article data-guide-step${i?' hidden':''}><h4 tabindex="-1">${E(title)}</h4>${body}</article>`).join('')}</div><nav class="guide-controls" aria-label="ควบคุมขั้นตอน"><button type="button" class="btn" data-guide-action="prev" disabled>ย้อนกลับ</button><button type="button" class="btn pri" data-guide-action="next">ถัดไป</button><button type="button" class="btn" data-guide-action="reset">เริ่มใหม่</button><button type="button" class="btn" data-guide-action="all" aria-expanded="false">แสดงทุกขั้น</button></nav></section><details class="tutor-full"><summary>ดูตารางสรุปและวิธีทำทั้งหมด</summary>${full}</details>`;
+  const question = (title,prompt,context,hint,fields) => ({title,prompt,context,hint,fields});
+  const field = (label,answer,unit='') => ({label,answer,unit});
+  function lessonQuestions(kind,r){
+    const convert=()=>`Disk = ${N(r.diskGB)} GB; Block = ${N(r.blockKB)} KB; 1 GB = 2³⁰ bytes, 1 KB = 1,024 bytes; pointer 32 bits`;
+    const cpuRules={fcfs:'FCFS: ใช้ลำดับแถวเดิม รันจนเสร็จ',sjf:'SJF: เลือก burst น้อยสุด รันจนเสร็จ',priority:'Priority: เลขน้อยสำคัญกว่า รันจนเสร็จ',rr:`Round Robin: ให้รันครั้งละไม่เกิน quantum = ${N(r.quantum)} s แล้วย้ายงานที่เหลือไปท้ายคิว`};
+    if(kind==='cpu')return [
+      question('อ่านโจทย์และวางแผน','Process ใดจะได้ CPU เป็นตัวแรก?',`<p>${E(cpuRules[r.algorithm])}; หากเสมอใช้ลำดับแถวเดิม</p>`+assumption('ทุกตัว arrival = 0, ไม่มี I/O, ไม่นับ context switch; SJF/Priority เป็น non-preemptive')+table(['Process','Burst (s)','Priority'],r.processes.map(p=>[E(p.pid),p.burst,p.priority])),'ใช้กติกาของ algorithm กับข้อมูลทุกแถวก่อนเลือก',[field('PID ตัวแรก',r.trace[0].pid)]),
+      ...r.trace.map((t,i)=>question(`รอบ ${i+1}: คำนวณช่วงเวลาของ ${t.pid}`,'รอบนี้รันกี่วินาที สิ้นสุดเวลาใด และเหลืองานเท่าไร?',`<p>${E(cpuRules[r.algorithm])}</p><p>คิว: ${E(t.queueBefore.join(' → '))}</p><p>เลือก ${E(t.pid)}, เริ่มที่ ${N(t.start)} s, งานก่อนรันเหลือ ${N(t.remainingBefore)} s</p>`,'RR ใช้ min(quantum, งานที่เหลือ); เวลาสิ้นสุด = เวลาเริ่ม + เวลาที่รัน; งานที่เหลือใหม่ = งานเดิม − เวลาที่รัน',[field('เวลาที่รัน',t.duration,'s'),field('เวลาสิ้นสุดช่วง',t.end,'s'),field('งานที่เหลือ',t.remaining,'s')])),
+      ...r.processes.map(p=>question(`หาเวลาของ ${p.pid}`,'หา Turnaround และ Waiting ของ process นี้',`<p>Completion = ${N(p.completion)} s, Arrival = 0 s, Burst = ${N(p.burst)} s</p>`,'Turnaround = Completion − Arrival; Waiting = Turnaround − Burst',[field('Turnaround',p.turnaround,'s'),field('Waiting',p.waiting,'s')])),
+      question('หาค่าเฉลี่ย','หา Turnaround เฉลี่ย และ Waiting เฉลี่ย',table(['Process','Turnaround (s)','Waiting (s)'],r.processes.map(p=>[E(p.pid),N(p.turnaround),N(p.waiting)])),'รวมค่าทุก process แล้วหารด้วยจำนวน process; ตอบทศนิยมอย่างน้อย 2 ตำแหน่งได้',[field('Average turnaround',r.averageTurnaround,'s'),field('Average waiting',r.averageWaiting,'s')])
+    ];
+    if(kind==='address')return [
+      question('แปลงหน่วย Page size','Page size 4 KB คิดเป็นกี่ bytes?',`<p>Virtual address = ${N(r.virtual)} bytes; Virtual memory 64 KB, Physical memory 32 KB; Page size 4 KB</p>`,'1 KB = 1,024 bytes ให้คูณก่อนแทนสูตร',[field('Page size',4096,'bytes')]),
+      question('หา Page number','VA นี้อยู่ใน page หมายเลขใด?',`<p>VA = ${N(r.virtual)} bytes; Page size = 4,096 bytes</p>`,'Page = floor(VA / page size); เริ่มนับ page ที่ 0',[field('Page number',r.page)]),
+      question('หา Offset','ตำแหน่งภายใน page เท่ากับกี่ bytes?',`<p>VA = ${N(r.virtual)} bytes; Page = ${r.page}; Page size = 4,096 bytes</p>`,'Offset คือเศษจากการหาร หรือ VA − page × page size',[field('Offset',r.offset,'bytes')]),
+      question('อ่าน Page table','แถวของ page นี้มี Present bit เท่าไร?',`<p>ค้นหา page ${r.page} ในตาราง</p>`+table(['Page','Frame','Present'],pageTable.map(([frame,present],i)=>[i,present?frame:'—',present])),'Present = 1 จึงใช้ frame แปลที่อยู่ได้; Present = 0 หมายถึง page fault',[field('Present bit',r.present)]),
+      r.fault?question('ตัดสินใจเมื่อ Page fault','ตอนนี้หา Physical address ได้หรือไม่?',`<p>Page ${r.page} มี present = 0</p>`,'ต้องมี mapping ที่ใช้งานได้ใน RAM ก่อนจึงแทนสูตร PA ได้',[field('ตอบ ได้ หรือ ไม่ได้','ไม่ได้')]):question('คำนวณ Physical address','ที่อยู่จริงใน RAM เป็นกี่ bytes?',`<p>Frame = ${r.frame}; Page size = 4,096 bytes; Offset = ${N(r.offset)} bytes</p>`,'PA = frame × page size + offset โดยคง offset เดิม',[field('Physical address',r.physical,'bytes')])
+    ];
+    if(kind==='replacement')return [
+      question('อ่านกติกา Page replacement','ถ้าขอหน้าที่ยังไม่มีใน RAM แต่มีช่องว่าง นับเป็น Hit หรือ Fault?',assumption('RAM ว่าง 3 frames: F0–F2; เติม frame หมายเลขต่ำสุดก่อน; ทุก reference เป็น read'+(r.algorithm==='nru'?'; M=0, reset R ก่อนลำดับ 5, 9, …; class เสมอเลือก frame ต่ำสุด':''))+`<p>${E(replacementRules[r.algorithm])}</p><p>References: ${r.refs.join(' → ')}</p>`,'Fault เกิดเมื่อต้องโหลดหน้าใหม่ แม้ยังไม่ต้องเลือก victim',[field('Hit หรือ Fault','Fault')]),
+      ...r.trace.map((t,i)=>{
+        const last=t.before.map(p=>p===null?'—':r.trace.slice(0,i).map((s,j)=>s.page===p?j+1:0).reduce((a,b)=>Math.max(a,b),0));
+        const context=formula(`ขอ page ${t.page}\nก่อนทำ [F0 | F1 | F2] = [${t.before.map(p=>p??'—').join(' | ')}]\nFault สะสมก่อนรอบนี้ = ${t.faults-(t.hit?0:1)}`)+(r.algorithm==='lru'?`<p>อ้างอิงล่าสุดของ F0–F2 ที่ลำดับ: [${last.join(', ')}]</p>`:'')+(['fifo','second'].includes(r.algorithm)?`<p>คิวก่อนทำ (page): ${t.queueBefore.join(' → ')||'ว่าง'}</p>`:'')+(['second','nru'].includes(r.algorithm)?`<p>R ก่อนทำ: [${t.rBefore.join(', ')}]${t.reset?'; ก่อนรอบนี้ให้ reset R ทุกตัวเป็น 0':''}</p>`:'');
+        return question(`Reference ${t.step}: page ${t.page}`,'เป็น Hit หรือ Fault? เติมสถานะ frames หลังรอบนี้และ Fault สะสม',context,replacementRules[r.algorithm]+'; ช่องว่างพิมพ์ — หรือ -',[field('Hit หรือ Fault',t.hit?'Hit':'Fault'),...t.after.map((p,j)=>field('F'+j,p??'—')),field('Fault สะสม',t.faults)]);
+      }),
+      question('สรุป Page replacement','หา Hits และ Fault rate',`<p>References ทั้งหมด ${r.refs.length} ครั้ง; Faults ${r.faults} ครั้ง</p>`,'Hits = จำนวนครั้งทั้งหมด − faults; Fault rate = faults / references × 100',[field('Hits',r.hits,'ครั้ง'),field('Fault rate',r.rate*100,'%')])
+    ];
+    if(kind==='fat')return [
+      question('แปลงหน่วย','แปลง Disk, Block และ Pointer เป็น bytes',`<p>${convert()}</p>`,'GB คูณ 2³⁰, KB คูณ 1,024, bits หาร 8',[field('Disk',r.diskBytes,'bytes'),field('Block',r.blockBytes,'bytes'),field('Pointer',4,'bytes')]),
+      question('นับ Disk blocks','Disk นี้มีกี่ blocks?',`<p>Disk = ${N(r.diskBytes)} bytes; Block = ${N(r.blockBytes)} bytes</p>`,'จำนวน blocks = disk bytes / block bytes',[field('Disk blocks',r.blocks,'blocks')]),
+      question('หาขนาด FAT','FAT ใช้กี่ bytes และกี่ MiB?',`<p>Disk มี ${N(r.blocks)} blocks; FAT หนึ่ง entry ต่อ disk block; entry ละ 4 bytes</p>`,'คูณจำนวน blocks ด้วยขนาด entry; แปลง bytes เป็น MiB โดยหาร 2²⁰',[field('FAT',r.fatBytes,'bytes'),field('FAT',r.fatBytes/2**20,'MiB')]),
+      question('นับ Single indirect pointers','หนึ่ง indirect block เก็บ pointers ได้กี่ตัว?',`<p>Block = ${N(r.blockBytes)} bytes; Pointer = 4 bytes</p>`,'หาร block size ด้วย pointer size แล้วปัดลง',[field('Pointers',r.entries,'ตัว')]),
+      question('หาขนาดไฟล์สูงสุด','โครงสร้าง inode นี้ชี้ข้อมูลได้มากที่สุดกี่ bytes?',`<p>${r.direct} direct pointers + 1 single indirect pointer; indirect block ชี้ได้ ${N(r.entries)} data blocks; block ละ ${N(r.blockBytes)} bytes</p>`,'(direct + จำนวน pointers ใน single indirect) × block bytes; ไม่นับ indirect block เป็นข้อมูลไฟล์',[field('ขนาดไฟล์สูงสุด',r.maxFileBytes,'bytes')])
+    ];
+    if(kind==='disk')return [
+      question('เลือกคำขอแรก','จากตำแหน่งเริ่มต้น ต้องให้บริการ request ใดก่อน?',`<p>Requests ตามลำดับ: ${r.requests.join(', ')}; Start = ${r.start}</p><p>Algorithm: ${E(r.algorithm.toUpperCase())}${r.variant?' / LOOK เริ่ม'+(r.direction==='up'?'ขึ้น':'ลง'):''}; ทุก request พร้อมตั้งแต่ต้น</p>`,'FCFS ใช้ลำดับเดิม; SSTF เลือกระยะใกล้ที่สุด (เสมอใช้ลำดับเดิม); LOOK ไปตามทิศก่อนกลับที่ request สุดท้าย',[field('Request แรก',r.order[0])]),
+      ...r.trace.map((t,i)=>question(`เคลื่อนหัวอ่านรอบ ${i+1}`,'ระยะช่วงนี้และระยะสะสมเท่ากับเท่าไร?',`<p>หัวอ่านเคลื่อนจาก ${t.from} ไป ${t.to}; ระยะสะสมก่อนรอบนี้ ${N(r.trace.slice(0,i).reduce((s,x)=>s+x.distance,0))} cylinders</p>`,'ระยะช่วงนี้ = |ตำแหน่งถัดไป − ตำแหน่งปัจจุบัน|; บวกเข้าระยะสะสม',[field('ระยะช่วงนี้',t.distance,'cylinders'),field('ระยะสะสม',r.trace.slice(0,i+1).reduce((s,x)=>s+x.distance,0),'cylinders')])),
+      question('รวม Movement','ระยะเคลื่อนที่ทั้งหมดเท่ากับกี่ cylinders?',`<p>ระยะแต่ละช่วง: ${r.trace.map(t=>t.distance).join(', ')} cylinders</p>`,'บวกระยะทุกช่วง ใช้ค่าสัมบูรณ์เพื่อไม่ให้ทิศทางหักล้างกัน',[field('Movement รวม',r.total,'cylinders')])
+    ];
+    if(kind==='free')return [
+      question('นับ Disk blocks','Disk นี้มีกี่ blocks?',`<p>${convert()}</p>`+assumption('นับรายการ free blocks เท่าจำนวน disk blocks ก่อนหัก metadata'),'แปลง Disk และ Block เป็น bytes ก่อน แล้วหาร',[field('Disk blocks',r.blocks,'blocks')]),
+      question('นับช่อง Free list','หนึ่ง list block เก็บรายการว่างได้กี่รายการ?',`<p>Block = ${N(r.blockBytes)} bytes; Pointer 32 bits; จองหนึ่งช่องสำหรับ next pointer</p>`,'Pointer bytes = 32 / 8; entries = floor(block bytes / pointer bytes) − 1',[field('Entries ต่อ block',r.entriesPerBlock,'รายการ')]),
+      question('หา List metadata','Free list ต้องใช้ metadata กี่ blocks?',`<p>รายการว่าง ${N(r.blocks)} รายการ; เก็บได้ ${N(r.entriesPerBlock)} รายการต่อ list block</p>`,'หารจำนวนรายการด้วย entries ต่อ block แล้ว ceil (ปัดขึ้น)',[field('List metadata',r.listBlocks,'blocks')]),
+      question('หา Bitmap bytes','Bitmap ใช้กี่ bytes?',`<p>Disk มี ${N(r.blocks)} blocks; Bitmap ใช้ 1 bit ต่อ disk block</p>`,'จำนวน bits = จำนวน blocks; หาร 8 แล้วปัดขึ้นเพื่อหา bytes',[field('Bitmap',r.bitmapBytes,'bytes')]),
+      question('หา Bitmap metadata','ต้องจองกี่ blocks เพื่อเก็บ bitmap?',`<p>Bitmap ${N(r.bitmapBytes)} bytes; Block ละ ${N(r.blockBytes)} bytes</p>`,'หาร bitmap bytes ด้วย block bytes แล้วปัดขึ้น',[field('Bitmap metadata',r.bitmapBlocks,'blocks')])
+    ];
+    throw Error('ไม่รู้จักหัวข้อบทเรียน');
   }
+  function checkLessonAnswer(value,expected){
+    const raw=String(value).trim();if(!raw)return false;
+    if(typeof expected==='number'){
+      const actual=Number(raw.replace(/,/g,''));if(!Number.isFinite(actual))return false;
+      return Math.abs(actual-expected)<=(Number.isInteger(expected)?Math.abs(expected)*Number.EPSILON*4:0.005000001);
+    }
+    const normalize=s=>String(s).trim().toLocaleLowerCase().replace(/^(-|empty|ว่าง)$/,'—');
+    return normalize(raw)===normalize(expected);
+  }
+  function guided(items,full,questions){
+    if(items.length!==questions.length)throw Error('ขั้นตอนกับคำถามไม่ตรงกัน');
+    return `<section class="tutor-guide" data-guide aria-label="สอนคำนวณทีละหน้า"><header><div class="guide-topline"><span class="tutor-pill">สอนทำทีละหน้า</span><button type="button" class="btn" data-guide-action="focus">แก้โจทย์ / เลือกหัวข้อ</button></div><h3>ลองตอบก่อน แล้วค่อยดูวิธีทำ</h3><p>พิมพ์คำตอบเอง → ตรวจหรือเปิดเฉลย → ไปหน้าถัดไป</p></header><div class="guide-status" role="status" aria-live="polite" aria-atomic="true">ขั้นที่ 1 จาก ${items.length}: ${E(questions[0].title)}</div><progress class="guide-progress" value="1" max="${items.length}" aria-label="ความคืบหน้าวิธีทำ"></progress><div class="guide-pages">${items.map(([title,body],i)=>{const q=questions[i];return `<article data-guide-step${i?' hidden':''}><h4 tabindex="-1">${E(q.title)}</h4><div class="guide-context">${q.context}</div><p class="guide-question">${E(q.prompt)}</p><div class="guide-inputs">${q.fields.map(f=>`<label>${E(f.label)}${f.unit?` <span>(${E(f.unit)})</span>`:''}<input class="cin" data-guide-answer data-expected="${E(JSON.stringify(f.answer))}" aria-label="${E(f.label+(f.unit?' ('+f.unit+')':''))}" ${typeof f.answer==='number'?'inputmode="decimal"':''} autocomplete="off" placeholder="ลองตอบที่นี่"></label>`).join('')}</div><details class="guide-working"><summary>ทดวิธีคิดของคุณ</summary><textarea rows="3" aria-label="ทดวิธีคิดขั้นที่ ${i+1}" placeholder="จดสูตรหรือวิธีคิดของขั้นนี้"></textarea></details><div class="guide-answer-actions"><button type="button" class="btn pri" data-guide-action="check">ตรวจคำตอบ</button><button type="button" class="btn" data-guide-action="hint" aria-expanded="false">คำใบ้</button><button type="button" class="btn" data-guide-action="reveal" aria-expanded="false">ดูเฉลยขั้นนี้</button></div><p class="guide-feedback" role="status" aria-live="polite"></p><div class="guide-hint" hidden>${E(q.hint)}</div><div class="guide-solution" hidden><h5>เฉลยและวิธีทำขั้นนี้</h5><p>${q.fields.map(f=>`${E(f.label)} = <strong>${E(typeof f.answer==='number'?N(f.answer):f.answer)}</strong> ${E(f.unit)}`).join('<br>')}</p>${body}</div></article>`}).join('')}</div><nav class="guide-controls" aria-label="เปลี่ยนหน้าบทเรียน"><button type="button" class="btn" data-guide-action="prev" disabled>ย้อนกลับ</button><button type="button" class="btn pri" data-guide-action="next" disabled>ถัดไป</button><button type="button" class="btn" data-guide-action="reset">เริ่มใหม่</button></nav><p class="guide-gate">ลองตอบแล้วกดตรวจ หรือเปิดเฉลยขั้นนี้ เพื่อไปต่อ</p><section class="guide-ledger"><h4>ตารางคำตอบสะสม</h4><p>เติมเมื่อคุณตอบถูกหรือเปิดเฉลย · ? คือหน้าที่กำลังทำ</p>${table(['ขั้น','สิ่งที่หา','คำตอบ'],questions.map((q,i)=>[i+1,E(i?'ยังไม่ถึงขั้นนี้':q.title),`<span data-ledger-index="${i}">${i?'·':'?'}</span>`]))}</section></section><details class="tutor-full" hidden><summary>ทำครบแล้ว · ดูตารางสรุปและวิธีทำทั้งหมด</summary>${full}</details>`;
+  }
+
   function teachSchedule(r){
     const rules={fcfs:'FCFS เลือกตามลำดับแถวและรันจนเสร็จ',sjf:'SJF เรียง burst จากน้อยไปมาก แล้วรันจนเสร็จ',priority:'Priority เรียงเลข priority จากน้อยไปมาก แล้วรันจนเสร็จ',rr:`Round Robin ให้รันครั้งละไม่เกิน ${N(r.quantum)} s แล้วนำงานที่ยังเหลือไปท้ายคิว`};
     const items=[['อ่านโจทย์และเลือกกติกา',assumption('ทุก process มาถึงเวลา 0; ไม่มี I/O และไม่นับ context switch; SJF/Priority เป็น non-preemptive; ถ้าเสมอใช้ลำดับแถวเดิม')+`<p>${E(rules[r.algorithm])}</p>`+table(['Process','Burst (s)','Priority'],r.processes.map(p=>[E(p.pid),N(p.burst),p.priority]))]];
     r.trace.forEach((t,i)=>items.push([`รอบ ${i+1}: ให้ CPU กับ ${t.pid}`,`<p>คิวก่อนเลือก: ${E(t.queueBefore.join(' → '))}</p><p>${E(rules[r.algorithm])}</p>`+formula(`เวลาที่รัน = ${r.algorithm==='rr'?`min(quantum, งานที่เหลือ) = min(${N(r.quantum)}, ${N(t.remainingBefore)})` : N(t.remainingBefore)} = ${N(t.duration)} s\nเวลาสิ้นสุดช่วง = ${N(t.start)} + ${N(t.duration)} = ${N(t.end)} s\nงานที่เหลือ = ${N(t.remainingBefore)} − ${N(t.duration)} = ${N(t.remaining)} s`)+`<p>${t.remaining?'ยังไม่เสร็จ นำกลับท้ายคิว':'เสร็จแล้ว จด completion = '+N(t.end)+' s'} · คิวถัดไป: ${E(t.queueAfter.join(' → ')||'ว่าง')}</p><div class="gantt-flow">${[t].map(s=>`<span class="gantt-item">${E(s.pid)}<small>${N(s.start)}–${N(s.end)}</small></span>`).join('')}</div>`]));
     r.processes.forEach(p=>items.push([`หา Turnaround และ Waiting ของ ${p.pid}`,`<p>อ่าน completion จากปลายช่วงสุดท้ายที่ ${E(p.pid)} ได้ CPU: ${N(p.completion)} s</p>`+formula(`Turnaround = Completion − Arrival\n= ${N(p.completion)} − 0 = ${N(p.turnaround)} s\nWaiting = Turnaround − Burst\n= ${N(p.turnaround)} − ${N(p.burst)} = ${N(p.waiting)} s`)]));
     items.push(['หาค่าเฉลี่ยและสรุป',formula(`Average turnaround = (${r.processes.map(p=>N(p.turnaround)).join(' + ')}) / ${r.processes.length} = ${fixed(r.averageTurnaround)} s\nAverage waiting = (${r.processes.map(p=>N(p.waiting)).join(' + ')}) / ${r.processes.length} = ${fixed(r.averageWaiting)} s`)]);
-    return guided(items,fullSchedule(r));
+    return guided(items,fullSchedule(r),lessonQuestions('cpu',r));
   }
   function teachTranslation(r){
     return guided([
@@ -213,13 +272,13 @@
       ['หาเศษเพื่อหา offset',formula(`Offset = VA − (page × page size)\n= ${N(r.virtual)} − (${r.page} × 4,096)\n= ${N(r.offset)} bytes`)+`<p>ตรวจว่า offset อยู่ในช่วง 0–4,095 bytes</p>`],
       ['เปิด page table และเช็ก present',table(['Page','Frame','Present'],pageTable.map(([frame,present],i)=>[i===r.page?`<strong>${i} (แถวที่ใช้)</strong>`:i,present?frame:'—',present]))+`<p>แถว page ${r.page}: present = ${r.present}${r.fault?' จึงเกิด page fault ต้องให้ OS โหลดหน้าก่อน':' จึงใช้ frame '+r.frame+' ได้'}</p>`],
       [r.fault?'หยุดเมื่อเกิด Page fault':'คำนวณ physical address',r.fault?'<p>ยังหา physical address ไม่ได้ เพราะหน้านี้ไม่มี mapping ที่ใช้งานได้ใน RAM ห้ามนำค่า frame ของแถวที่ present = 0 มาแทนสูตร</p>':formula(`PA = frame × page size + offset\n= ${r.frame} × 4,096 + ${N(r.offset)}\n= ${N(r.physical)} bytes`)+`<p>ใช้ offset เดิม ${N(r.offset)} bytes เพราะตำแหน่งภายในหน้าไม่เปลี่ยน</p>`]
-    ],fullTranslation(r));
+    ],fullTranslation(r),lessonQuestions('address',r));
   }
   function teachReplacement(r){
     const items=[['ตั้งต้น RAM ว่างและอ่านกติกา',assumption('3 frames: [F0 | F1 | F2] เริ่มว่าง เติมช่องหมายเลขต่ำสุดก่อน; ทุก reference เป็น read'+(r.algorithm==='nru'?'; M=0, reset R ก่อนลำดับ 5, 9, …; class เสมอเลือก frame ต่ำสุด':''))+`<p>${E(replacementRules[r.algorithm])}</p><p>References: ${r.refs.join(' → ')} · ไม่พบหน้าให้เพิ่ม fault แม้ยังมีช่องว่าง</p>`]];
     r.trace.forEach(t=>items.push([`อ้างอิงครั้งที่ ${t.step}: page ${t.page} (${t.hit?'Hit':'Fault'})`,formula(`ก่อนทำ [F0 | F1 | F2] = [${t.before.map(x=>x??'—').join(' | ')}]`)+(t.reset?'<p>ก่อนรอบนี้ reset R ทุก frame เป็น 0 ตามเงื่อนไข</p>':'')+`<p>${E(t.reason)}</p>`+formula(`หลังทำ [F0 | F1 | F2] = [${t.after.map(x=>x??'—').join(' | ')}]\nFault สะสม = ${t.faults}${['second','nru'].includes(r.algorithm)?`\nR หลังทำ = [${t.rAfter.join(', ')}]`:''}`)]));
     items.push(['รวม Hit, Fault และอัตรา Fault',formula(`Fault = ${r.faults} ครั้ง\nHit = ${r.refs.length} − ${r.faults} = ${r.hits} ครั้ง\nFault rate = ${r.faults} / ${r.refs.length} × 100 = ${fixed(r.rate*100)}%`)]);
-    return guided(items,fullReplacement(r));
+    return guided(items,fullReplacement(r),lessonQuestions('replacement',r));
   }
   function teachFat(r){return guided([
     ['แปลงหน่วยก่อนใช้สูตร',formula(`Disk = ${N(r.diskGB)} × 2³⁰ = ${N(r.diskBytes)} bytes\nBlock = ${N(r.blockKB)} × 1,024 = ${N(r.blockBytes)} bytes\nPointer / FAT entry = 32 / 8 = 4 bytes`)],
@@ -227,12 +286,12 @@
     ['หาขนาด FAT',`<p>หนึ่ง disk block ใช้หนึ่ง FAT entry</p>`+formula(`FAT = ${N(r.blocks)} × 4 = ${N(r.fatBytes)} bytes\n= ${N(r.fatBytes)} / 2²⁰ = ${N(r.fatBytes/2**20)} MiB`)],
     ['นับ pointers ใน single indirect block',`<p>Block นี้เก็บหมายเลข data blocks โดย pointer ละ 4 bytes</p>`+formula(`Pointers = floor(${N(r.blockBytes)} / 4) = ${N(r.entries)}`)],
     ['รวม data blocks และขนาดไฟล์สูงสุด',assumption('มี '+r.direct+' direct pointers และ 1 single indirect pointer; หาขีดจำกัดจาก pointer โดยไม่จำกัดด้วยพื้นที่ว่างจริง')+formula(`Data blocks = ${r.direct} + ${N(r.entries)} = ${N(r.dataBlocks)}\nMax file = ${N(r.dataBlocks)} × ${N(r.blockBytes)}\n= ${N(r.maxFileBytes)} bytes = ${N(r.maxFileBytes/2**20)} MiB`)+`<p>Indirect block เก็บ pointers จึงไม่นับเป็นเนื้อหาไฟล์</p>`]
-  ],fullFat(r));}
+  ],fullFat(r),lessonQuestions('fat',r));}
   function teachDisk(r){
     let total=0;
     const items=[['อ่านคำขอและกติกา',assumption(`หัวอ่านเริ่ม ${r.start}; ทุก request พร้อมตั้งแต่ต้น; SSTF เสมอใช้ลำดับเดิม${r.variant?`; LOOK เริ่ม${r.direction==='up'?'ขึ้น':'ลง'}และกลับทิศที่คำขอสุดท้าย ไม่ไปขอบ disk`:''}`)+`<p>ใช้ ${E(r.algorithm==='elevator'?'Elevator / LOOK':r.algorithm.toUpperCase())} · Requests: ${r.trace.length?r.algorithm==='fcfs'?r.order.join(', '):'ดูการเลือกแต่ละรอบด้านล่าง':'—'}</p>`]];
     r.trace.forEach((t,i)=>{const before=total;total+=t.distance;items.push([`รอบ ${i+1}: หัวอ่าน ${t.from} ไป ${t.to}`,`<p>${E(t.reason)}</p>`+formula(`ระยะช่วงนี้ = |${t.to} − ${t.from}| = ${t.distance} cylinders\nระยะสะสม = ${N(before)} + ${t.distance} = ${N(total)} cylinders`)+`<p>ตำแหน่งหัวอ่านใหม่ = ${t.to}</p><p>เส้นทางถึงรอบนี้: ${[r.start,...r.order.slice(0,i+1)].join(' → ')}</p>`]);});
-    items.push(['รวมระยะทุกช่วง',formula(`Movement รวม = ${r.trace.map(t=>t.distance).join(' + ')}\n= ${N(r.total)} cylinders`)+`<p>ใช้ค่าสัมบูรณ์ทุกช่วง แม้หัวอ่านเปลี่ยนทิศ ระยะจึงไม่หักล้างกัน</p>`]);return guided(items,fullDisk(r));
+    items.push(['รวมระยะทุกช่วง',formula(`Movement รวม = ${r.trace.map(t=>t.distance).join(' + ')}\n= ${N(r.total)} cylinders`)+`<p>ใช้ค่าสัมบูรณ์ทุกช่วง แม้หัวอ่านเปลี่ยนทิศ ระยะจึงไม่หักล้างกัน</p>`]);return guided(items,fullDisk(r),lessonQuestions('disk',r));
   }
   function teachFree(r){return guided([
     ['แปลงหน่วยและนับ disk blocks',assumption('ฐาน 2; pointer 32 bits; สมมติจำนวนรายการ free blocks เท่าจำนวน disk blocks ก่อนหัก metadata')+formula(`Disk = ${N(r.diskGB)} × 2³⁰ = ${N(r.diskBytes)} bytes\nBlock = ${N(r.blockKB)} × 1,024 = ${N(r.blockBytes)} bytes\nN = ${N(r.diskBytes)} / ${N(r.blockBytes)} = ${N(r.blocks)} blocks`)],
@@ -240,27 +299,79 @@
     ['หา metadata blocks ของ free list',formula(`List blocks = ceil(${N(r.blocks)} / ${N(r.entriesPerBlock)})\n= ceil(${N(r.blocks/r.entriesPerBlock)}) = ${N(r.listBlocks)} blocks`)+`<p>ceil คือปัดขึ้น เพราะต้องจอง block เต็ม</p>`],
     ['แปลง bitmap จาก bits เป็น bytes',`<p>Bitmap ใช้หนึ่ง bit ต่อ disk block</p>`+formula(`Bitmap bits = ${N(r.bitmapBits)}\nBitmap bytes = ceil(${N(r.bitmapBits)} / 8) = ${N(r.bitmapBytes)} bytes`)],
     ['หา bitmap blocks และเปรียบเทียบ',formula(`Bitmap blocks = ceil(${N(r.bitmapBytes)} / ${N(r.blockBytes)})\n= ${N(r.bitmapBlocks)} blocks\nFree list = ${N(r.listBlocks)} blocks; Bitmap = ${N(r.bitmapBlocks)} blocks`)]
-  ],fullFree(r));}
+  ],fullFree(r),lessonQuestions('free',r));}
   const guideRoots = new WeakSet();
+  function startLesson(target){
+    const panel=target.closest('.panel'),root=panel?.closest('.hw-grid')?.parentElement;if(!root)return;
+    root.querySelectorAll('.is-teaching').forEach(node=>node.classList.remove('is-teaching'));
+    root.querySelectorAll('.lesson-output').forEach(node=>node.classList.remove('lesson-output'));
+    root.classList.add('lesson-active');panel.classList.add('is-teaching');target.classList.add('lesson-output');
+    target.querySelector('[data-guide-action="focus"]').textContent='แก้โจทย์ / เลือกหัวข้อ';
+    target.scrollIntoView({behavior:'instant',block:'start'});
+  }
   function bindGuideControls(root){
-    if(guideRoots.has(root))return;
-    guideRoots.add(root);
+    if(guideRoots.has(root))return;guideRoots.add(root);
+    function update(guide,index){
+      const pages=[...guide.querySelectorAll('[data-guide-step]')],page=pages[index];
+      guide.dataset.index=index;
+      pages.forEach((p,i)=>p.hidden=i!==index);
+      guide.querySelector('[data-guide-action="prev"]').disabled=index===0;
+      guide.querySelector('[data-guide-action="next"]').disabled=page.dataset.completed!=='true'||index===pages.length-1;
+      guide.querySelector('.guide-progress').value=index+1;
+      const completed=pages.filter(p=>p.dataset.completed==='true').length;
+      guide.querySelector('.guide-status').textContent=`ขั้นที่ ${index+1} จาก ${pages.length}: ${page.querySelector('h4').textContent} · ทำแล้ว ${completed}/${pages.length}`;
+      guide.querySelector('.guide-gate').textContent=completed===pages.length?'ทำครบทุกขั้นแล้ว เปิดดูสรุปทั้งหมดด้านล่างได้':page.dataset.completed==='true'?'ขั้นนี้ทำแล้ว กดถัดไปเมื่อพร้อม':'ลองตอบแล้วกดตรวจ หรือเปิดเฉลยขั้นนี้ เพื่อไปต่อ';
+      pages.forEach((p,i)=>{
+        const cell=guide.querySelector(`[data-ledger-index="${i}"]`);cell.closest('tr').classList.toggle('is-current',index===i);
+        cell.closest('tr').children[1].textContent=(i<=index||p.dataset.completed==='true')?p.querySelector('h4').textContent:'ยังไม่ถึงขั้นนี้';
+        cell.textContent=p.dataset.completed==='true'?[...p.querySelectorAll('[data-guide-answer]')].map(input=>{const expected=JSON.parse(input.dataset.expected);return input.getAttribute('aria-label')+': '+(typeof expected==='number'?N(expected):expected)}).join(' · '):i===index?'?':'·';
+      });
+      guide.nextElementSibling.hidden=completed!==pages.length;
+    }
+    root.addEventListener('keydown',event=>{
+      if(event.key==='Enter'&&event.target.matches('[data-guide-answer]')){event.preventDefault();event.target.closest('[data-guide-step]').querySelector('[data-guide-action="check"]').click();}
+    });
+    root.addEventListener('input',event=>{
+      if(!event.target.matches('[data-guide-answer]'))return;
+      event.target.removeAttribute('aria-invalid');
+      // Keep completion and revealed work when revisiting a completed page.
+      event.target.closest('[data-guide-step]').querySelector('.guide-feedback').textContent='';
+    });
     root.addEventListener('click',event=>{
       const button=event.target.closest('[data-guide-action]');if(!button||!root.contains(button))return;
-      const guide=button.closest('[data-guide]'),panels=[...guide.querySelectorAll('[data-guide-step]')],action=button.dataset.guideAction;
-      let index=Number(guide.dataset.index||0),all=guide.dataset.all==='true';
-      if(action==='all')all=!all;
-      else {all=false;index=action==='reset'?0:Math.max(0,Math.min(panels.length-1,index+(action==='next'?1:-1)));}
-      guide.dataset.index=index;guide.dataset.all=all;
-      panels.forEach((panel,i)=>panel.hidden=!all&&i!==index);
-      guide.querySelector('[data-guide-action="prev"]').disabled=all||index===0;
-      guide.querySelector('[data-guide-action="next"]').disabled=all||index===panels.length-1;
-      const toggle=guide.querySelector('[data-guide-action="all"]');toggle.textContent=all?'กลับไปทีละขั้น':'แสดงทุกขั้น';toggle.setAttribute('aria-expanded',String(all));
-      guide.querySelector('.guide-progress').value=all?panels.length:index+1;
-      guide.querySelector('.guide-status').textContent=all?`แสดงครบ ${panels.length} ขั้น`:`ขั้นที่ ${index+1} จาก ${panels.length}: ${panels[index].querySelector('h4').textContent}${index===panels.length-1?' · ครบทุกขั้นแล้ว':''}`;
+      const guide=button.closest('[data-guide]'),pages=[...guide.querySelectorAll('[data-guide-step]')],action=button.dataset.guideAction;
+      let index=Number(guide.dataset.index||0);const page=pages[index];
+      if(action==='focus'){
+        if(root.classList.contains('lesson-active')){
+          root.classList.remove('lesson-active');root.querySelectorAll('.is-teaching').forEach(p=>p.classList.remove('is-teaching'));
+          button.textContent='เปิดบทเรียนเต็มหน้า';root.querySelector('.calc-switch')?.scrollIntoView({behavior:'instant',block:'start'});
+        }else startLesson(guide.closest('.hwout,.practice-solution'));
+        return;
+      }
+      if(action==='hint'){
+        const hint=page.querySelector('.guide-hint');hint.hidden=!hint.hidden;button.setAttribute('aria-expanded',String(!hint.hidden));return;
+      }
+      if(action==='check'||action==='reveal'){
+        const inputs=[...page.querySelectorAll('[data-guide-answer]')],feedback=page.querySelector('.guide-feedback');
+        if(action==='check'){
+          let firstWrong=null;
+          inputs.forEach(input=>{const correct=checkLessonAnswer(input.value,JSON.parse(input.dataset.expected));input.setAttribute('aria-invalid',String(!correct));if(!correct&&!firstWrong)firstWrong=input;});
+          if(firstWrong){feedback.textContent='ยังไม่ครบหรือยังไม่ถูก ลองตรวจช่องที่ทำเครื่องหมายไว้ หรือเปิดคำใบ้ได้';feedback.dataset.tone='retry';firstWrong.focus();return;}
+          feedback.textContent='ถูกต้องแล้ว ดูวิธีทำเปรียบเทียบ แล้วกดถัดไปได้';feedback.dataset.tone='correct';
+        }else{feedback.textContent='เปิดเฉลยแล้ว ลองเทียบกับวิธีคิดของคุณก่อนกดถัดไป';feedback.dataset.tone='revealed';}
+        page.dataset.completed='true';page.querySelector('.guide-solution').hidden=false;page.querySelector('[data-guide-action="reveal"]').setAttribute('aria-expanded','true');
+        update(guide,index);return;
+      }
+      if(action==='reset'){
+        pages.forEach(p=>{delete p.dataset.completed;p.querySelectorAll('input,textarea').forEach(input=>{input.value='';input.removeAttribute('aria-invalid')});p.querySelector('.guide-solution').hidden=true;p.querySelector('.guide-hint').hidden=true;p.querySelector('.guide-feedback').textContent='';p.querySelectorAll('[aria-expanded]').forEach(b=>b.setAttribute('aria-expanded','false'));});
+        guide.nextElementSibling.open=false;index=0;
+      }else if(action==='next'){
+        if(page.dataset.completed!=='true')return;index=Math.min(pages.length-1,index+1);
+      }else if(action==='prev')index=Math.max(0,index-1);else return;
+      update(guide,index);
+      guide.scrollIntoView({behavior:'instant',block:'start'});pages[index].querySelector('h4').focus({preventScroll:true});
     });
   }
-
 
   const lessons = [
     ['CPU Scheduling: เริ่มเขียนอย่างไร',`<p>อ่าน burst = เวลาที่ต้องใช้ CPU และ priority = ลำดับความสำคัญ จากนั้นเลือกกติกา → วาด Gantt chart → อ่าน completion → คิด turnaround/waiting ทีละตัว → หาค่าเฉลี่ย</p>${formula('Turnaround = Completion − Arrival\nWaiting = Turnaround − Burst\nAverage = ผลรวมค่าของทุก process / จำนวน process')}<p>FCFS ใช้ลำดับแถว, SJF เลือก burst สั้นก่อน, Priority เลขน้อยก่อน, RR ให้ทีละ quantum แล้ววนคิว ไม่รวมเวลา context switch และทุกตัว arrival = 0</p>`],
@@ -270,6 +381,7 @@
     ['Free Space: ระวัง bit, byte และการปัดขึ้น',`<p>Grouped free list เก็บหมายเลข block ว่างเป็นรายการ ใช้ 4 bytes ต่อรายการและจอง 1 ช่องสำหรับ next pointer ส่วน bitmap ใช้เพียง 1 bit ต่อ disk block</p>${formula('List entries/block = floor(block bytes / 4) − 1\nList blocks = ceil(จำนวน free blocks / entries ต่อ block)\nBitmap bytes = ceil(จำนวน disk blocks / 8)\nBitmap blocks = ceil(bitmap bytes / block bytes)')}<p>เครื่องมือนี้สมมติจำนวนรายการว่างเท่าจำนวน disk blocks ก่อนหัก metadata ถ้าโจทย์ให้จำนวน free blocks จริง ต้องใช้จำนวนนั้นสำหรับ free list</p>`]
   ];
   function mount(root){
+    root.classList.remove('lesson-active');
     bindGuideControls(root);
     const get=id=>root.querySelector('#'+id),panels=[...root.querySelectorAll('.hw-grid > .panel')];
     panels.forEach((panel,i)=>{
@@ -283,7 +395,7 @@
     const status=document.createElement('p');status.className='tutor-live';status.setAttribute('role','status');status.setAttribute('aria-live','polite');root.appendChild(status);
     function display(id,render){
       const target=get(id);
-      try{target.innerHTML=render();target.classList.add('has-working');bindDrafts(target,id);status.textContent='คำนวณแล้ว แสดงวิธีทำและแนวเขียนตอบด้านล่าง';}
+      try{target.innerHTML=render();target.classList.add('has-working');bindDrafts(target,id);startLesson(target);status.textContent='คำนวณแล้ว แสดงวิธีทำและแนวเขียนตอบด้านล่าง';}
       catch(error){target.innerHTML=`<p class="tutor-error" role="alert">${E(error.message)}</p>`;status.textContent='ตรวจข้อมูลที่กรอกอีกครั้ง'}
       if(window.innerWidth<=800)target.scrollIntoView({behavior:'smooth',block:'start'});
     }
@@ -310,6 +422,6 @@
       field.oninput=()=>{try{localStorage.setItem(key,field.value);save.textContent='บันทึกร่างคำตอบในเครื่องนี้แล้ว'}catch{save.textContent='บันทึกไม่สำเร็จ กรุณาคัดลอกคำตอบเก็บไว้'}};
     });
   }
-  return {schedule,translate,replacePages,fat,disk,freeSpace,mount,teachSchedule,teachTranslation,teachReplacement,teachFat,teachDisk,teachFree,getPageTable:()=>pageTable.map(entry=>[...entry])};
+  return {checkLessonAnswer,startLesson,schedule,translate,replacePages,fat,disk,freeSpace,mount,teachSchedule,teachTranslation,teachReplacement,teachFat,teachDisk,teachFree,getPageTable:()=>pageTable.map(entry=>[...entry])};
 });
 
