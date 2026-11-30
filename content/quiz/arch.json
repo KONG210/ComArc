@@ -1596,5 +1596,339 @@
     "นั่นคือ hash table"
    ]
   }
+ ],
+ "os-6": [
+  {
+   "q": "Logical Block Addressing (LBA) ใช้ระบุตำแหน่งข้อมูลบน disk อย่างไร",
+   "c": ["ใช้หมายเลข block แบบเส้นตรง", "ใช้ชื่อ process ที่ขออ่าน", "ใช้เวลาที่ sector หมุนมาถึง", "ใช้จำนวน disk ใน RAID"],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: LBA ใช้หมายเลข block แบบเส้นตรงแทนการระบุ cylinder/head/sector",
+    "ชื่อ process ไม่ใช่ตำแหน่งข้อมูลบน disk; LBA ระบุหมายเลข block",
+    "เวลารอ sector หมุนมาถึงคือ rotational latency ไม่ใช่รูปแบบ address",
+    "จำนวน disk ใน RAID ไม่ใช่หมายเลขตำแหน่ง block ของ LBA"
+   ]
+  },
+  {
+   "q": "เวลาเข้าถึง disk ประกอบด้วย seek time, rotational latency และ transfer time ข้อใดอธิบาย rotational latency ได้ถูกต้อง",
+   "c": ["เวลาขยับหัวอ่านไปยังตำแหน่งที่ต้องการ", "เวลารอให้ sector หมุนมาถึงหัวอ่าน", "เวลาส่งข้อมูลหลังเริ่มอ่านหรือเขียน", "ผลรวมระยะเคลื่อนหัวอ่านทุกช่วง"],
+   "a": 1,
+   "why": [
+    "เวลาขยับหัวอ่านคือ seek time",
+    "ถูกต้อง: rotational latency คือเวลารอ sector ที่ต้องการหมุนมาถึงหัวอ่าน",
+    "เวลาส่งข้อมูลคือ transfer time",
+    "ผลรวมระยะเคลื่อนหัวอ่านคือ arm movement เป็นระยะทาง ไม่ใช่เวลารอการหมุน"
+   ]
+  },
+  {
+   "q": "แนวคิดหลักของ RAID ตามบทเรียนคืออะไร",
+   "c": ["แทนทุก block ด้วยหนึ่ง bit", "ให้ CPU polling อุปกรณ์ตลอดเวลา", "ใช้หลาย disk เพื่อเพิ่ม throughput หรือความทนทานต่อ disk เสีย", "เลือก request ที่ใกล้หัวอ่านที่สุด"],
+   "a": 2,
+   "why": [
+    "หนึ่ง bit ต่อ block เป็นแนวคิด bitmap สำหรับจัดการพื้นที่ว่าง",
+    "CPU polling เป็น programmed I/O ไม่ใช่ RAID",
+    "ถูกต้อง: RAID ใช้หลาย disk เพื่อเพิ่ม throughput หรือความทนทานต่อ disk เสีย",
+    "การเลือก request ใกล้ที่สุดคือ SSTF ไม่ใช่ RAID"
+   ]
+  },
+  {
+   "q": "FCFS: หัวอ่านเริ่มที่ cylinder 50 มีคิวตามลำดับ 10, 90, 100 ให้บริการตามคิวและหยุดที่ request สุดท้ายโดยไม่วิ่งถึงขอบ disk ระยะเคลื่อนหัวอ่านรวมเท่าไร",
+   "c": ["90 cylinders", "100 cylinders", "180 cylinders", "130 cylinders"],
+   "a": 3,
+   "why": [
+    "90 คือระยะจาก 10 ถึง 100 แต่ยังไม่ได้รวมเส้นทางจากจุดเริ่มต้นตามคิว",
+    "100 คือหมายเลข cylinder สุดท้าย ไม่ใช่ผลรวมระยะเคลื่อน",
+    "180 ไม่ตรงกับเส้นทาง FCFS ที่กำหนด: 50 → 10 → 90 → 100",
+    "ถูกต้อง: |10−50| + |90−10| + |100−90| = 40 + 80 + 10 = 130 cylinders"
+   ]
+  },
+  {
+   "q": "SSTF: หัวอ่านเริ่มที่ cylinder 50 มี request 20, 60, 90 โดยไม่มี request ใหม่ ให้เลือกตำแหน่งใกล้ที่สุดทุกครั้งและหยุดเมื่อครบ ไม่วิ่งถึงขอบ disk ระยะเคลื่อนรวมเท่าไร",
+   "c": ["70 cylinders", "110 cylinders", "100 cylinders", "150 cylinders"],
+   "a": 1,
+   "why": [
+    "70 คือระยะระหว่าง request ต่ำสุดกับสูงสุด แต่ไม่ได้คิดเส้นทางจากหัวอ่านปัจจุบัน",
+    "ถูกต้อง: 50 → 60 → 90 → 20 รวม 10 + 30 + 70 = 110 cylinders; SSTF อาจทำให้ request ไกลรอนานเมื่อมี request ใกล้เข้ามาเรื่อย ๆ",
+    "100 ไม่ตรงกับผลรวม 10 + 30 + 70 ของลำดับ SSTF นี้",
+    "150 ไม่ตรงกับเส้นทางที่เลือก request ใกล้ที่สุดในแต่ละขั้น"
+   ]
+  },
+  {
+   "q": "SCAN: disk มี cylinders 0–199 หัวอ่านเริ่ม 50 เคลื่อนไปทางหมายเลขมากก่อน มี request 20, 60, 90 ต้องวิ่งถึงขอบ 199 แล้วกลับมารับ 20 และหยุดที่ request สุดท้าย ระยะเคลื่อนรวมเท่าไร",
+   "c": ["110 cylinders", "149 cylinders", "328 cylinders", "348 cylinders"],
+   "a": 2,
+   "why": [
+    "110 คือกรณีกลับที่ request 90 แต่โจทย์กำหนดให้วิ่งถึงขอบ 199 ก่อน",
+    "149 = 199−50 คิดเฉพาะขาไปขอบ ยังไม่ได้กลับมารับ request 20",
+    "ถูกต้อง: 50 → 60 → 90 → 199 → 20 รวม (199−50) + (199−20) = 149 + 179 = 328 cylinders",
+    "348 รวมการวิ่งต่อจาก 20 ไปถึงขอบ 0 อีก 20 แต่โจทย์ให้หยุดเมื่อรับ request สุดท้าย"
+   ]
+  },
+  {
+   "q": "ดิสก์ขนาด 1 GiB ใช้ block ขนาด 4 KiB และ bitmap 1 bit ต่อ disk block ต้องใช้กี่ blocks เก็บ bitmap โดย 1 GiB = 2³⁰ bytes และ 1 KiB = 2¹⁰ bytes",
+   "c": ["1 block", "8 blocks", "32 blocks", "64 blocks"],
+   "a": 1,
+   "why": [
+    "หนึ่ง block เก็บได้ 4 KiB แต่ bitmap นี้ต้องใช้ 32 KiB จึงไม่พอ",
+    "ถูกต้อง: มี 2³⁰/2¹² = 2¹⁸ blocks; bitmap ใช้ 2¹⁸/8 = 2¹⁵ bytes = 32 KiB จึงใช้ 32/4 = 8 blocks",
+    "32 เป็นขนาด bitmap ในหน่วย KiB แต่หนึ่ง block มี 4 KiB จึงต้องหารด้วย 4",
+    "64 เกิดจากยังไม่แปลง bit เป็น byte ก่อนหารด้วยขนาด block"
+   ]
+  },
+  {
+   "q": "หนึ่ง list block มีขนาด 1 KiB และแต่ละ pointer ใช้ 4 bytes ถ้าสงวนหนึ่งช่องไว้ชี้ list block ถัดไป จะเหลือช่องเก็บหมายเลข free block กี่ช่อง โดย 1 KiB = 1,024 bytes",
+   "c": ["256 ช่อง", "1,023 ช่อง", "255 ช่อง", "252 ช่อง"],
+   "a": 2,
+   "why": [
+    "256 คือจำนวนช่องทั้งหมดจาก 1,024/4 แต่ยังไม่หักหนึ่งช่องที่ชี้ list block ถัดไป",
+    "ต้องหารขนาด block ด้วย 4 bytes ต่อ pointer ก่อน ไม่ใช่นำ 1,024 มาลบหนึ่งทันที",
+    "ถูกต้อง: floor(1,024/4) − 1 = 256 − 1 = 255 ช่อง",
+    "หลังได้ 256 ช่องต้องหักหนึ่งช่อง ไม่ใช่หัก 4 ช่องตามจำนวน bytes ของ pointer"
+   ]
+  },
+  {
+   "q": "ดิสก์มี 10,000 blocks ใช้ bitmap 1 bit ต่อ block และเก็บ bitmap ใน blocks ขนาด 1 KiB ต้องจองกี่ blocks โดย 1 KiB = 1,024 bytes และต้องปัดขึ้นให้เก็บ bitmap ได้ครบ",
+   "c": ["2 blocks", "1 block", "10 blocks", "1,250 blocks"],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: ceil(10,000/8) = 1,250 bytes และ ceil(1,250/1,024) = 2 blocks",
+    "หนึ่ง block เก็บได้ 1,024 bytes ซึ่งไม่พอสำหรับ bitmap ขนาด 1,250 bytes",
+    "10 เกิดจากนำ 10,000 bits ไปหารด้วย 1,024 bytes โดยยังไม่ได้แปลงหน่วย",
+    "1,250 คือจำนวน bytes ของ bitmap ยังต้องหารด้วย 1,024 bytes ต่อ block และปัดขึ้น"
+   ]
+  },
+  {
+   "q": "ส่วนใดของ I/O software รับผิดชอบรายละเอียดการควบคุมอุปกรณ์เฉพาะชนิด",
+   "c": ["Bitmap", "Disk scheduling queue", "Resource-allocation graph", "Device driver"],
+   "a": 3,
+   "why": [
+    "Bitmap ใช้ติดตามสถานะพื้นที่ว่าง ไม่ได้ควบคุมรายละเอียดอุปกรณ์",
+    "คิว disk scheduling ใช้เลือกลำดับ request ไม่ใช่ซอฟต์แวร์ควบคุมอุปกรณ์เฉพาะชนิด",
+    "Resource-allocation graph ใช้วิเคราะห์การจัดสรรทรัพยากรและ deadlock",
+    "ถูกต้อง: device driver จัดการรายละเอียดเฉพาะอุปกรณ์ เพื่อให้ชั้นบนใช้งานผ่าน interface ที่สม่ำเสมอ"
+   ]
+  },
+  {
+   "q": "ถ้า CPU ตรวจสถานะอุปกรณ์ซ้ำ ๆ ด้วย polling ระหว่างรอ I/O วิธีนี้เรียกว่าอะไร",
+   "c": ["Programmed I/O", "Interrupt-driven I/O", "DMA", "RAID"],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: programmed I/O ให้ CPU polling อุปกรณ์ซ้ำ ๆ จึงใช้เวลา CPU ระหว่างรอ",
+    "Interrupt-driven I/O ให้อุปกรณ์แจ้ง CPU เมื่อพร้อมหรือเสร็จ แทนการ polling ซ้ำ",
+    "DMA ให้ controller โอนข้อมูลระหว่างอุปกรณ์กับ main memory",
+    "RAID ใช้หลาย disk เพื่อ throughput หรือความทนทาน ไม่ใช่วิธี polling"
+   ]
+  },
+  {
+   "q": "Interrupt-driven I/O ช่วยให้ CPU ใช้ช่วงเวลารออุปกรณ์ได้อย่างไร",
+   "c": ["CPU ต้องคัดลอกข้อมูลทุก block โดยไม่หยุด", "CPU ไปทำงานอื่นได้ แล้วอุปกรณ์แจ้งเมื่อพร้อมหรือเสร็จ", "หัวอ่านให้บริการตาม FCFS เสมอ", "เปลี่ยนทุกตำแหน่งของ disk เป็น bitmap"],
+   "a": 1,
+   "why": [
+    "จุดสำคัญของ interrupt-driven I/O คือการแจ้งสถานะ ไม่ใช่บังคับให้ CPU คัดลอกข้อมูลทุก block ตลอดเวลา",
+    "ถูกต้อง: อุปกรณ์ส่ง interrupt เพื่อแจ้ง CPU จึงไม่ต้อง polling ซ้ำตลอดช่วงรอ",
+    "FCFS เป็นวิธี disk scheduling ไม่ได้กำหนดโดยการใช้ interrupt",
+    "Bitmap เป็นโครงสร้างจัดการพื้นที่ว่าง ไม่ได้อธิบายการแจ้ง CPU ของอุปกรณ์"
+   ]
+  },
+  {
+   "q": "DMA ลดภาระ CPU ในการทำ I/O โดยให้ส่วนใดทำงานใด",
+   "c": ["ให้ CPU polling ทุก byte", "ให้ bitmap เลือก request ใกล้หัวอ่าน", "ให้ controller โอนข้อมูลระหว่างอุปกรณ์กับ main memory แล้วแจ้ง CPU เมื่อเสร็จ", "ให้ RAID ปิด interrupt ของทุก process"],
+   "a": 2,
+   "why": [
+    "Polling ทุก byte ยังให้ CPU คอยทำงาน ไม่ใช่การลดภาระคัดลอกข้อมูลด้วย DMA",
+    "Bitmap จัดการพื้นที่ว่าง ส่วนการเลือก request ใกล้สุดคือ SSTF ไม่ใช่ DMA",
+    "ถูกต้อง: DMA ให้ controller โอนข้อมูลกับ main memory และแจ้ง CPU เมื่อเสร็จ ลดงานคัดลอกข้อมูลของ CPU",
+    "RAID และการปิด interrupt ไม่ใช่หน้าที่การโอนข้อมูลของ DMA"
+   ]
+  },
+  {
+   "q": "ข้อใดเป็นคู่ช่องทางที่ CPU ใช้สื่อสารกับอุปกรณ์ I/O ตามบทเรียน",
+   "c": ["FCFS และ SSTF", "Bitmap และ linked list", "Seek time และ transfer time", "Port-mapped I/O และ memory-mapped I/O"],
+   "a": 3,
+   "why": [
+    "FCFS และ SSTF เป็นวิธีจัดลำดับคำขอ disk ไม่ใช่ช่องทางสื่อสารกับอุปกรณ์",
+    "Bitmap และ linked list เป็นวิธีจัดการพื้นที่ว่างบน disk",
+    "Seek time และ transfer time เป็นองค์ประกอบของเวลาเข้าถึง disk",
+    "ถูกต้อง: CPU สื่อสารกับอุปกรณ์ผ่าน port-mapped I/O หรือ memory-mapped I/O"
+   ]
+  }
+ ],
+ "os-7": [
+  {
+   "q": "สอง process อ่านช่องว่างเดียวกันของ printer spooler แล้วเขียนชื่อไฟล์ทับกัน ผลขึ้นกับลำดับเวลาการทำงาน ปัญหานี้เรียกว่าอะไร",
+   "c": ["Race condition", "Safe state", "Resource ordering", "Rollback"],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: race condition เกิดเมื่อผลลัพธ์ขึ้นกับ interleaving ของการเข้าถึงข้อมูลร่วมกัน",
+    "Safe state หมายถึงมีลำดับที่ทุก process ทำงานจนจบได้ ไม่ใช่การเขียนข้อมูลทับกัน",
+    "Resource ordering ใช้กำหนดลำดับขอทรัพยากรเพื่อตัด circular wait",
+    "Rollback เป็นวิธีกู้คืนสถานะ เช่น กลับไป checkpoint หลังตรวจพบปัญหา"
+   ]
+  },
+  {
+   "q": "วิธีแก้ critical-section problem ข้อใดละเมิดข้อกำหนดตามบทเรียน",
+   "c": ["ยอมให้เข้า critical section ได้ไม่เกินหนึ่ง process", "รับประกันได้เฉพาะเมื่อ process หนึ่งเร็วกว่าอีก process เสมอ", "ไม่ให้ process ที่อยู่นอก critical section ขวางคนอื่น", "ไม่ปล่อยให้ process รอเข้า critical section ไม่สิ้นสุด"],
+   "a": 1,
+   "why": [
+    "นี่คือ mutual exclusion ซึ่งเป็นข้อกำหนดที่ต้องรับประกัน",
+    "ถูกต้อง: วิธีแก้ต้องไม่ตั้งสมมติฐานเรื่องความเร็วของ process หรือจำนวน CPU",
+    "นี่เป็นข้อกำหนดเรื่อง progress: ผู้ที่อยู่นอก critical section ไม่ควรขวางผู้ที่ต้องการเข้า",
+    "นี่คือการหลีกเลี่ยงการรอไม่สิ้นสุดหรือ bounded waiting ซึ่งเป็นข้อกำหนดที่ต้องมี"
+   ]
+  },
+  {
+   "q": "ทำไม lock variable ที่แยกขั้นตรวจว่าล็อกว่างกับขั้นตั้งค่าล็อก จึงยังเกิด race condition ได้",
+   "c": ["เพราะ critical section ไม่เคยเข้าถึงข้อมูลร่วมกัน", "เพราะทุก process ถูก block ก่อนอ่านล็อกเสมอ", "เพราะการตรวจและตั้งค่าไม่ atomic สอง process จึงอาจเห็นว่าว่างพร้อมกัน", "เพราะ lock variable รับประกัน bounded waiting อยู่แล้ว"],
+   "a": 2,
+   "why": [
+    "Critical section คือส่วนที่เข้าถึงข้อมูลร่วมกัน จึงต้องป้องกันการเข้าไปพร้อมกัน",
+    "ตัวแปรล็อกที่ตรวจและตั้งค่าแยกกันไม่ได้ทำให้ทุก process block ก่อนอ่านโดยอัตโนมัติ",
+    "ถูกต้อง: ทั้งสอง process อาจตรวจพบว่าว่างก่อนที่ฝ่ายใดตั้งค่าล็อกสำเร็จ จึงเข้า critical section พร้อมกันได้",
+    "การตรวจและตั้งค่าแยกกันไม่ได้รับประกันแม้แต่ mutual exclusion จึงใช้อ้างว่ามี bounded waiting ไม่ได้"
+   ]
+  },
+  {
+   "q": "Strict alternation อาจทำให้ process ที่ต้องการเข้า critical section ต้องรออีก process ที่อยู่นอก critical section ปัญหาหลักนี้ละเมิดข้อใด",
+   "c": ["Progress", "การมีข้อมูลร่วมกัน", "การใช้ resource หลาย instance", "การรู้ maximum needs ล่วงหน้า"],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: การบังคับสลับตาอาจให้ผู้ที่อยู่นอก critical section ขวางคนที่ต้องการเข้า จึงละเมิด progress และยังเป็น busy waiting",
+    "ข้อมูลร่วมกันเป็นเหตุที่ต้องใช้ critical section ไม่ใช่ข้อกำหนดที่ strict alternation ละเมิดในสถานการณ์นี้",
+    "จำนวน instance ของ resource ไม่ใช่สาเหตุของการติดรอเพราะยังไม่ถึงตา",
+    "การรู้ maximum needs ล่วงหน้าเป็นเงื่อนไขของ Banker’s algorithm ไม่ใช่ strict alternation"
+   ]
+  },
+  {
+   "q": "ข้อใดกล่าวถึง Peterson's solution ได้ถูกต้องตามบทเรียน",
+   "c": ["ใช้กับกี่ process ก็ได้โดยไม่ต้องแก้ไขและไม่ busy-wait", "แสดง mutual exclusion, progress และ bounded waiting สำหรับ 2 process แต่ยัง busy-wait", "แก้ deadlock ด้วยการ kill process เท่านั้น", "ต้องให้ user process ปิด interrupt ทุกครั้ง"],
+   "a": 1,
+   "why": [
+    "บทเรียนกล่าวถึง Peterson สำหรับ 2 process และยังใช้ busy waiting",
+    "ถูกต้อง: Peterson เป็นตัวอย่างการรับประกัน mutual exclusion, progress และ bounded waiting สำหรับ 2 process แต่ยังเสีย CPU ขณะวนรอ",
+    "การ kill process เป็น recovery จาก deadlock ไม่ใช่หลักการของ Peterson",
+    "Peterson ไม่ได้อาศัยการให้ user process ปิด interrupt; บทเรียนระบุว่าไม่ควรให้ user process ปิด interrupt ได้"
+   ]
+  },
+  {
+   "q": "ข้อใดอธิบาย TSL (Test-and-Set Lock) และ spin lock ได้ถูกต้อง",
+   "c": ["TSL แยกการทดสอบและตั้งค่า จึงไม่ atomic", "Spin lock หยุดใช้ CPU ระหว่างรอเสมอ", "TSL เป็น hardware operation แบบ atomic แต่ spin lock ยังใช้ CPU ระหว่างรอ", "TSL ต้องรู้ maximum resource needs ของทุก process ล่วงหน้า"],
+   "a": 2,
+   "why": [
+    "คุณสมบัติสำคัญของ TSL คือการทดสอบและตั้งค่าเป็น atomic operation",
+    "Spin lock ใช้ busy waiting จึงยังเสีย CPU ระหว่างรอ",
+    "ถูกต้อง: TSL ช่วยให้การทดสอบและตั้งค่าล็อก atomic แต่การวนรอของ spin lock ยังใช้ CPU",
+    "Maximum resource needs ล่วงหน้าเป็นข้อมูลที่ Banker’s algorithm ต้องใช้ ไม่ใช่ข้อกำหนดของ TSL"
+   ]
+  },
+  {
+   "q": "ข้อใดเป็นคุณสมบัติสำคัญของ semaphore เมื่อเทียบกับการใช้ sleep/wakeup ที่ต้องระวัง lost wakeup",
+   "c": ["ไม่มีการเข้าถึงข้อมูลร่วมกันอีกเลย", "ให้ user process ปิด interrupt ได้เสมอ", "ทำให้ทุก resource ใช้พร้อมกันได้โดยไม่มีข้อจำกัด", "ทำ down และ up เป็น atomic operations"],
+   "a": 3,
+   "why": [
+    "Semaphore ใช้ประสานการเข้าถึงข้อมูลหรือทรัพยากรร่วมกัน ไม่ได้ทำให้ข้อมูลร่วมกันหายไป",
+    "การให้ user process ปิด interrupt ไม่ใช่คุณสมบัติของ semaphore และบทเรียนไม่แนะนำให้ทำ",
+    "Semaphore ใช้ควบคุมการเข้าถึงตามจำนวนที่กำหนด ไม่ได้ยกเลิกข้อจำกัดของ resource",
+    "ถูกต้อง: down/up ของ semaphore เป็น atomic operations ส่วน sleep/wakeup ที่ประสานไม่ถูกต้องอาจเกิด lost wakeup"
+   ]
+  },
+  {
+   "q": "ต้องการควบคุม resource ชนิดเดียวที่มีหลาย instance ควรเลือกเครื่องมือใดโดยตรงตามบทเรียน",
+   "c": ["Counting semaphore", "Binary semaphore ที่มีค่าได้เพียง 0/1 เท่านั้น", "Mutex สำหรับเข้า critical section ทีละ thread", "Strict alternation ที่บังคับสลับตา"],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: counting semaphore ใช้ควบคุม resource ที่มีหลาย instance",
+    "Binary semaphore มีค่า 0/1 จึงไม่ใช่ตัวนับจำนวน resource หลาย instance โดยตรง",
+    "Mutex ใช้ lock/unlock เพื่อให้เข้า critical section ทีละ thread ไม่ได้ใช้แทนตัวนับ resource หลาย instance โดยตรง",
+    "Strict alternation บังคับสลับตาและอาจละเมิด progress ไม่ใช่ตัวนับ resource"
+   ]
+  },
+  {
+   "q": "สถานการณ์ใดตรงกับความหมายของ deadlock",
+   "c": ["Process หนึ่งใช้ CPU แล้วทำงานจนจบ", "กลุ่ม process ที่แต่ละตัวรอ event ซึ่งต้องทำโดย process อื่นในกลุ่มที่กำลังรออยู่", "CPU รอ sector หมุนมาถึงหัวอ่าน", "มี safe sequence ให้ทุก process ทำงานจนจบได้"],
+   "a": 1,
+   "why": [
+    "Process ที่ทำงานจนจบไม่ได้ติดรอ event จากกลุ่ม process ที่รอกันเอง",
+    "ถูกต้อง: ทุกตัวในกลุ่มรอสิ่งที่ต้องให้ตัวอื่นในกลุ่มทำ แต่ตัวอื่นก็กำลังรออยู่ จึงไม่เดินหน้าต่อ",
+    "การรอ sector หมุนเป็น rotational latency ไม่ใช่นิยาม deadlock",
+    "ถ้ามี safe sequence แสดงว่ามีลำดับให้ทุก process จบได้ จึงเป็น safe state"
+   ]
+  },
+  {
+   "q": "ชุดใดคือเงื่อนไขจำเป็นทั้งสี่ที่ต้องมีพร้อมกันสำหรับ resource deadlock",
+   "c": ["Mutual exclusion, progress, bounded waiting, DMA", "Seek, rotation, transfer, polling", "Mutual exclusion, hold-and-wait, no-preemption, circular wait", "Detection, recovery, avoidance, prevention"],
+   "a": 2,
+   "why": [
+    "Progress และ bounded waiting เป็นข้อกำหนดการแก้ critical section ส่วน DMA เป็นเรื่อง I/O",
+    "สามคำแรกเป็นองค์ประกอบเวลา disk และ polling เป็นวิธี I/O ไม่ใช่เงื่อนไข deadlock",
+    "ถูกต้อง: resource ใช้ร่วมกันไม่ได้, ถือแล้วรอเพิ่ม, บังคับเอาคืนไม่ได้ และมีวงจรการรอ ต้องมีพร้อมกัน",
+    "นี่คือกลุ่มกลยุทธ์จัดการ deadlock ไม่ใช่เงื่อนไขจำเป็นที่ทำให้เกิด deadlock"
+   ]
+  },
+  {
+   "q": "ใน resource-allocation graph หาก resource ทุกชนิดมีเพียงหนึ่ง instance และพบวงจรการรอ ควรสรุปอย่างไร",
+   "c": ["มี deadlock ในวงจรนั้น", "เป็น safe state เสมอ", "ต้องมี resource หลาย instance จึงจะเกิด deadlock", "วงกลมในกราฟแทน resource และสี่เหลี่ยมแทน process"],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: เมื่อ resource แต่ละชนิดมี instance เดียว วงจรการรอแสดง deadlock ได้; กรณีหลาย instance ต้องวิเคราะห์ข้อมูลเพิ่มเติม",
+    "วงจรการรอในเงื่อนไข instance เดียวนี้แสดง deadlock ไม่ใช่หลักฐานว่า safe",
+    "Resource ชนิดละหนึ่ง instance ก็เกิด deadlock ได้เมื่อ process รอกันเป็นวงจร",
+    "สัญลักษณ์กลับกัน: วงกลมแทน process และสี่เหลี่ยมแทน resource"
+   ]
+  },
+  {
+   "q": "ระบบตรวจ cycle หรือใช้ matrix algorithm เพื่อหาว่ามี deadlock หรือไม่ กำลังใช้กลยุทธ์ใด",
+   "c": ["Recovery", "Avoidance", "Prevention", "Detection"],
+   "a": 3,
+   "why": [
+    "Recovery คือจัดการหลังตรวจพบ เช่น preemption, rollback หรือ kill process",
+    "Avoidance ตรวจว่าการจัดสรรจะยังทำให้สถานะ safe ก่อนให้ request",
+    "Prevention ตัดเงื่อนไขจำเป็นของ deadlock อย่างน้อยหนึ่งข้อ",
+    "ถูกต้อง: detection ตรวจวงจรหรือใช้ matrix algorithm เพื่อตรวจหา deadlock; หลาย instance ใช้ข้อมูล Available, Allocation และ Request"
+   ]
+  },
+  {
+   "q": "หลังตรวจพบ deadlock ระบบย้อน process กลับไป checkpoint วิธีนี้อยู่ในกลยุทธ์ใด",
+   "c": ["Prevention โดยตัด circular wait", "Recovery ด้วย rollback", "Avoidance โดยตรวจ safe state ก่อนจัดสรร", "Detection โดยหา cycle"],
+   "a": 1,
+   "why": [
+    "การตัด circular wait เป็น prevention เช่นกำหนดลำดับการขอ resource ไม่ใช่การย้อน checkpoint",
+    "ถูกต้อง: rollback ไป checkpoint เป็น recovery เช่นเดียวกับการใช้ preemption หรือ kill process",
+    "Avoidance ใช้ตัดสินใจก่อนให้ request แต่สถานการณ์นี้ตรวจพบ deadlock แล้ว",
+    "Detection เป็นขั้นหาว่ามี deadlock หรือไม่ ส่วนการย้อนกลับคือการกู้คืน"
+   ]
+  },
+  {
+   "q": "Banker’s algorithm อยู่ในกลยุทธ์ใด และต้องรู้ข้อมูลสำคัญใดล่วงหน้า",
+   "c": ["Detection และลำดับ sector บน disk", "Recovery และหมายเลข checkpoint เท่านั้น", "Avoidance และ maximum resource needs ของ process", "Prevention และความเร็ว CPU ของทุก process"],
+   "a": 2,
+   "why": [
+    "Banker’s algorithm ใช้หลีกเลี่ยงสถานะไม่ปลอดภัย ไม่ใช่ตรวจ deadlock ด้วยตำแหน่ง sector",
+    "Checkpoint เกี่ยวกับ rollback ใน recovery ไม่ใช่ข้อมูลความต้องการสูงสุดที่ Banker’s algorithm ต้องใช้",
+    "ถูกต้อง: เป็น avoidance โดยให้ request เมื่อสถานะยัง safe และต้องรู้ maximum resource needs ล่วงหน้า",
+    "Banker’s algorithm ไม่ได้อาศัยความเร็ว CPU และไม่ได้ตัดเงื่อนไขจำเป็นแบบ prevention"
+   ]
+  },
+  {
+   "q": "กำหนดให้ทุก process ขอ resource ตามลำดับเดียวกันเสมอ เป็น deadlock prevention ที่มุ่งตัดเงื่อนไขใด",
+   "c": ["Mutual exclusion", "No-preemption", "Hold-and-wait เท่านั้น", "Circular wait"],
+   "a": 3,
+   "why": [
+    "การกำหนดลำดับไม่ได้ทำให้ resource ที่ใช้พร้อมกันไม่ได้กลายเป็นใช้ร่วมกันได้",
+    "การกำหนดลำดับไม่ได้หมายความว่าระบบบังคับดึง resource คืนได้",
+    "Process ยังอาจถือ resource หนึ่งแล้วรอตัวที่มีลำดับถัดไป จึงไม่ได้ตัด hold-and-wait โดยตรง",
+    "ถูกต้อง: การบังคับลำดับการขอ resource เดียวกันป้องกันการรอวนเป็นวงจร จึงตัด circular wait"
+   ]
+  },
+  {
+   "q": "ข้อใดอธิบาย safe state และ unsafe state ได้ถูกต้อง",
+   "c": ["Safe มีอย่างน้อยหนึ่งลำดับที่ทุก process จบได้; unsafe ยังไม่จำเป็นต้องเกิด deadlock แล้ว", "Safe หมายถึงไม่มี process ถือ resource ใดเลยเท่านั้น", "Unsafe แปลว่ามี deadlock เกิดขึ้นแล้วเสมอ", "Safe ต้องให้ทุก process ทำงานจบพร้อมกันเท่านั้น"],
+   "a": 0,
+   "why": [
+    "ถูกต้อง: safe state มี safe sequence ให้ทุก process จบได้ ส่วน unsafe ยังไม่จำเป็นต้องเป็น deadlock ในขณะนั้น",
+    "Safe state อาจมี resource ถูกจัดสรรอยู่แล้วได้ ประเด็นคือยังมีลำดับที่ทำให้ทุก process จบได้",
+    "Unsafe บอกว่าไม่รับประกัน safe sequence แต่ไม่ใช่หลักฐานว่าเกิด deadlock แล้วเสมอ",
+    "ต้องมีอย่างน้อยหนึ่งลำดับที่ทุก process จบได้ ไม่จำเป็นต้องจบพร้อมกัน"
+   ]
+  }
  ]
 }
