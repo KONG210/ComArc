@@ -119,3 +119,12 @@ header.top .wrap{min-height:78px;gap:20px;flex-wrap:nowrap;padding-block:12px}
 .guide-ledger td:last-child{min-width:150px!important;overflow-wrap:anywhere}
 .tutor-full{max-width:980px;margin-inline:auto}
 @media(max-width:560px){.tutor-guide{padding:16px 12px}.guide-context{padding:12px!important}.guide-hint,.guide-solution{padding:14px}.guide-answer-actions .btn{flex:1 1 auto}.guide-topline>.btn{font-size:.85rem}.lesson-active .is-teaching .result-area{padding:10px}}
+.guide-inputs .guide-field-feedback{display:block;margin-top:10px;font-size:.94rem;line-height:1.85;font-weight:400;overflow-wrap:anywhere}
+.guide-field-feedback:empty{display:none}
+.guide-inputs .guide-field-message{display:block;color:var(--ink);font-weight:500}
+.guide-field-feedback[data-tone="retry"]{border-left:3px solid #d97706;padding:10px 12px;background:color-mix(in srgb,#f59e0b 7%,var(--surface));border-radius:0 8px 8px 0}
+.guide-inputs .guide-field-feedback[data-tone="correct"] .guide-field-message{color:var(--good,#15803d)}
+.guide-inputs .guide-hint-level{display:block;font-size:.85rem;color:var(--grape);font-weight:600;margin-top:10px}
+.guide-field-feedback ol{margin:5px 0 0;padding-left:22px;color:var(--ink)}
+.guide-field-feedback li{padding-left:3px;margin:5px 0;line-height:1.85}
+.guide-inputs label:has(.guide-field-feedback:not(:empty)){align-self:start}
