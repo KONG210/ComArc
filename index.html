@@ -730,12 +730,12 @@ a.chap:hover .num{background:var(--c1)}
 @media(max-width:760px){.hw-grid{grid-template-columns:1fr}}
 
 </style>
-<link rel="stylesheet" href="ui.css?v=8">
+<link rel="stylesheet" href="ui.css?v=9">
 
 <header class="top"><div class="wrap">
   <a class="brand" href="#"><span class="logo">CA</span>สมุดติว ComArc</a>
   <nav class="crumbs" id="crumbs" aria-label="ตำแหน่ง"></nav>
-  <div class="tools"><a class="tool" href="#arch" data-t="arch"><span class="ic">▤</span><span class="tx">บทเรียน</span></a><a class="tool" href="#search" data-t="search"><span class="ic">⌕</span><span class="tx">ค้นหา</span></a><a class="tool" href="#hwcalc" data-t="hwcalc"><span class="ic">∑</span><span class="tx">เครื่องคิดเลข</span></a><a class="tool" href="#essay" data-t="essay"><span class="ic">✎</span><span class="tx">ข้อเขียน</span></a><a class="tool" href="#notes" data-t="notes"><span class="ic">✐</span><span class="tx">โน้ต</span></a><button class="tool" id="theme" aria-label="สลับธีม"><span class="ic" id="thIc">🌓</span></button></div>
+  <div class="tools"><a class="tool" href="#arch" data-t="arch"><span class="ic">▤</span><span class="tx">บทเรียน</span></a><a class="tool" href="#search" data-t="search"><span class="ic">⌕</span><span class="tx">ค้นหา</span></a><a class="tool" href="#hwcalc" data-t="hwcalc"><span class="ic">∑</span><span class="tx">คำนวณ</span></a><a class="tool" href="#essay" data-t="essay"><span class="ic">✎</span><span class="tx">ข้อเขียน</span></a><a class="tool" href="#wrong" data-t="wrong"><span class="ic">↺</span><span class="tx">ข้อที่ผิด</span><span id="wcnt" class="wrong-count" aria-live="polite"></span></a><a class="tool" href="#notes" data-t="notes"><span class="ic">✐</span><span class="tx">โน้ต</span></a><button class="tool" id="theme" aria-label="สลับธีม"><span class="ic" id="thIc">🌓</span></button></div>
 </div><div class="readbar" id="readbar"></div></header>
 <main class="wrap" id="app"><div class="loading"><i></i><i></i><i></i></div></main>
 <button class="fab" id="fab" aria-label="กลับขึ้นด้านบน">↑</button>
@@ -748,6 +748,7 @@ a.chap:hover .num{background:var(--c1)}
 
 <script src="calculator-tutor.js?v=8"></script>
 <script src="calculator-practice.js?v=7"></script>
+<script src="homework-questions.js?v=1"></script>
 <script>
 const CHAP_GROUPS = {os:{t:"ITDS211 · Computer Architecture & OS", s:"Lecture 1–7 · สรุป คำนวณ และฝึกข้อเขียน"}};
 const SUBJECTS = [{id:"arch",code:"ITDS211",short:"CA",name:"Computer Architecture and Operating Systems",c:["--grape","--sky"],kind:"สรุป · คำนวณ · ข้อเขียน",chapters:[
@@ -786,15 +787,17 @@ const UI_ICONS = {
  tip:'<path d="M9 18h6m-5 3h4M8 14a7 7 0 1 1 8 0c-1 1-1 2-1 4H9c0-2 0-3-1-4Z"/>'
 };
 const uiIcon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${UI_ICONS[name]||UI_ICONS.book}</svg>`;
-function lessonTiles(essay=false){
- return SUBJECTS[0].chapters.map((c,i)=>`<a class="lesson-card ${isRead(c.id)?'read':''}" href="#${c.id}${essay?'-essay':''}"><span class="lesson-index">${String(i+1).padStart(2,'0')}</span><span class="lesson-copy"><h3>${esc(c.title)}</h3><p>${essay?'เขียนคำตอบด้วยตัวเอง แล้วเปิดแนวคำตอบเพื่อตรวจทาน':esc(c.sub)}</p></span><span class="lesson-arrow" aria-hidden="true">${isRead(c.id)&&!essay?'✓':'↗'}</span></a>`).join('');
+function lessonTiles(mode="detail"){
+ const best=store.get("dst-best", {}), suffix=mode==="detail"?"":"-"+mode;
+ return SUBJECTS[0].chapters.map((c,i)=>`<a class="lesson-card ${isRead(c.id)&&mode==='detail'?'read':''}" href="#${c.id}${suffix}"><span class="lesson-index">${String(i+1).padStart(2,'0')}</span><span class="lesson-copy"><h3>${esc(c.title)}</h3><p>${mode==='essay'?'เขียนคำตอบด้วยตัวเอง แล้วเปิดแนวคำตอบเพื่อตรวจทาน':mode==='quiz'?(best[c.id]!=null?'ทำแบบทดสอบ · คะแนนดีที่สุด '+best[c.id]+' ข้อ':'ลองตอบก่อนดูเฉลย · ข้อที่ผิดจะเก็บไว้ให้ทวน'):esc(c.sub)}</p></span><span class="lesson-arrow" aria-hidden="true">${isRead(c.id)&&mode==='detail'?'✓':'↗'}</span></a>`).join('');
 }
 function renderHome(){
  setCrumbs([]);
  const all=SUBJECTS[0].chapters,done=all.filter(c=>isRead(c.id)).length,pct=Math.round(done/all.length*100),next=all.find(c=>!isRead(c.id))||all[0];
  app.innerHTML=`<section class="welcome"><div><div class="kicker">ITDS211 / YOUR STUDY SPACE</div><h1>เข้าใจทีละบท<br><span>พร้อมสอบไปด้วยกัน</span></h1><p>Computer Architecture &amp; Operating Systems<br>สรุปที่อ่านรู้เรื่อง ฝึกคำนวณเป็นขั้นตอน และทบทวนด้วยข้อเขียน</p><div class="welcome-actions"><a class="btn pri" href="#${next.id}">${done?'อ่านต่อ · '+next.num:'เริ่มอ่านบทที่ 1'} <span class="btn-arrow" aria-hidden="true">→</span></a><a class="btn" href="#essay">ฝึกตอบข้อเขียน</a></div></div><div class="progress-card"><div class="progress-top"><span>ความคืบหน้าของคุณ</span><b>${pct}%</b></div><div class="progress-track" role="progressbar" aria-label="ความคืบหน้าการอ่าน" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div><small>อ่านจบแล้ว ${done} จาก 7 บท · ทำเครื่องหมายได้ในแต่ละบท</small><div class="progress-stats"><span><b>07</b> บทเรียน</span><span><b>05</b> เครื่องคิดเลข</span></div></div></section>
  <div class="section-heading"><div><h2>วันนี้อยากทบทวนแบบไหน?</h2><p>เลือกวิธีที่เหมาะกับสิ่งที่กำลังอ่าน</p></div></div>
- <div class="mode-grid"><a class="mode-card" href="#arch"><span class="mode-icon">${uiIcon('book')}</span><span><h3>อ่านสรุปบทเรียน</h3><p>อ่านละเอียด หรือทวนแบบย่อก่อนสอบ</p></span><span class="arrow" aria-hidden="true">↗</span></a><a class="mode-card" href="#hwcalc"><span class="mode-icon">${uiIcon('calc')}</span><span><h3>ฝึกคำนวณ</h3><p>เปลี่ยนค่าจากการบ้าน แล้วดูผลลัพธ์</p></span><span class="arrow" aria-hidden="true">↗</span></a><a class="mode-card" href="#essay"><span class="mode-icon">${uiIcon('pen')}</span><span><h3>ฝึกตอบข้อเขียน</h3><p>ลองเขียนก่อน แล้วเช็กแนวคำตอบ</p></span><span class="arrow" aria-hidden="true">↗</span></a></div>
+ <div class="mode-grid"><a class="mode-card" href="#arch"><span class="mode-icon">${uiIcon('book')}</span><span><h3>อ่านสรุปบทเรียน</h3><p>อ่านละเอียด หรือทวนแบบย่อก่อนสอบ</p></span><span class="arrow" aria-hidden="true">↗</span></a><a class="mode-card" href="#hwcalc"><span class="mode-icon">${uiIcon('calc')}</span><span><h3>ฝึกคำนวณ</h3><p>อ่านโจทย์การบ้านจริง แล้วลองทำทีละขั้น</p></span><span class="arrow" aria-hidden="true">↗</span></a><a class="mode-card" href="#essay"><span class="mode-icon">${uiIcon('pen')}</span><span><h3>ฝึกตอบข้อเขียน</h3><p>ลองเขียนก่อน แล้วเช็กแนวคำตอบ</p></span><span class="arrow" aria-hidden="true">↗</span></a>
+ <a class="mode-card" href="#quizzes"><span class="mode-icon">${uiIcon('book')}</span><span><h3>แบบทดสอบรายบท</h3><p>เลือก L1–L7 พร้อมเหตุผลทุกตัวเลือก</p></span><span class="arrow" aria-hidden="true">↗</span></a><a class="mode-card" href="#exam"><span class="mode-icon">${uiIcon('tip')}</span><span><h3>ข้อสอบจำลอง</h3><p>เลือกบท สุ่มข้อสอบ และจับเวลาฝึก</p></span><span class="arrow" aria-hidden="true">↗</span></a><a class="mode-card" href="#wrong"><span class="mode-icon">${uiIcon('pen')}</span><span><h3>ทวนข้อที่ผิด</h3><p>${Object.keys(wrong).length?'มี '+Object.keys(wrong).length+' ข้อรอทบทวน':'รวมข้อที่ยังไม่แม่นไว้ฝึกซ้ำ'}</p></span><span class="arrow" aria-hidden="true">↗</span></a></div>
  <div class="section-heading"><div><h2>บทเรียนทั้งหมด</h2><p>เรียงจากพื้นฐานไปจนถึงการจัดการทรัพยากร</p></div><a href="#arch">ดูภาพรวมวิชา →</a></div><div class="lesson-grid">${lessonTiles()}</div><div class="study-tip">${uiIcon('tip')}<span><strong>อ่าน → ลองทำ → อธิบายด้วยคำของตัวเอง</strong><br>หลังอ่านแต่ละบท ลองตอบข้อเขียนโดยไม่เปิดสรุป แล้วค่อยกลับมาเช็กส่วนที่ยังไม่มั่นใจ</span></div>`;
 }
 function card(id, i, grp){
@@ -893,6 +896,7 @@ async function renderChapter(hit, mode){
       <div class="tabs" role="tablist" aria-label="รูปแบบสรุป"><span class="ind" id="ind"></span>
         <button role="tab" aria-selected="${mode === "detail"}" data-go="#${c.id}">สรุปละเอียด</button>
         <button role="tab" aria-selected="${mode === "quick"}" data-go="#${c.id}-quick">สรุปก่อนสอบ</button>
+        <button role="tab" aria-selected="${mode === "quiz"}" data-go="#${c.id}-quiz">แบบทดสอบ</button>
         <button role="tab" aria-selected="${mode === "essay"}" data-go="#${c.id}-essay">ข้อเขียน</button>
       </div>
       <div class="topActs">
@@ -1294,7 +1298,7 @@ async function renderExam(topicArg){
 function startExam(qs, mins, subIds, topicName){
   const K = ["ก","ข","ค","ง","จ"], ans = new Array(qs.length).fill(null);
   const end = Date.now() + mins * 60000, t0 = Date.now();
-  let armed = false, finished = false, instant = store.get("dst-exam-instant", true);
+  let armed = false, finished = false, instant = store.get("dst-exam-instant", false);
   const shown = new Array(qs.length).fill(false);
   app.innerHTML = `<div class="phead"><div><h1>ข้อสอบจำลอง</h1><p>${qs.length} ข้อ · ${mins} นาที · <span id="emode"></span></p></div>
       <div class="fchips"><button class="fchip" id="einst" style="--c1:var(--mint);--c2:var(--mint)" aria-pressed="${instant}">เฉลยทันทีเมื่อกดตอบ</button></div></div>
@@ -2718,7 +2722,11 @@ fab.onclick = () => scrollTo({top:0, behavior: reduce ? "auto" : "smooth"});
 
 function renderEssay(){
  setCrumbs([{t:"ข้อเขียน"}]);
- app.innerHTML=`<div class="page-heading"><div class="kicker">PRACTICE / WRITTEN EXAM</div><h1>ฝึกอธิบาย ให้เข้าใจจริง</h1><p>เลือกบท ลองเขียนคำตอบด้วยตัวเอง แล้วค่อยเปิดแนวคำตอบ · ร่างคำตอบจะบันทึกในเบราว์เซอร์เครื่องนี้</p></div><div class="lesson-grid">${lessonTiles(true)}</div><div class="study-tip">${uiIcon('pen')}<span><strong>ตอบให้ครบ 3 ส่วน</strong><br>เริ่มจากความหมาย อธิบายกลไก แล้วให้ตัวอย่างหรือแสดงวิธีคำนวณประกอบ</span></div>`;
+ app.innerHTML=`<div class="page-heading"><div class="kicker">PRACTICE / WRITTEN EXAM</div><h1>ฝึกอธิบาย ให้เข้าใจจริง</h1><p>เลือกบท ลองเขียนคำตอบด้วยตัวเอง แล้วค่อยเปิดแนวคำตอบ · ร่างคำตอบจะบันทึกในเบราว์เซอร์เครื่องนี้</p></div><div class="lesson-grid">${lessonTiles("essay")}</div><div class="study-tip">${uiIcon('pen')}<span><strong>ตอบให้ครบ 3 ส่วน</strong><br>เริ่มจากความหมาย อธิบายกลไก แล้วให้ตัวอย่างหรือแสดงวิธีคำนวณประกอบ</span></div>`;
+}
+function renderQuizzes(){
+ setCrumbs([{t:"แบบทดสอบรายบท"}]);
+ app.innerHTML=`<div class="page-heading"><div class="kicker">PRACTICE / CHAPTER QUIZZES</div><h1>เช็กความเข้าใจทีละบท</h1><p>เลือกบทแล้วลองตอบด้วยตัวเอง แต่ละข้อมีเฉลยพร้อมเหตุผลทุกตัวเลือก ข้อที่ตอบผิดจะเก็บไว้ให้กลับมาทวน</p></div><div class="welcome-actions"><a class="btn" href="#exam">ทำข้อสอบจำลอง</a><a class="btn" href="#wrong">ทวนข้อที่ผิด</a></div><div class="lesson-grid quiz-chapters">${lessonTiles("quiz")}</div>`;
 }
 function renderHomeworkCalc(){
   setCrumbs([{t:"เครื่องคิดเลข"}]);
@@ -2768,7 +2776,7 @@ P5,2,3</textarea></label><label class="fld">Algorithm<select id="hw-sched" class
   const diskAlgorithm=document.getElementById("hw-disk-algo"),direction=document.getElementById("hw-dir");
   const updateDirection=()=>{direction.closest("label").hidden=diskAlgorithm.value!=="elevator";};
   diskAlgorithm.onchange=updateDirection;updateDirection();
-  if(window.ComArcTutor) { ComArcTutor.mount(app); if(window.ComArcPractice) ComArcPractice.mount(app); }
+  if(window.ComArcTutor) { ComArcTutor.mount(app); if(window.ComArcPractice) ComArcPractice.mount(app); if(window.ComArcHomework) ComArcHomework.mount(app); }
   else app.querySelectorAll('.hwout').forEach(target=>{target.innerHTML='<p role="alert">โหลดเครื่องคิดเลขไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ</p>';});
 
 }
@@ -2781,6 +2789,7 @@ function route(){
   document.querySelectorAll(".tool[data-t]").forEach(a => a.classList.toggle("on", a.dataset.t === h || (a.dataset.t === "arch" && h.startsWith("os-") && !h.endsWith("-essay")) || (a.dataset.t === "essay" && h.endsWith("-essay")) || (a.dataset.t === "code" && h.startsWith("code-")) || (a.dataset.t === "exam" && h.startsWith("exam:"))));
   if (!h) return renderHome();
   if (h === "wrong") return renderWrong();
+  if (h === "quizzes") return renderQuizzes();
   if (h === "notes") return renderNotes();
   if (h === "dfderr") return renderDfdErr();
   if (h === "match" || h.startsWith("match:")) return renderMatch(h.startsWith("match:") ? h.slice(6) : null);
