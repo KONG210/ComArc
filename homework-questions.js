@@ -34,6 +34,16 @@
     ['hw-diskgb','hw-blockkb','hw-direct'], ['hw-requests','hw-start'],
     ['hw-freegb','hw-freekb']
   ];
+  const tasks = [
+    [[{label:'FCFS',algorithm:'fcfs'},{label:'SJF',algorithm:'sjf'},{label:'Priority',algorithm:'priority'},{label:'Round Robin · q = 1 s',algorithm:'rr'}]],
+    [
+      [{label:'ข้อ 1.1 · ขนาด Page',question:1},{label:'ข้อ 1.2 · Physical memory',question:2},{label:'ข้อ 1.3 · Virtual memory',question:3},{label:'ข้อ 1.4 · VA = 1,000',question:4,address:'1000'},{label:'ข้อ 1.5 · VA = 30,000',question:5,address:'30000'}],
+      [{label:'FIFO',algorithm:'fifo'},{label:'LRU',algorithm:'lru'},{label:'Second Chance',algorithm:'second'},{label:'NRU',algorithm:'nru'}]
+    ],
+    [[{label:'ข้อ 1.1 · จำนวน Disk blocks',scope:'blocks'},{label:'ข้อ 1.2 · ขนาด FAT',scope:'fat'}],[{label:'ข้อ 2 · ขนาดไฟล์ inode',scope:'inode'}]],
+    [[{label:'FIFO / FCFS',algorithm:'fcfs'},{label:'SSTF',algorithm:'sstf'},{label:'Elevator / LOOK',algorithm:'elevator'}]],
+    [[{label:'ข้อ 2.1 · Linked list',scope:'list'},{label:'ข้อ 2.2 · Bitmap',scope:'bitmap'}]]
+  ];
 
   function mount(root) {
     const panels = [...root.querySelectorAll('.hw-grid > .panel')];
@@ -43,6 +53,8 @@
       if (!source) return;
       panel.classList.add('homework-ready');
       let activePage = 0, syncTask = () => {}, updateGiven = () => {};
+      let activeTask = null, selectTask = () => {}, renderedTaskPage = -1;
+      const selectedTasks = {}, addressValues = {4:'1000',5:'30000'};
       const question = document.createElement('section');
       question.className = 'homework-question';
       const heading = document.createElement('div'); heading.className = 'homework-sourcebar';
@@ -95,9 +107,10 @@
       const edit = document.createElement('details'); edit.className = 'homework-edit';
       const editSummary = document.createElement('summary'); editSummary.textContent = 'ปรับข้อมูลจากโจทย์'; edit.append(editSummary);
       fields.prepend(edit);
-      const activeIds = () => index === 1 ? [activePage === 0 ? 'hw-va' : 'hw-refs'] : dataIds[index];
+      const activeIds = () => index===1 ? (activePage===0?(activeTask?.question>=4?['hw-va']:[]):['hw-refs']) : index===2 ? (activeTask?.scope==='inode'?['hw-blockkb','hw-direct']:['hw-diskgb','hw-blockkb']) : dataIds[index];
+      const defaultValue = id => id==='hw-va'&&activeTask?.address ? activeTask.address : defaults.get(id);
       const update = () => {
-        custom.hidden = activeIds().every(id => root.querySelector('#'+id).value === defaults.get(id));
+        custom.hidden = activeIds().every(id => root.querySelector('#'+id).value === defaultValue(id));
         updateGiven();
       };
       const notify = field => field.dispatchEvent(new Event('input', {bubbles:true}));
@@ -142,10 +155,12 @@
         edit.append(add); drawProcesses();
       }
       const reset = document.createElement('button'); reset.type = 'button'; reset.className = 'btn homework-reset'; reset.textContent = 'ใช้ค่าจากโจทย์เดิม';
-      reset.onclick = () => { activeIds().forEach(id => { const field = root.querySelector('#'+id); field.value = defaults.get(id); notify(field); }); drawProcesses(); update(); };
+      reset.onclick = () => { activeIds().forEach(id => { const field = root.querySelector('#'+id); field.value = defaultValue(id); notify(field); }); drawProcesses(); update(); };
       edit.append(reset);
 
       const givens = document.createElement('div'); givens.className = 'homework-givens'; fields.prepend(givens);
+      const taskMenu = document.createElement('div'); taskMenu.className = 'homework-tasks';
+      taskMenu.setAttribute('role','group');taskMenu.setAttribute('aria-label','เลือกข้อย่อยที่ให้สอน');fields.prepend(taskMenu);
       const value = id => root.querySelector('#'+id).value || '—';
       updateGiven = () => {
         const label = document.createElement('span'), content = document.createElement('strong'), note = document.createElement('small');
@@ -153,13 +168,16 @@
           label.textContent = 'ข้อมูลตั้งต้น'; content.textContent = `${value('hw-procs').trim().split(/\n+/).length} processes`;
           note.textContent = 'มาถึงเวลา 0 พร้อมกัน · Priority เลขน้อยมาก่อน';
         } else if (index === 1 && activePage === 0) {
-          label.textContent = 'Virtual address'; content.textContent = value('hw-va');
-          note.textContent = 'ใช้ page table ตามรูปโจทย์';
+          if(activeTask?.question<=3){
+            label.textContent = 'เริ่มอ่านจากแผนภาพ';
+            content.textContent = ['Offset · 12 bits','Frame number · 3 bits','Virtual address · 16 bits'][activeTask.question-1];
+            note.textContent = 'สอนที่มาของสูตรและแปลงหน่วยทีละขั้น';
+          }else{label.textContent = 'Virtual address'; content.textContent = value('hw-va');note.textContent = 'ใช้ page table ตามรูปโจทย์';}
         } else if (index === 1) {
           label.textContent = 'Page references'; content.textContent = value('hw-refs');
           note.textContent = '3 frames · เริ่มจาก frame ว่าง';
         } else if (index === 2) {
-          label.textContent = 'Disk / Block size'; content.textContent = `${value('hw-diskgb')} GB / ${value('hw-blockkb')} KB`;
+          label.textContent = activeTask?.scope==='inode'?'Block / Direct blocks':'Disk / Block size'; content.textContent = activeTask?.scope==='inode'?`${value('hw-blockkb')} KB / ${value('hw-direct')} direct`:`${value('hw-diskgb')} GB / ${value('hw-blockkb')} KB`;
           note.textContent = `Pointer 32 bits · ${value('hw-direct')} direct blocks`;
         } else if (index === 3) {
           label.textContent = 'Disk requests'; content.textContent = value('hw-requests');
@@ -173,24 +191,51 @@
       const actionIds = ['hw-run-sched','hw-translate','hw-run-fat','hw-run-disk','hw-run-free'];
       root.querySelector('#'+actionIds[index]).textContent = 'เริ่มฝึกทีละขั้น';
       panel.querySelectorAll('.calc-fields hr').forEach(rule => { rule.hidden = true; });
-      if (index === 1) {
-        const address = root.querySelector('#hw-va'), refs = root.querySelector('#hw-refs'), algorithm = root.querySelector('#hw-page-algo');
-        const translate = root.querySelector('#hw-translate'), replace = root.querySelector('#hw-run-pages');
-        replace.textContent = 'เริ่มฝึกทีละขั้น';
-        const note = panel.querySelector('.calc-note');
-        syncTask = at => {
-          const isAddress = at === 0;
-          address.closest('.fld').hidden = !isAddress;
-          refs.closest('.fld').hidden = isAddress;
-          algorithm.closest('.fld').hidden = isAddress;
-          translate.hidden = !isAddress; replace.hidden = isAddress;
-          if (note) note.hidden = isAddress || algorithm.value !== 'nru';
-          editSummary.textContent = isAddress ? 'ปรับ Virtual address' : 'ปรับ Page references';
-          update();
-        };
-        algorithm.addEventListener('change',() => syncTask(activePage));
-      }
+      selectTask = at => {
+        if(index===1&&activeTask?.question>=4)addressValues[activeTask.question]=root.querySelector('#hw-va').value;
+        const group=tasks[index][activePage];
+        at=Number.isInteger(at)&&at>=0&&at<group.length?at:0;
+        activeTask=group[at];selectedTasks[activePage]=at;
+        if(renderedTaskPage!==activePage){
+          taskMenu.replaceChildren();
+          const label=document.createElement('p');label.textContent='เลือกข้อที่ให้สอน';taskMenu.append(label);
+          group.forEach((task,i)=>{const button=document.createElement('button');button.type='button';button.textContent=task.label;button.onclick=()=>selectTask(i);taskMenu.append(button);});
+          renderedTaskPage=activePage;
+        }
+        taskMenu.querySelectorAll('button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===at)));
+        const actionId=index===1&&activePage===1?'hw-run-pages':actionIds[index];
+        const outputId=index===1?(activePage===0?'hw-va-out':'hw-pages-out'):['hw-sched-out',null,'hw-fat-out','hw-disk-out','hw-free-out'][index];
+        const action=root.querySelector('#'+actionId),output=root.querySelector('#'+outputId);
+        if(index===1){
+          root.querySelector('#hw-translate').hidden=activePage!==0;
+          root.querySelector('#hw-run-pages').hidden=activePage!==1;
+          if(activeTask.question>=4)root.querySelector('#hw-va').value=addressValues[activeTask.question];
+          if(activeTask.question)action.dataset.homeworkQuestion=String(activeTask.question);else delete action.dataset.homeworkQuestion;
+          const note=panel.querySelector('.calc-note');if(note)note.hidden=activePage!==1||activeTask.algorithm!=='nru';
+        }
+        const algorithmId=index===0?'hw-sched':index===1&&activePage===1?'hw-page-algo':index===3?'hw-disk-algo':null;
+        if(algorithmId){const field=root.querySelector('#'+algorithmId);field.value=activeTask.algorithm;field.dispatchEvent(new Event('change',{bubbles:true}));field.closest('.fld').hidden=true;}
+        if(index===1)root.querySelector('#hw-page-algo').closest('.fld').hidden=true;
+        if(activeTask.scope)action.dataset.homeworkScope=activeTask.scope;
+        action.textContent='สอนทำ'+(activeTask.question?'ข้อ 1.'+activeTask.question:' · '+activeTask.label);
+        output.dataset.homeworkTitle=`HW${source.hw} · ${activeTask.label}`;
+        let nextPage=activePage,nextIndex=at+1;
+        if(nextIndex>=group.length){nextPage++;nextIndex=0;}
+        const next=tasks[index][nextPage]?.[nextIndex];
+        if(next){output.dataset.homeworkNext=`${nextPage}:${nextIndex}`;output.dataset.homeworkNextLabel=next.label;}
+        else{delete output.dataset.homeworkNext;delete output.dataset.homeworkNextLabel;}
+        dataIds[index].forEach(id=>{if(id!=='hw-q')root.querySelector('#'+id).closest('.fld').hidden=id==='hw-procs'||!activeIds().includes(id);});
+        edit.hidden=activeIds().length===0;
+        editSummary.textContent=index===1?(activePage===0?'ปรับ Virtual address':'ปรับ Page references'):'ปรับข้อมูลจากโจทย์';
+        update();
+      };
+      syncTask = () => selectTask(selectedTasks[activePage]||0);
       syncTask(activePage); update();
+      panel.addEventListener('click',event=>{
+        const next=event.target.closest('button[data-homework-next]'),back=event.target.closest('button[data-homework-back]');
+        if(next){const [page,at]=next.dataset.homeworkNext.split(':').map(Number);showPage(page);selectTask(at);const action=panel.querySelector('.calc-fields>.btn.pri:not([hidden])');action.click();}
+        if(back)panel.querySelector('.lesson-output [data-guide-action="focus"]').click();
+      });
 
       // Empty result boxes are omitted by the workbench layout. Validation errors
       // remain visible; successful calculations enter the existing paged tutor.
