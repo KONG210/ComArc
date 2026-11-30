@@ -119,7 +119,7 @@
   }
   const assumption = text => `<p class="tutor-assumption"><strong>เงื่อนไขที่ใช้</strong> ${E(text)}</p>`;
   const section = (title,body) => `<section class="tutor-section"><h3>${title}</h3>${body}</section>`;
-  function teachSchedule(r){
+  function fullSchedule(r){
     const rules={fcfs:'FCFS: ใช้ลำดับแถวที่กรอก ใครมาก่อนได้ CPU ก่อนและรันจนเสร็จ',sjf:'SJF แบบ non-preemptive: เรียง burst จากน้อยไปมาก ถ้าเท่ากันใช้ลำดับแถวเดิม',priority:'Priority แบบ non-preemptive: เลข priority น้อยสำคัญกว่า ถ้าเท่ากันใช้ลำดับแถวเดิม',rr:`Round Robin: เริ่มคิวตามลำดับแถว ให้แต่ละตัวรันไม่เกิน quantum = ${r.quantum} s ถ้าเหลืองานให้นำไปท้ายคิว`};
     const p=r.processes,first=p[0];
     const timeline=`<div class="gantt-flow">${r.trace.map(t=>`<span class="gantt-item">${E(t.pid)}<small>${N(t.start)}–${N(t.end)}</small></span>`).join('')}</div>`;
@@ -133,7 +133,7 @@
       section('4. รวมแล้วหารจำนวน process',formula(`Average turnaround = (${p.map(x=>N(x.turnaround)).join(' + ')}) / ${p.length}\n= ${N(sumT)} / ${p.length} = ${fixed(r.averageTurnaround)} s\nAverage waiting = (${p.map(x=>N(x.waiting)).join(' + ')}) / ${p.length}\n= ${N(sumW)} / ${p.length} = ${fixed(r.averageWaiting)} s`))+
       answer(`ใช้ ${r.algorithm.toUpperCase()} โดย ${rules[r.algorithm]} ลำดับช่วงเวลาคือ ${r.trace.map(t=>`${t.pid} (${N(t.start)}–${N(t.end)})`).join(' → ')} จากนั้นหา turnaround = completion − arrival และ waiting = turnaround − burst ของทุก process ได้ turnaround เฉลี่ย ${N(sumT)}/${p.length} = ${fixed(r.averageTurnaround)} s และ waiting เฉลี่ย ${N(sumW)}/${p.length} = ${fixed(r.averageWaiting)} s`,'บอกกติกา, มี Gantt chart, แทนค่าทุก process, ใช้ completion ครั้งสุดท้ายของ RR และใส่หน่วยวินาที');
   }
-  function teachTranslation(r){
+  function fullTranslation(r){
     const bitOffset=r.offset.toString(2).padStart(12,'0'),binary=r.virtual.toString(2).padStart(16,'0');
     const working=steps([
       ['แปลงหน่วยและแยก page กับ offset',`Page size = 4 KB = 4 × 1,024 = 4,096 bytes${formula(`page = floor(VA / page size) = floor(${N(r.virtual)} / 4,096) = ${r.page}\noffset = VA mod 4,096 = ${N(r.virtual)} − (${r.page} × 4,096) = ${N(r.offset)}`)}`],
@@ -148,7 +148,7 @@
       answer(`กำหนด page size = 4 × 1,024 = 4,096 bytes แยก VA ${N(r.virtual)} ได้ page = floor(${N(r.virtual)}/4,096) = ${r.page} และ offset = ${N(r.offset)} bytes จาก page table แถว ${r.page} พบ present = ${r.present} ${r.fault?'จึงเกิด page fault และยังระบุ physical address ไม่ได้จนกว่า OS จะโหลดหน้าและปรับตาราง':`และ frame = ${r.frame} ดังนั้น PA = ${r.frame} × 4,096 + ${N(r.offset)} = ${N(r.physical)} bytes`}`,'แปลง KB เป็น bytes, หา page/offset, ตรวจ present ก่อนใช้ frame, offset ต้องคงเดิม และใส่หน่วย bytes');
   }
   const replacementRules={fifo:'FIFO ดูลำดับที่หน้าเข้ามาใน RAM: ไล่หน้าที่เข้าก่อนออกก่อน การ hit ไม่เปลี่ยนลำดับคิว',lru:'LRU ไล่หน้าที่ไม่ได้ถูกใช้งานมานานที่สุดออก ต้องอัปเดตเวลาการใช้ล่าสุดทั้งตอน hit และตอนโหลดหน้าใหม่',second:'Second Chance ใช้คิว FIFO ร่วมกับ R bit: ถ้าหน้าคิวมี R=1 ให้ล้างเป็น 0 และหมุนไปท้ายคิว ตรวจต่อจนพบ R=0 จึงแทนที่',nru:'NRU เลือกหน้าจาก class (R,M) ที่ต่ำสุด: 0=(0,0), 1=(0,1), 2=(1,0), 3=(1,1); ภายใน class เดียวกันเลือกได้หลายคำตอบ เครื่องมือนี้เลือก frame หมายเลขต่ำสุด'};
-  function teachReplacement(r){
+  function fullReplacement(r){
     const rows=r.trace.map(t=>[t.step,t.page,t.hit?'<span class="tutor-hit">Hit</span>':'<span class="tutor-fault">Fault</span>',E(t.before.map(x=>x??'—').join(' | ')),E(t.after.map(x=>x??'—').join(' | ')),`${t.reset?'<strong>ก่อนรอบนี้ reset R ทุก frame เป็น 0</strong><br>':''}${E(t.reason)}${['nru','second'].includes(r.algorithm)?`<br><small>R หลังทำ: [${t.rAfter.join(', ')}]</small>`:''}`,t.faults]);
     return `<div class="calc-metrics">${metric('Page faults',r.faults,'ครั้ง')}${metric('Page hits',r.hits,'ครั้ง')}</div>`+
       assumption(`เริ่มจาก RAM ว่าง 3 frames (F0–F2); ใช้ช่องว่างหมายเลขต่ำสุดก่อน; ทุก reference เป็นการอ่าน${r.algorithm==='nru'?'; M=0 ทุกหน้า, reset R ก่อน references ลำดับ 5, 9, 13, …; ถ้า class เท่ากันเลือก frame ต่ำสุด':''}`)+
@@ -157,7 +157,7 @@
       section('3. สรุปจำนวนและอัตรา fault',formula(`References ทั้งหมด = ${r.refs.length}\nFault = ${r.faults}, Hit = ${r.hits}\nตรวจ: ${r.faults} + ${r.hits} = ${r.refs.length}\nFault rate = ${r.faults} / ${r.refs.length} × 100 = ${fixed(r.rate*100)}%`))+
       answer(`ใช้ ${r.algorithm==='second'?'Second Chance':r.algorithm.toUpperCase()} กับ 3 frames ซึ่งเริ่มว่าง ไล่อ้างอิงตามลำดับ ${r.refs.join(', ')} โดย ${replacementRules[r.algorithm]} ทุกครั้งที่ไม่พบหน้าให้นับ fault รวมครั้งแรกที่ใส่ช่องว่างด้วย จากตารางได้ page faults ${r.faults} ครั้ง และ hits ${r.hits} ครั้ง จากทั้งหมด ${r.refs.length} ครั้ง คิดเป็น fault rate ${r.faults}/${r.refs.length} × 100 = ${fixed(r.rate*100)}%${r.algorithm==='nru'?' ภายใต้สมมติฐาน M=0 และ reset R ทุก 4 references โดยเสมอเลือก frame หมายเลขต่ำสุด':''}`,'มีตารางสถานะทุก reference, ระบุเหยื่อเมื่อ frame เต็ม, อัปเดตคิว/บิตให้ถูกกติกา และไม่ลืมนับ fault ตอนเติม frame ว่าง');
   }
-  function teachFat(r){
+  function fullFat(r){
     return `<div class="calc-metrics">${metric('ขนาด FAT',N(r.fatBytes/2**20),'MiB')}${metric('ไฟล์สูงสุด',N(r.maxFileBytes),'bytes')}</div>`+
       assumption(`ใช้ฐาน 2: GB ในช่องกรอกคิดเป็น 2³⁰ bytes และ KB เป็น 2¹⁰ bytes; FAT entry และ block pointer ขนาด 32 bits = 4 bytes; inode มี ${r.direct} direct + 1 single indirect เท่านั้น`)+
       section('แยกโจทย์ออกเป็นสองเรื่อง',`<p><strong>FAT:</strong> มีหนึ่ง entry ต่อ disk block จึงใช้จำนวน disk blocks × ขนาด entry ส่วน <strong>inode:</strong> นับ data blocks ที่ชี้ถึงได้จาก direct และตาราง single indirect แล้วคูณ block size ทั้งสองอย่างไม่ได้ใช้จำนวนตัวคูณเดียวกัน</p>`)+
@@ -170,7 +170,7 @@
       `<p class="tutor-note">อย่าบวก indirect block เป็นพื้นที่ข้อมูลไฟล์: block นั้นเก็บ pointers หากโจทย์ถามพื้นที่ที่จัดสรรทั้งหมดจึงค่อยนับ metadata เพิ่ม อีกทั้งขนาดไฟล์จริงยังถูกจำกัดด้วยพื้นที่ว่างและข้อจำกัดระบบไฟล์ โจทย์นี้หาขีดจำกัดจากโครงสร้าง pointer เท่านั้น</p>`+
       answer(`แปลง disk เป็น ${N(r.diskBytes)} bytes และ block เป็น ${N(r.blockBytes)} bytes ได้ ${N(r.blocks)} blocks แต่ละ FAT entry ใช้ 32/8=4 bytes ดังนั้น FAT ใช้ ${N(r.fatBytes)} bytes = ${N(r.fatBytes/2**20)} MiB สำหรับ inode นั้น single indirect block บรรจุ ${N(r.blockBytes)}/4 = ${N(r.entries)} pointers รวม data blocks ที่ชี้ถึงได้ ${r.direct}+${N(r.entries)}=${N(r.dataBlocks)} blocks ขนาดไฟล์สูงสุดตามโครงสร้างคือ ${N(r.dataBlocks)}×${N(r.blockBytes)}=${N(r.maxFileBytes)} bytes`,'32 bits ต้องหาร 8 ก่อน, FAT คิดหนึ่ง entry ต่อ disk block, inode นับ direct + pointers, ไม่เอา indirect block มารวมเป็นข้อมูลไฟล์');
   }
-  function teachDisk(r){
+  function fullDisk(r){
     const names={fcfs:'FCFS',sstf:'Shortest Seek First (SSTF)',elevator:'Elevator แบบ LOOK'};
     return `<div class="calc-metrics">${metric('Arm movement รวม',N(r.total),'cylinders')}${metric('คำขอที่ให้บริการ',r.order.length,'requests')}</div>`+
       assumption(`เริ่มหัวอ่านที่ ${r.start}; ทุก request มีให้เลือกตั้งแต่ต้น; ถ้าระยะ SSTF เท่ากันใช้ลำดับที่กรอก${r.variant?`; ใช้ LOOK: เริ่ม${r.direction==='up'?'ขึ้น':'ลง'} และกลับทิศที่คำขอสุดท้าย ไม่ไปสุดขอบ disk`:''}`)+
@@ -180,7 +180,7 @@
       (r.variant?`<p class="tutor-note"><strong>LOOK กับ SCAN ต้องแยกให้ชัด:</strong> เครื่องมือนี้ไม่มีขอบ disk เป็นข้อมูลเข้า จึงกลับทิศที่คำขอสุดท้ายแบบ LOOK ถ้าข้อสอบกำหนด SCAN ให้ไปถึง cylinder ขอบ disk ก่อน ต้องเติมการเคลื่อนที่ไปขอบด้วย ผลรวมจะต่างกัน</p>`:'')+
       answer(`ใช้ ${names[r.algorithm]} จากหัวอ่านเริ่มที่ ${r.start} ได้เส้นทาง ${[r.start,...r.order].join(' → ')} คำนวณระยะรวมด้วยผลบวกค่าสัมบูรณ์ของแต่ละช่วง = ${r.trace.map(t=>`|${t.to}−${t.from}|`).join('+')} = ${r.trace.map(t=>t.distance).join('+')} = ${N(r.total)} cylinders${r.variant?' โดยสมมติกลับทิศที่คำขอสุดท้ายแบบ LOOK ไม่รวมการไปถึงขอบ disk':''}`,'เขียนเส้นทางก่อน, เปลี่ยนตำแหน่งหัวอ่านหลังแต่ละ request, ใช้ค่าสัมบูรณ์, บอกทิศเริ่มต้นและกติกาขอบ disk');
   }
-  function teachFree(r){
+  function fullFree(r){
     return `<div class="calc-metrics">${metric('Free-list metadata',N(r.listBlocks),'blocks')}${metric('Bitmap metadata',N(r.bitmapBlocks),'blocks')}</div>`+
       assumption('ใช้ฐาน 2, หมายเลข block / pointer ใช้ 32 bits = 4 bytes; list block จอง 1 ช่องไว้ชี้ไป list block ถัดไป; แบบฝึกนี้นับรายการ free blocks เท่าจำนวน disk blocks ที่คำนวณได้ก่อนหัก metadata')+
       section('เข้าใจก่อนว่าเก็บอะไร',`<p><strong>Grouped free list:</strong> แต่ละรายการเก็บหมายเลข block ว่าง ใช้ 4 bytes ต่อรายการ และจองอีก 1 ช่องไว้เชื่อมกลุ่มถัดไป <strong>Bitmap:</strong> ใช้เพียง 1 bit ต่อ disk block เพื่อบอกสถานะว่าง/ไม่ว่าง จึงต้องแปลงจาก bit เป็น byte ก่อน</p>`)+
@@ -194,6 +194,74 @@
       answer(`Disk มี ${N(r.diskBytes)}/${N(r.blockBytes)}=${N(r.blocks)} blocks สำหรับ grouped free list แต่ละ pointer ใช้ 4 bytes จึงเก็บได้ ${N(r.blockBytes)}/4−1=${N(r.entriesPerBlock)} รายการต่อ block เมื่อจองหนึ่งช่องสำหรับ next pointer ต้องใช้ ceil(${N(r.blocks)}/${N(r.entriesPerBlock)})=${N(r.listBlocks)} metadata blocks ส่วน bitmap ใช้ ${N(r.blocks)} bits = ${N(r.bitmapBytes)} bytes จึงใช้ ceil(${N(r.bitmapBytes)}/${N(r.blockBytes)})=${N(r.bitmapBlocks)} blocks ทั้งสองคำตอบปัดขึ้นเพื่อจัดสรรเป็น block เต็ม`,'แปลงหน่วยครบ, list หัก next pointer, bitmap ใช้ 1 bit ไม่ใช่ 1 byte ต่อ block, จำนวน metadata blocks ต้องปัดขึ้น');
   }
 
+  // Keep the detailed reference solution, while teaching from the same computed trace.
+  function guided(items,full){
+    return `<section class="tutor-guide" data-guide aria-label="สอนคำนวณทีละขั้น"><header><span class="tutor-pill">สอนทีละ step</span><h3>ค่อย ๆ คิดไปด้วยกัน</h3><p>อ่านเหตุผลและการแทนค่า แล้วกดถัดไปเมื่อเข้าใจขั้นนี้</p></header><div class="guide-status" role="status" aria-live="polite" aria-atomic="true">ขั้นที่ 1 จาก ${items.length}: ${E(items[0][0])}</div><progress class="guide-progress" value="1" max="${items.length}" aria-label="ความคืบหน้าวิธีทำ"></progress><div class="guide-pages">${items.map(([title,body],i)=>`<article data-guide-step${i?' hidden':''}><h4 tabindex="-1">${E(title)}</h4>${body}</article>`).join('')}</div><nav class="guide-controls" aria-label="ควบคุมขั้นตอน"><button type="button" class="btn" data-guide-action="prev" disabled>ย้อนกลับ</button><button type="button" class="btn pri" data-guide-action="next">ถัดไป</button><button type="button" class="btn" data-guide-action="reset">เริ่มใหม่</button><button type="button" class="btn" data-guide-action="all" aria-expanded="false">แสดงทุกขั้น</button></nav></section><details class="tutor-full"><summary>ดูตารางสรุปและวิธีทำทั้งหมด</summary>${full}</details>`;
+  }
+  function teachSchedule(r){
+    const rules={fcfs:'FCFS เลือกตามลำดับแถวและรันจนเสร็จ',sjf:'SJF เรียง burst จากน้อยไปมาก แล้วรันจนเสร็จ',priority:'Priority เรียงเลข priority จากน้อยไปมาก แล้วรันจนเสร็จ',rr:`Round Robin ให้รันครั้งละไม่เกิน ${N(r.quantum)} s แล้วนำงานที่ยังเหลือไปท้ายคิว`};
+    const items=[['อ่านโจทย์และเลือกกติกา',assumption('ทุก process มาถึงเวลา 0; ไม่มี I/O และไม่นับ context switch; SJF/Priority เป็น non-preemptive; ถ้าเสมอใช้ลำดับแถวเดิม')+`<p>${E(rules[r.algorithm])}</p>`+table(['Process','Burst (s)','Priority'],r.processes.map(p=>[E(p.pid),N(p.burst),p.priority]))]];
+    r.trace.forEach((t,i)=>items.push([`รอบ ${i+1}: ให้ CPU กับ ${t.pid}`,`<p>คิวก่อนเลือก: ${E(t.queueBefore.join(' → '))}</p><p>${E(rules[r.algorithm])}</p>`+formula(`เวลาที่รัน = ${r.algorithm==='rr'?`min(quantum, งานที่เหลือ) = min(${N(r.quantum)}, ${N(t.remainingBefore)})` : N(t.remainingBefore)} = ${N(t.duration)} s\nเวลาสิ้นสุดช่วง = ${N(t.start)} + ${N(t.duration)} = ${N(t.end)} s\nงานที่เหลือ = ${N(t.remainingBefore)} − ${N(t.duration)} = ${N(t.remaining)} s`)+`<p>${t.remaining?'ยังไม่เสร็จ นำกลับท้ายคิว':'เสร็จแล้ว จด completion = '+N(t.end)+' s'} · คิวถัดไป: ${E(t.queueAfter.join(' → ')||'ว่าง')}</p><div class="gantt-flow">${[t].map(s=>`<span class="gantt-item">${E(s.pid)}<small>${N(s.start)}–${N(s.end)}</small></span>`).join('')}</div>`]));
+    r.processes.forEach(p=>items.push([`หา Turnaround และ Waiting ของ ${p.pid}`,`<p>อ่าน completion จากปลายช่วงสุดท้ายที่ ${E(p.pid)} ได้ CPU: ${N(p.completion)} s</p>`+formula(`Turnaround = Completion − Arrival\n= ${N(p.completion)} − 0 = ${N(p.turnaround)} s\nWaiting = Turnaround − Burst\n= ${N(p.turnaround)} − ${N(p.burst)} = ${N(p.waiting)} s`)]));
+    items.push(['หาค่าเฉลี่ยและสรุป',formula(`Average turnaround = (${r.processes.map(p=>N(p.turnaround)).join(' + ')}) / ${r.processes.length} = ${fixed(r.averageTurnaround)} s\nAverage waiting = (${r.processes.map(p=>N(p.waiting)).join(' + ')}) / ${r.processes.length} = ${fixed(r.averageWaiting)} s`)]);
+    return guided(items,fullSchedule(r));
+  }
+  function teachTranslation(r){
+    return guided([
+      ['อ่านข้อมูลและแปลง page size',`<p>Virtual address = ${N(r.virtual)} bytes; virtual memory 64 KB, physical memory 32 KB</p>`+formula('Page size = 4 × 1,024 = 4,096 bytes')],
+      ['หารปัดลงเพื่อหา page number',formula(`Page = floor(VA / page size)\n= floor(${N(r.virtual)} / 4,096) = ${r.page}`)+`<p>นับ page เริ่มที่ 0 และใช้ผลหารจำนวนเต็ม</p>`],
+      ['หาเศษเพื่อหา offset',formula(`Offset = VA − (page × page size)\n= ${N(r.virtual)} − (${r.page} × 4,096)\n= ${N(r.offset)} bytes`)+`<p>ตรวจว่า offset อยู่ในช่วง 0–4,095 bytes</p>`],
+      ['เปิด page table และเช็ก present',table(['Page','Frame','Present'],pageTable.map(([frame,present],i)=>[i===r.page?`<strong>${i} (แถวที่ใช้)</strong>`:i,present?frame:'—',present]))+`<p>แถว page ${r.page}: present = ${r.present}${r.fault?' จึงเกิด page fault ต้องให้ OS โหลดหน้าก่อน':' จึงใช้ frame '+r.frame+' ได้'}</p>`],
+      [r.fault?'หยุดเมื่อเกิด Page fault':'คำนวณ physical address',r.fault?'<p>ยังหา physical address ไม่ได้ เพราะหน้านี้ไม่มี mapping ที่ใช้งานได้ใน RAM ห้ามนำค่า frame ของแถวที่ present = 0 มาแทนสูตร</p>':formula(`PA = frame × page size + offset\n= ${r.frame} × 4,096 + ${N(r.offset)}\n= ${N(r.physical)} bytes`)+`<p>ใช้ offset เดิม ${N(r.offset)} bytes เพราะตำแหน่งภายในหน้าไม่เปลี่ยน</p>`]
+    ],fullTranslation(r));
+  }
+  function teachReplacement(r){
+    const items=[['ตั้งต้น RAM ว่างและอ่านกติกา',assumption('3 frames: [F0 | F1 | F2] เริ่มว่าง เติมช่องหมายเลขต่ำสุดก่อน; ทุก reference เป็น read'+(r.algorithm==='nru'?'; M=0, reset R ก่อนลำดับ 5, 9, …; class เสมอเลือก frame ต่ำสุด':''))+`<p>${E(replacementRules[r.algorithm])}</p><p>References: ${r.refs.join(' → ')} · ไม่พบหน้าให้เพิ่ม fault แม้ยังมีช่องว่าง</p>`]];
+    r.trace.forEach(t=>items.push([`อ้างอิงครั้งที่ ${t.step}: page ${t.page} (${t.hit?'Hit':'Fault'})`,formula(`ก่อนทำ [F0 | F1 | F2] = [${t.before.map(x=>x??'—').join(' | ')}]`)+(t.reset?'<p>ก่อนรอบนี้ reset R ทุก frame เป็น 0 ตามเงื่อนไข</p>':'')+`<p>${E(t.reason)}</p>`+formula(`หลังทำ [F0 | F1 | F2] = [${t.after.map(x=>x??'—').join(' | ')}]\nFault สะสม = ${t.faults}${['second','nru'].includes(r.algorithm)?`\nR หลังทำ = [${t.rAfter.join(', ')}]`:''}`)]));
+    items.push(['รวม Hit, Fault และอัตรา Fault',formula(`Fault = ${r.faults} ครั้ง\nHit = ${r.refs.length} − ${r.faults} = ${r.hits} ครั้ง\nFault rate = ${r.faults} / ${r.refs.length} × 100 = ${fixed(r.rate*100)}%`)]);
+    return guided(items,fullReplacement(r));
+  }
+  function teachFat(r){return guided([
+    ['แปลงหน่วยก่อนใช้สูตร',formula(`Disk = ${N(r.diskGB)} × 2³⁰ = ${N(r.diskBytes)} bytes\nBlock = ${N(r.blockKB)} × 1,024 = ${N(r.blockBytes)} bytes\nPointer / FAT entry = 32 / 8 = 4 bytes`)],
+    ['หาจำนวน disk blocks',formula(`Blocks = disk bytes / block bytes\n= ${N(r.diskBytes)} / ${N(r.blockBytes)} = ${N(r.blocks)} blocks`)],
+    ['หาขนาด FAT',`<p>หนึ่ง disk block ใช้หนึ่ง FAT entry</p>`+formula(`FAT = ${N(r.blocks)} × 4 = ${N(r.fatBytes)} bytes\n= ${N(r.fatBytes)} / 2²⁰ = ${N(r.fatBytes/2**20)} MiB`)],
+    ['นับ pointers ใน single indirect block',`<p>Block นี้เก็บหมายเลข data blocks โดย pointer ละ 4 bytes</p>`+formula(`Pointers = floor(${N(r.blockBytes)} / 4) = ${N(r.entries)}`)],
+    ['รวม data blocks และขนาดไฟล์สูงสุด',assumption('มี '+r.direct+' direct pointers และ 1 single indirect pointer; หาขีดจำกัดจาก pointer โดยไม่จำกัดด้วยพื้นที่ว่างจริง')+formula(`Data blocks = ${r.direct} + ${N(r.entries)} = ${N(r.dataBlocks)}\nMax file = ${N(r.dataBlocks)} × ${N(r.blockBytes)}\n= ${N(r.maxFileBytes)} bytes = ${N(r.maxFileBytes/2**20)} MiB`)+`<p>Indirect block เก็บ pointers จึงไม่นับเป็นเนื้อหาไฟล์</p>`]
+  ],fullFat(r));}
+  function teachDisk(r){
+    let total=0;
+    const items=[['อ่านคำขอและกติกา',assumption(`หัวอ่านเริ่ม ${r.start}; ทุก request พร้อมตั้งแต่ต้น; SSTF เสมอใช้ลำดับเดิม${r.variant?`; LOOK เริ่ม${r.direction==='up'?'ขึ้น':'ลง'}และกลับทิศที่คำขอสุดท้าย ไม่ไปขอบ disk`:''}`)+`<p>ใช้ ${E(r.algorithm==='elevator'?'Elevator / LOOK':r.algorithm.toUpperCase())} · Requests: ${r.trace.length?r.algorithm==='fcfs'?r.order.join(', '):'ดูการเลือกแต่ละรอบด้านล่าง':'—'}</p>`]];
+    r.trace.forEach((t,i)=>{const before=total;total+=t.distance;items.push([`รอบ ${i+1}: หัวอ่าน ${t.from} ไป ${t.to}`,`<p>${E(t.reason)}</p>`+formula(`ระยะช่วงนี้ = |${t.to} − ${t.from}| = ${t.distance} cylinders\nระยะสะสม = ${N(before)} + ${t.distance} = ${N(total)} cylinders`)+`<p>ตำแหน่งหัวอ่านใหม่ = ${t.to}</p><p>เส้นทางถึงรอบนี้: ${[r.start,...r.order.slice(0,i+1)].join(' → ')}</p>`]);});
+    items.push(['รวมระยะทุกช่วง',formula(`Movement รวม = ${r.trace.map(t=>t.distance).join(' + ')}\n= ${N(r.total)} cylinders`)+`<p>ใช้ค่าสัมบูรณ์ทุกช่วง แม้หัวอ่านเปลี่ยนทิศ ระยะจึงไม่หักล้างกัน</p>`]);return guided(items,fullDisk(r));
+  }
+  function teachFree(r){return guided([
+    ['แปลงหน่วยและนับ disk blocks',assumption('ฐาน 2; pointer 32 bits; สมมติจำนวนรายการ free blocks เท่าจำนวน disk blocks ก่อนหัก metadata')+formula(`Disk = ${N(r.diskGB)} × 2³⁰ = ${N(r.diskBytes)} bytes\nBlock = ${N(r.blockKB)} × 1,024 = ${N(r.blockBytes)} bytes\nN = ${N(r.diskBytes)} / ${N(r.blockBytes)} = ${N(r.blocks)} blocks`)],
+    ['นับช่องใน grouped free-list block',formula(`Pointer = 32 / 8 = 4 bytes\nช่องทั้งหมด = floor(${N(r.blockBytes)} / 4) = ${N(r.slots)}\nช่องรายการว่าง = ${N(r.slots)} − 1 = ${N(r.entriesPerBlock)}`)+`<p>หักหนึ่งช่องเพื่อเก็บ next pointer เชื่อมไปยัง list block ถัดไป</p>`],
+    ['หา metadata blocks ของ free list',formula(`List blocks = ceil(${N(r.blocks)} / ${N(r.entriesPerBlock)})\n= ceil(${N(r.blocks/r.entriesPerBlock)}) = ${N(r.listBlocks)} blocks`)+`<p>ceil คือปัดขึ้น เพราะต้องจอง block เต็ม</p>`],
+    ['แปลง bitmap จาก bits เป็น bytes',`<p>Bitmap ใช้หนึ่ง bit ต่อ disk block</p>`+formula(`Bitmap bits = ${N(r.bitmapBits)}\nBitmap bytes = ceil(${N(r.bitmapBits)} / 8) = ${N(r.bitmapBytes)} bytes`)],
+    ['หา bitmap blocks และเปรียบเทียบ',formula(`Bitmap blocks = ceil(${N(r.bitmapBytes)} / ${N(r.blockBytes)})\n= ${N(r.bitmapBlocks)} blocks\nFree list = ${N(r.listBlocks)} blocks; Bitmap = ${N(r.bitmapBlocks)} blocks`)]
+  ],fullFree(r));}
+  const guideRoots = new WeakSet();
+  function bindGuideControls(root){
+    if(guideRoots.has(root))return;
+    guideRoots.add(root);
+    root.addEventListener('click',event=>{
+      const button=event.target.closest('[data-guide-action]');if(!button||!root.contains(button))return;
+      const guide=button.closest('[data-guide]'),panels=[...guide.querySelectorAll('[data-guide-step]')],action=button.dataset.guideAction;
+      let index=Number(guide.dataset.index||0),all=guide.dataset.all==='true';
+      if(action==='all')all=!all;
+      else {all=false;index=action==='reset'?0:Math.max(0,Math.min(panels.length-1,index+(action==='next'?1:-1)));}
+      guide.dataset.index=index;guide.dataset.all=all;
+      panels.forEach((panel,i)=>panel.hidden=!all&&i!==index);
+      guide.querySelector('[data-guide-action="prev"]').disabled=all||index===0;
+      guide.querySelector('[data-guide-action="next"]').disabled=all||index===panels.length-1;
+      const toggle=guide.querySelector('[data-guide-action="all"]');toggle.textContent=all?'กลับไปทีละขั้น':'แสดงทุกขั้น';toggle.setAttribute('aria-expanded',String(all));
+      guide.querySelector('.guide-progress').value=all?panels.length:index+1;
+      guide.querySelector('.guide-status').textContent=all?`แสดงครบ ${panels.length} ขั้น`:`ขั้นที่ ${index+1} จาก ${panels.length}: ${panels[index].querySelector('h4').textContent}${index===panels.length-1?' · ครบทุกขั้นแล้ว':''}`;
+    });
+  }
+
+
   const lessons = [
     ['CPU Scheduling: เริ่มเขียนอย่างไร',`<p>อ่าน burst = เวลาที่ต้องใช้ CPU และ priority = ลำดับความสำคัญ จากนั้นเลือกกติกา → วาด Gantt chart → อ่าน completion → คิด turnaround/waiting ทีละตัว → หาค่าเฉลี่ย</p>${formula('Turnaround = Completion − Arrival\nWaiting = Turnaround − Burst\nAverage = ผลรวมค่าของทุก process / จำนวน process')}<p>FCFS ใช้ลำดับแถว, SJF เลือก burst สั้นก่อน, Priority เลขน้อยก่อน, RR ให้ทีละ quantum แล้ววนคิว ไม่รวมเวลา context switch และทุกตัว arrival = 0</p>`],
     ['Paging: แยกให้ออกว่าโจทย์ถามอะไร',`<p><strong>Address translation</strong> ถามว่าเลขที่อยู่ของโปรแกรมชี้ไปตำแหน่งใดใน RAM ส่วน <strong>Page replacement</strong> ถามว่าจะไล่หน้าใดออกเมื่อ frame เต็ม เป็นคนละขั้นตอนกัน</p>${formula('page = floor(VA / page size)\noffset = VA mod page size\nถ้า present = 1: PA = frame × page size + offset\nถ้า present = 0: page fault ยังหา PA ไม่ได้')}<p>ลอง VA = 4,095 และ 4,096 เพื่อเห็นขอบหน้า แล้วลอง page ที่ present = 0 ตารางตัวอย่างเปิดดูได้ในวิธีทำหลังแปล address</p><p>สำหรับ replacement ให้เริ่ม frame ว่าง นับ fault เมื่อต้องโหลดหน้าใหม่ทุกครั้ง รวมการเติมช่องว่างด้วย</p>`],
@@ -202,6 +270,7 @@
     ['Free Space: ระวัง bit, byte และการปัดขึ้น',`<p>Grouped free list เก็บหมายเลข block ว่างเป็นรายการ ใช้ 4 bytes ต่อรายการและจอง 1 ช่องสำหรับ next pointer ส่วน bitmap ใช้เพียง 1 bit ต่อ disk block</p>${formula('List entries/block = floor(block bytes / 4) − 1\nList blocks = ceil(จำนวน free blocks / entries ต่อ block)\nBitmap bytes = ceil(จำนวน disk blocks / 8)\nBitmap blocks = ceil(bitmap bytes / block bytes)')}<p>เครื่องมือนี้สมมติจำนวนรายการว่างเท่าจำนวน disk blocks ก่อนหัก metadata ถ้าโจทย์ให้จำนวน free blocks จริง ต้องใช้จำนวนนั้นสำหรับ free list</p>`]
   ];
   function mount(root){
+    bindGuideControls(root);
     const get=id=>root.querySelector('#'+id),panels=[...root.querySelectorAll('.hw-grid > .panel')];
     panels.forEach((panel,i)=>{
       const learn=document.createElement('details');learn.className='tutor-intro';learn.open=true;
@@ -243,3 +312,4 @@
   }
   return {schedule,translate,replacePages,fat,disk,freeSpace,mount,teachSchedule,teachTranslation,teachReplacement,teachFat,teachDisk,teachFree,getPageTable:()=>pageTable.map(entry=>[...entry])};
 });
+
