@@ -27,3 +27,5 @@ Final independent review (review_quiz_homework): no Critical/Important/Minor fin
 Final verification: npm test 22/22; npm run test:browser 13/13 with the locked Playwright package and installed Edge. node --check homework-questions.js passed. git diff --check with cr-at-eol passed (the existing HTML uses CRLF). Inspected desktop 1440px and phone 390px, light/dark, original CPU source and editable table, and both Paging tasks. Phone document width is exactly 390px; no page overflow. Six existing banks still deep-equal the original commit.
 
 Delivery: feature branch and PR; main remains unchanged. Local preview screenshots are outside the repo in ComArc-work/screenshots.
+
+Delivered: https://github.com/KONG210/ComArc/pull/1 (open, not merged).
