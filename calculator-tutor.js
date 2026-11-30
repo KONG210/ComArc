@@ -1,8 +1,8 @@
 (function (host, factory) {
-  const api = factory();
+  const api = factory(typeof module === 'object' && module.exports ? require('./paging-walkthrough.js') : host.ComArcPagingWalkthrough);
   if (typeof module === 'object' && module.exports) module.exports = api;
   else host.ComArcTutor = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (Paging) {
   'use strict';
   const KB = 1024, GB = 2 ** 30;
   const pageTable = [[2,1],[1,1],[6,1],[0,1],[4,1],[3,1],[0,0],[0,0],[0,0],[5,1],[0,0],[7,1],[0,0],[0,0],[0,0],[0,0]];
@@ -154,9 +154,10 @@
   }
   const replacementRules={fifo:'FIFO ดูลำดับที่หน้าเข้ามาใน RAM: ไล่หน้าที่เข้าก่อนออกก่อน การ hit ไม่เปลี่ยนลำดับคิว',lru:'LRU ไล่หน้าที่ไม่ได้ถูกใช้งานมานานที่สุดออก ต้องอัปเดตเวลาการใช้ล่าสุดทั้งตอน hit และตอนโหลดหน้าใหม่',second:'Second Chance ใช้คิว FIFO ร่วมกับ R bit: ทุกการอ้างอิงทั้ง hit และโหลดใหม่ให้ตั้ง R=1; ถ้าหน้าคิวมี R=1 ให้ล้างเป็น 0 และหมุนไปท้ายคิว ตรวจต่อจนพบ R=0 จึงแทนที่ การ hit ไม่ย้ายคิว และไม่มีการ reset ตามรอบเวลา',nru:'NRU ตั้ง R=1 ทุกครั้งที่อ้างอิง รวม hit และโหลดใหม่ แล้วเลือกหน้าจาก class (R,M) ที่ต่ำสุด: 0=(0,0), 1=(0,1), 2=(1,0), 3=(1,1); ภายใน class เดียวกันเลือกได้หลายคำตอบ เครื่องมือนี้เลือก frame หมายเลขต่ำสุด'};
   function frameDiagram(trace){
-    const head='<thead><tr><th scope="col">Reference</th>'+trace.map(t=>`<th scope="col">${t.page}</th>`).join('')+'</tr></thead>';
-    const frames=[0,1,2].map(i=>`<tr><th scope="row">F${i}</th>${trace.map(t=>`<td>${t.after[i]===null?'—':t.after[i]}</td>`).join('')}</tr>`).join('');
-    const results='<tr><th scope="row">ผล</th>'+trace.map(t=>`<td class="${t.hit?'tutor-hit':'tutor-fault'}">${t.hit?'Hit':'Fault'}</td>`).join('')+'</tr>';
+    const last=trace.length-1;
+    const head='<thead><tr><th scope="col">Reference</th>'+trace.map((t,j)=>`<th scope="col"${j===last?' data-current-reference="true"':''}>${t.page}</th>`).join('')+'</tr></thead>';
+    const frames=[0,1,2].map(i=>`<tr><th scope="row">F${i}</th>${trace.map((t,j)=>`<td${j===last?' data-current-reference="true"':''}${j===last&&t.index===i?' data-active-frame="true"':''}>${t.after[i]===null?'—':t.after[i]}</td>`).join('')}</tr>`).join('');
+    const results='<tr><th scope="row">ผล</th>'+trace.map((t,j)=>`<td class="${t.hit?'tutor-hit':'tutor-fault'}"${j===last?' data-current-reference="true"':''}>${t.hit?'Hit':'Fault'}</td>`).join('')+'</tr>';
     return `<div class="result-table replacement-frame-diagram" role="region" aria-label="Diagram สถานะ 3 frames ตามลำดับ references" tabindex="0"><table>${head}<tbody>${frames}${results}</tbody></table></div>`;
   }
   function fullReplacement(r){
@@ -353,18 +354,23 @@
     items.push(['หาค่าเฉลี่ยและสรุป',formula(`Average turnaround = (${r.processes.map(p=>N(p.turnaround)).join(' + ')}) / ${r.processes.length} = ${fixed(r.averageTurnaround)} s\nAverage waiting = (${r.processes.map(p=>N(p.waiting)).join(' + ')}) / ${r.processes.length} = ${fixed(r.averageWaiting)} s`)]);
     return guided(items,fullSchedule(r),lessonQuestions('cpu',r));
   }
-  function teachTranslation(r){
-    return guided([
+  function pagingWorking(part,step,result,fallback){
+    return Paging?.render ? Paging.render(part,step,result) : '<p class="paging-note" role="status">โหลดภาพชี้จุดไม่สำเร็จ ลองรีเฟรชหน้าเพื่อดูคำอธิบายพร้อมรูป</p>'+fallback;
+  }
+  function teachTranslation(r,options={}){
+    const items=[
       ['อ่านข้อมูลและแปลง page size',`<p>Virtual address = ${N(r.virtual)} bytes; virtual memory 64 KB, physical memory 32 KB</p>`+formula('Page size = 4 × 1,024 = 4,096 bytes')],
       ['หารปัดลงเพื่อหา page number',formula(`Page = floor(VA / page size)\n= floor(${N(r.virtual)} / 4,096) = ${r.page}`)+`<p>นับ page เริ่มที่ 0 และใช้ผลหารจำนวนเต็ม</p>`],
       ['หาเศษเพื่อหา offset',formula(`Offset = VA − (page × page size)\n= ${N(r.virtual)} − (${r.page} × 4,096)\n= ${N(r.offset)} bytes`)+`<p>ตรวจว่า offset อยู่ในช่วง 0–4,095 bytes</p>`],
       ['เปิด page table และเช็ก present',table(['Page','Frame','Present'],pageTable.map(([frame,present],i)=>[i===r.page?`<strong>${i} (แถวที่ใช้)</strong>`:i,present?frame:'—',present]))+`<p>แถว page ${r.page}: present = ${r.present}${r.fault?' จึงเกิด page fault ต้องให้ OS โหลดหน้าก่อน':' จึงใช้ frame '+r.frame+' ได้'}</p>`],
       [r.fault?'หยุดเมื่อเกิด Page fault':'คำนวณ physical address',r.fault?'<p>ยังหา physical address ไม่ได้ เพราะหน้านี้ไม่มี mapping ที่ใช้งานได้ใน RAM ห้ามนำค่า frame ของแถวที่ present = 0 มาแทนสูตร</p>':formula(`PA = frame × page size + offset\n= ${r.frame} × 4,096 + ${N(r.offset)}\n= ${N(r.physical)} bytes`)+`<p>ใช้ offset เดิม ${N(r.offset)} bytes เพราะตำแหน่งภายในหน้าไม่เปลี่ยน</p>`]
-    ],fullTranslation(r),lessonQuestions('address',r));
+    ];
+    if(options.pagingPart)items.forEach((item,i)=>{item[1]=pagingWorking(options.pagingPart,i,r,item[1]);});
+    return guided(items,fullTranslation(r),lessonQuestions('address',r));
   }
   function teachPagingHomework(part,virtual){
     if(!Number.isInteger(part)||part<1||part>5)throw Error('เลือกข้อย่อย HW3 ข้อ 1 ตั้งแต่ 1–5');
-    if(part>=4)return teachTranslation(translate(virtual===undefined?(part===4?1000:30000):virtual));
+    if(part>=4)return teachTranslation(translate(virtual===undefined?(part===4?1000:30000):virtual),{pagingPart:part});
     const row=(title,context,prompt,label,value,unit,working,hints)=>({
       item:[title,working],
       question:{...question(title,prompt,context,hints[0],[field(label,value,unit)]),fields:[{...field(label,value,unit),coach:{label,hints,mistakes:[]}}]}
@@ -388,11 +394,13 @@
       row('คำนวณ Virtual memory','<p>มี 16 virtual pages; หนึ่ง page มีขนาด 4,096 bytes</p>','Virtual memory มีขนาดกี่ bytes?','Virtual memory',65536,'bytes',formula('Virtual memory = 16 × 4,096 = 65,536 bytes\nตรวจอีกทาง: address 16 bits → 2^16 bytes\nค่าสูงสุด 65,535 แต่มีทั้งหมด 65,536 ตำแหน่ง'),['คูณจำนวน pages ด้วย page size','ตั้ง 16 × 4,096 หรือ 2^16','อย่าสับสนกับ RAM 8 frames หรือค่าสูงสุดของ address']),
       row('แปลง Virtual memory เป็น KB','<p>Virtual memory = 65,536 bytes; ใช้ 1 KB = 1,024 bytes</p>','Virtual memory เป็นกี่ KB?','Virtual memory',64,'KB',formula('Virtual memory = 65,536 / 1,024 = 64 KB\nVirtual memory 64 KB กับ Physical memory 32 KB เป็นคนละพื้นที่'),['หาร bytes ด้วย 1,024','ตั้ง 65,536 ÷ 1,024','Virtual memory ใหญ่กว่า RAM ได้ เพราะใช้ page table จัดการ mapping'])
     ];
+    rows.forEach((row,i)=>{row.item[1]=pagingWorking(part,i,null,row.item[1]);});
     return guided(rows.map(r=>r.item),rows.map(r=>section(r.item[0],r.item[1])).join(''),rows.map(r=>r.question));
   }
   function teachReplacement(r){
     const items=[['ตั้งต้น RAM ว่างและอ่านกติกา',assumption('3 frames: [F0 | F1 | F2] เริ่มว่าง เติมช่องหมายเลขต่ำสุดก่อน; ทุก reference เป็น read'+(r.algorithm==='nru'?'; M=0, reset R ก่อนลำดับ 5, 9, …; class เสมอเลือก frame ต่ำสุด':''))+`<p>${E(replacementRules[r.algorithm])}</p><p>References: ${r.refs.join(' → ')} · ไม่พบหน้าให้เพิ่ม fault แม้ยังมีช่องว่าง</p>`]];
-    r.trace.forEach(t=>items.push([`อ้างอิงครั้งที่ ${t.step}: page ${t.page} (${t.hit?'Hit':'Fault'})`,formula(`ก่อนทำ [F0 | F1 | F2] = [${t.before.map(x=>x??'—').join(' | ')}]`)+(t.reset?'<p>ก่อนรอบนี้ reset R ทุก frame เป็น 0 ตามเงื่อนไข</p>':'')+`<p>${E(t.reason)}</p>`+formula(`หลังทำ [F0 | F1 | F2] = [${t.after.map(x=>x??'—').join(' | ')}]\nFault สะสม = ${t.faults}${['second','nru'].includes(r.algorithm)?`\nR หลังทำ = [${t.rAfter.join(', ')}]`:''}`)+frameDiagram(r.trace.slice(0,t.step))]));
+    if(Paging?.renderReplacementIntro)items[0][1]=Paging.renderReplacementIntro(r)+items[0][1];
+    r.trace.forEach(t=>items.push([`อ้างอิงครั้งที่ ${t.step}: page ${t.page} (${t.hit?'Hit':'Fault'})`,`<p class="paging-reference-note">อ่านตัวที่ <strong>${t.step}</strong> ในลำดับโจทย์ คือคำขอใช้ <strong>page ${t.page}</strong> แถว F0–F2 คือช่องใน RAM ส่วนเลขในแต่ละช่องคือหมายเลข page ที่อยู่ในช่องนั้น</p>`+formula(`ก่อนทำ [F0 | F1 | F2] = [${t.before.map(x=>x??'—').join(' | ')}]`)+(t.reset?'<p>ก่อนรอบนี้ reset R ทุก frame เป็น 0 ตามเงื่อนไข</p>':'')+`<p>${E(t.reason)}</p>`+formula(`หลังทำ [F0 | F1 | F2] = [${t.after.map(x=>x??'—').join(' | ')}]\nFault สะสม = ${t.faults}${['second','nru'].includes(r.algorithm)?`\nR หลังทำ = [${t.rAfter.join(', ')}]`:''}`)+`<p>ดูคอลัมน์กรอบสีด้านขวา: เป็นสถานะหลังคำขอนี้ ช่องเน้นสีคือ frame ที่เพิ่งถูกเข้าถึง</p>`+frameDiagram(r.trace.slice(0,t.step))]));
     items.push(['รวม Hit, Fault และอัตรา Fault',formula(`Fault = ${r.faults} ครั้ง\nHit = ${r.refs.length} − ${r.faults} = ${r.hits} ครั้ง\nFault rate = ${r.faults} / ${r.refs.length} × 100 = ${fixed(r.rate*100)}%`)]);
     return guided(items,fullReplacement(r),lessonQuestions('replacement',r));
   }
@@ -490,6 +498,22 @@
   }
   function bindGuideControls(root){
     if(guideRoots.has(root))return;guideRoots.add(root);
+    root.addEventListener('click',event=>{
+      const trigger=event.target.closest('button[data-paging-zoom]');if(!trigger)return;
+      const svg=trigger.closest('.paging-explainer')?.querySelector('.paging-source-figure');if(!svg)return;
+      const dialog=document.createElement('dialog');dialog.className='paging-dialog';dialog.setAttribute('aria-label','ขยายภาพอธิบาย Paging');
+      const close=document.createElement('button');close.type='button';close.className='btn';close.textContent='ปิดภาพขยาย';
+      const canvas=document.createElement('div');canvas.className='paging-enlarged-canvas';canvas.append(svg.cloneNode(true));dialog.append(close,canvas);
+      document.body.append(dialog);dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus({preventScroll:true});});
+      close.onclick=()=>dialog.close();dialog.showModal();close.focus();
+    });
+    function scrollCurrentReference(target){
+      target.querySelectorAll('.replacement-frame-diagram').forEach(diagram=>{
+        if(!diagram.getClientRects().length)return;
+        const current=diagram.querySelector('thead [data-current-reference]');
+        if(current)diagram.scrollLeft=Math.max(0,current.offsetLeft-diagram.clientWidth/2+current.offsetWidth/2);
+      });
+    }
     function update(guide,index){
       const pages=[...guide.querySelectorAll('[data-guide-step]')],page=pages[index];
       const teaching=guide.dataset.mode==='teach';
@@ -509,6 +533,7 @@
         cell.textContent=p.dataset.completed==='true'?[...p.querySelectorAll('[data-guide-answer]')].map(input=>{const expected=JSON.parse(input.dataset.expected);return input.getAttribute('aria-label')+': '+(typeof expected==='number'?N(expected):expected)}).join(' · '):i===index?'?':'·';
       });
       guide.nextElementSibling.hidden=completed!==pages.length;
+      requestAnimationFrame(()=>scrollCurrentReference(page));
     }
     function explainField(input,diagnosis){
       const target=input.parentElement.querySelector('.guide-field-feedback');
