@@ -178,7 +178,8 @@ test('Paging presents one task and one action at a time with no empty results', 
   assert.match(await panel.locator('.homework-question img').getAttribute('src'), /hw3-replacement/);
   assert.equal(await panel.locator('#hw-translate').isVisible(), false);
   assert.equal(await panel.locator('#hw-run-pages').isVisible(), true);
-  assert.equal(await panel.locator('#hw-page-algo').isVisible(), true);
+  assert.equal(await panel.locator('.homework-tasks button').count(), 4);
+  assert.equal(await panel.locator('#hw-page-algo').isVisible(), false);
   await panel.locator('.homework-edit summary').click();
   assert.equal(await panel.locator('#hw-va').isVisible(), false);
   assert.equal(await panel.locator('#hw-refs').isVisible(), true);
@@ -191,6 +192,7 @@ test('Paging presents one task and one action at a time with no empty results', 
   assert.equal(await panel.locator('#hw-run-pages').isVisible(), true);
   assert.equal(await panel.locator('.result-area').isVisible(), false);
   await panel.locator('.homework-pages button').nth(0).click();
+  await panel.locator('.homework-tasks button').nth(3).click();
   assert.equal(await panel.locator('#hw-va').isVisible(), true);
   assert.equal(await panel.locator('#hw-refs').isVisible(), false);
   await panel.locator('#hw-translate').click();
