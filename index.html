@@ -1241,37 +1241,30 @@ async function examPool(ids){
   const pool = [];
   for (const id of ids){
     const s = SUBJECTS.find(x => x.id === id); let all;
+    if (!s) continue;
     try{ all = await loadQuiz(id); }catch(e){ continue; }
     for (const [cid, list] of Object.entries(all)){
       const c = s.chapters.find(x => x.id === cid);
+      if (!c || c.st !== "ready") continue;
       list.forEach((q, i) => pool.push({...q, key: cid + ":" + i, cid, srcId: cid + "-quick", srcLabel: `${s.code} ${c ? c.num : ""}`, chTitle: c ? c.title : cid, cv: cv(s), s}));
     }
   }
   return pool;
 }
 const EXAM_TOPICS = [
-  {k:"web-q", t:"Web Quiz จริง L12–L13 (เลือก 10 ข้อ = 15 นาที)", sub:"web", ch:["web-12","web-13","web13t-rest","web13t-ws","web13t-test","web13t-cors","web13t-auth","web13t-jwt","web13t-axios"]},
-  {k:"web-ex", t:"Web แนวข้อสอบอาจารย์ (L9–L13)", sub:"web", ch:["web-ex"]},
-  {k:"web-13", t:"Web L13 · Web Services with Node.js", sub:"web", ch:["web-13","web-12"]},
-  {k:"os", t:"OS System (Lecture 1–5)", sub:"arch", ch:["os-1","os-2","os-3","os-4","os-5"]},
-  {k:"q2", t:"Quiz 2 SE Lab (4 เรื่อง)", sub:"sel", ch:["sel-q2a","sel-q2b","sel-q2c","sel-q2d"]},
-  {k:"sel-q2a", t:"DFD Understanding", sub:"sel", ch:["sel-q2a"]},
-  {k:"sel-q2b", t:"DFD Error Detection", sub:"sel", ch:["sel-q2b"]},
-  {k:"sel-q2c", t:"Git Functions", sub:"sel", ch:["sel-q2c"]},
-  {k:"sel-q2d", t:"Unit Test", sub:"sel", ch:["sel-q2d","sel-10"]},
-  {k:"net-rp", t:"Routing Protocols + OpenFlow", sub:"net", ch:["net-rp"]},
-  {k:"net-rp5", t:"Routing Protocols + OpenFlow + Ch 5 (กว้าง)", sub:"net", ch:["net-rp","net-5"]},
-  {k:"net-q3", t:"Network Quiz 3 (คำนวณ)", sub:"net", ch:["net-q3","net-4"]},
-  {k:"nlab", t:"Network Lab 10–14", sub:"nlab", ch:["nlab-10","nlab-11","nlab-12","nlab-13","nlab-14"]}
+  {k:"os", t:"OS ครบทุกบท · L1–L7", sub:"arch", ch:SUBJECTS[0].chapters.map(c => c.id)},
+  ...SUBJECTS[0].chapters.map(c => ({k:c.id, t:`${c.num} · ${c.title}`, sub:"arch", ch:[c.id]}))
 ];
 const examActive = () => location.hash === "#exam" || location.hash.startsWith("#exam:");
 async function renderExam(topicArg){
   clearInterval(examTimer);
   setCrumbs([{t:"ข้อสอบจำลอง"}]);
   const subs = SUBJECTS.filter(s => s.chapters.some(c => c.st === "ready"));
-  const cfg = store.get("dst-exam-cfg", {subs:["web","net","se"], n:20});
-  let sel = new Set(cfg.subs.filter(id => subs.some(s => s.id === id))), n = cfg.n;
-  if (!sel.size) sel = new Set(["web"]);
+  const cfg = store.get("dst-exam-cfg", null);
+  const savedSubs = Array.isArray(cfg?.subs) ? cfg.subs : [];
+  let sel = new Set(savedSubs.filter(id => subs.some(s => s.id === id)));
+  let n = [10,20,30].includes(cfg?.n) ? cfg.n : 20;
+  if (!sel.size) sel = new Set(subs.map(s => s.id));
   const hist = store.get("dst-exam-hist", []);
   const LENS = [[10, 15], [20, 30], [30, 45]];
   let topic = EXAM_TOPICS.find(t => t.k === topicArg) || null;
