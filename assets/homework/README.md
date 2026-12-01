@@ -13,3 +13,9 @@ These PNGs are rendered at 2× resolution from the original homework PDFs identi
 | hw5-free-space.png | ComArc_HW5.pdf | 3 |
 
 The paging diagram contains a printed worked example for address 8196; the questions ask about 1000 and 30000. The page-replacement diagram is also a printed example for a different reference string. The inode diagram depicts all pointer levels; the question explicitly restricts the calculation to ten direct blocks and single indirect only.
+
+## Additional user-provided CPU screenshots
+
+`source-cpu-priority.png` and `source-cpu-sjf.png` are the two screenshots supplied directly by the user on 2026-12-01, retained unchanged. Unlike the PDF-derived assets above, these originals contain a filled answer field. The exercise and enlarged view display only the upper 240 pixels, excluding that field. Worked annotations crop the table and arrival sentence from the same screenshots.
+
+Their dataset differs from HW2: P4 has priority 2 and P5 has burst 1. All burst/arrival/turnaround values in these two exercises use milliseconds, and both questions ask for P4's turnaround time.

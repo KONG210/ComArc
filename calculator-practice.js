@@ -1,7 +1,8 @@
 (function(host,factory){
-  const api=factory(typeof module==='object'&&module.exports?require('./calculator-tutor.js'):host.ComArcTutor);
+  const node=typeof module==='object'&&module.exports;
+  const api=factory(node?require('./calculator-tutor.js'):host.ComArcTutor,node?require('./source-cpu-practice.js'):host.ComArcSourceCPU);
   if(typeof module==='object'&&module.exports)module.exports=api;else host.ComArcPractice=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(T){
+})(typeof globalThis!=='undefined'?globalThis:this,function(T,SourceCPU){
   'use strict';
   const E=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const names={fcfs:'FCFS',sjf:'SJF',priority:'Priority',rr:'Round Robin',fifo:'FIFO',lru:'LRU',second:'Second Chance',nru:'NRU',sstf:'Shortest Seek First',elevator:'Elevator / LOOK'};
@@ -85,6 +86,8 @@
     const modeBar=document.createElement('div');modeBar.className='practice-modebar';
     modeBar.innerHTML='<div class="practice-mode-switch" role="group" aria-label="โหมดเครื่องคิดเลข"><button type="button" data-mode="learn" aria-pressed="true">เรียนและคำนวณ</button><button type="button" data-mode="practice" aria-pressed="false">สุ่มโจทย์ฝึก</button></div><p>อ่านโจทย์ → ลองเขียนตอบ → กดดูเฉลยและวิธีทำ</p>';
     root.querySelector('.calc-switch').before(modeBar);
+    const sourceCard=SourceCPU?.mount?.(root);
+    if(sourceCard){const button=document.createElement('button');button.type='button';button.dataset.mode='source';button.setAttribute('aria-pressed','false');button.textContent='โจทย์จากรูป';modeBar.querySelector('.practice-mode-switch').append(button);}
     const records=[],kindsByPanel=['cpu','address','fat','disk','free'];let practice=false;
     const allOptions=algs=>'<option value="random">สุ่ม algorithm</option>'+algs.map(x=>`<option value="${x}">${E(names[x])}</option>`).join('');
     panels.forEach((panel,index)=>{
@@ -131,13 +134,15 @@
       };
     });
     function setMode(value){
-      practice=value==='practice';root.classList.toggle('random-practice',practice);modeBar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.mode==='practice')===practice)));
+      if(value==='source'&&!sourceCard)value='learn';
+      practice=value==='practice';root.classList.toggle('random-practice',practice);root.classList.toggle('source-practice',value==='source');if(sourceCard)sourceCard.hidden=value!=='source';modeBar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===value)));
       modeBar.querySelector('p').textContent=practice?'โจทย์และร่างจะอยู่ต่อเมื่อเปลี่ยนหัวข้อหรือรีเฟรช · สุ่มข้อใหม่เพื่อล้างร่างของข้อนั้น':'กรอกค่าของคุณเอง แล้วดูคำอธิบายพร้อมวิธีทำ';
       if(practice)records.forEach((r,i)=>{if(!panels[i].hidden)r.ensure()});write(storageKey+'-mode',value);
     }
     modeBar.querySelectorAll('button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
     root.querySelectorAll('.calc-switch button').forEach(button=>button.addEventListener('click',()=>{if(practice)records[Number(button.dataset.calc)]?.ensure()}));
-    setMode(read(storageKey+'-mode')==='practice'?'practice':'learn');
+    const savedMode=read(storageKey+'-mode');
+    setMode(new URLSearchParams(location.search).get('exercise')==='source-cpu'?'source':['practice','source'].includes(savedMode)?savedMode:'learn');
   }
   return {generateProblem,solveProblem,mount};
 });
