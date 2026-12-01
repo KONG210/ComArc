@@ -1,8 +1,8 @@
 (function(host,factory){
   const node=typeof module==='object'&&module.exports;
-  const api=factory(node?require('./calculator-tutor.js'):host.ComArcTutor,node?require('./source-cpu-practice.js'):host.ComArcSourceCPU);
+  const api=factory(node?require('./calculator-tutor.js'):host.ComArcTutor,node?require('./source-cpu-practice.js'):host.ComArcSourceCPU,node?require('./source-paging-practice.js'):host.ComArcSourcePaging);
   if(typeof module==='object'&&module.exports)module.exports=api;else host.ComArcPractice=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(T,SourceCPU){
+})(typeof globalThis!=='undefined'?globalThis:this,function(T,SourceCPU,SourcePaging){
   'use strict';
   const E=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const names={fcfs:'FCFS',sjf:'SJF',priority:'Priority',rr:'Round Robin',fifo:'FIFO',lru:'LRU',second:'Second Chance',nru:'NRU',sstf:'Shortest Seek First',elevator:'Elevator / LOOK'};
@@ -86,8 +86,18 @@
     const modeBar=document.createElement('div');modeBar.className='practice-modebar';
     modeBar.innerHTML='<div class="practice-mode-switch" role="group" aria-label="โหมดเครื่องคิดเลข"><button type="button" data-mode="learn" aria-pressed="true">เรียนและคำนวณ</button><button type="button" data-mode="practice" aria-pressed="false">สุ่มโจทย์ฝึก</button></div><p>อ่านโจทย์ → ลองเขียนตอบ → กดดูเฉลยและวิธีทำ</p>';
     root.querySelector('.calc-switch').before(modeBar);
-    const sourceCard=SourceCPU?.mount?.(root);
-    if(sourceCard){const button=document.createElement('button');button.type='button';button.dataset.mode='source';button.setAttribute('aria-pressed','false');button.textContent='โจทย์จากรูป';modeBar.querySelector('.practice-mode-switch').append(button);}
+    const sourceCards=[{id:'cpu',label:'CPU Scheduling',card:SourceCPU?.mount?.(root)},{id:'paging',label:'Paging',card:SourcePaging?.mount?.(root)}].filter(entry=>entry.card);
+    let sourceCard=null;
+    const requestedExercise=new URLSearchParams(location.search).get('exercise');
+    if(sourceCards.length){
+      sourceCard=document.createElement('div');sourceCard.className='source-exercise-library';sourceCard.hidden=true;
+      const categories=document.createElement('nav');categories.className='source-library-tabs';categories.setAttribute('aria-label','เลือกกลุ่มโจทย์จากรูป');
+      const choose=id=>{const selected=sourceCards.some(entry=>entry.id===id)?id:sourceCards[0].id;sourceCards.forEach(entry=>{entry.card.hidden=entry.id!==selected;categories.querySelector(`[data-source-category="${entry.id}"]`).setAttribute('aria-pressed',String(entry.id===selected));});write(storageKey+'-source-category',selected);};
+      sourceCards.forEach(entry=>{const button=document.createElement('button');button.type='button';button.dataset.sourceCategory=entry.id;button.textContent=entry.label;button.onclick=()=>choose(entry.id);categories.append(button);});
+      sourceCard.append(categories,...sourceCards.map(entry=>entry.card));root.querySelector('.hw-grid').before(sourceCard);
+      choose(requestedExercise==='source-paging'?'paging':requestedExercise==='source-cpu'?'cpu':read(storageKey+'-source-category'));
+      const button=document.createElement('button');button.type='button';button.dataset.mode='source';button.setAttribute('aria-pressed','false');button.textContent='โจทย์จากรูป';modeBar.querySelector('.practice-mode-switch').append(button);
+    }
     const records=[],kindsByPanel=['cpu','address','fat','disk','free'];let practice=false;
     const allOptions=algs=>'<option value="random">สุ่ม algorithm</option>'+algs.map(x=>`<option value="${x}">${E(names[x])}</option>`).join('');
     panels.forEach((panel,index)=>{
@@ -142,7 +152,7 @@
     modeBar.querySelectorAll('button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
     root.querySelectorAll('.calc-switch button').forEach(button=>button.addEventListener('click',()=>{if(practice)records[Number(button.dataset.calc)]?.ensure()}));
     const savedMode=read(storageKey+'-mode');
-    setMode(new URLSearchParams(location.search).get('exercise')==='source-cpu'?'source':['practice','source'].includes(savedMode)?savedMode:'learn');
+    setMode(['source-cpu','source-paging'].includes(requestedExercise)?'source':['practice','source'].includes(savedMode)?savedMode:'learn');
   }
   return {generateProblem,solveProblem,mount};
 });

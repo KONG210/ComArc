@@ -19,3 +19,5 @@ The paging diagram contains a printed worked example for address 8196; the quest
 `source-cpu-priority.png` and `source-cpu-sjf.png` are the two screenshots supplied directly by the user on 2026-12-01, retained unchanged. Unlike the PDF-derived assets above, these originals contain a filled answer field. The exercise and enlarged view display only the upper 240 pixels, excluding that field. Worked annotations crop the table and arrival sentence from the same screenshots.
 
 Their dataset differs from HW2: P4 has priority 2 and P5 has burst 1. All burst/arrival/turnaround values in these two exercises use milliseconds, and both questions ask for P4's turnaround time.
+
+`source-paging-bits.png`, `source-paging-frames.png` and `source-paging-pages.png` are three further screenshots supplied by the user on 2026-12-01. They ask for physical-address bits (RAM128 MB/page8 KB), frame count (RAM1 GB/page8 KB) and process page count (Process128 MB/page8 KB). The UI shows the original question stem with semantic answer choices below it. Random variants use a clearly labeled generated current-value panel instead of modifying or misrepresenting the original screenshots.
