@@ -62,12 +62,17 @@ test('replacement explains the source sequence and keeps the current frame visib
   await panel.locator('.homework-pages button').nth(1).click();
   await panel.locator('#hw-run-pages').click();
   const step=panel.locator('[data-guide-step]:visible');
-  assert.ok(await step.locator('[data-paging-source="reference-string"]').count()>0);
+  assert.ok(await step.locator('[data-homework-source="reference-string"]').count()>0);
   assert.match(await step.locator('.paging-copy').innerText(),/hit|fault/i);
   await next(panel,12);
   const diagram=panel.locator('[data-guide-step]:visible .replacement-frame-diagram');
   assert.equal(await diagram.locator('thead [data-current-reference]').textContent(),'3');
   assert.equal(await diagram.locator('[data-active-frame]').count(),1);
+  const alignment=await diagram.evaluate(d=>{
+    const head=d.querySelector('thead [data-current-reference]').getBoundingClientRect();
+    return [...d.querySelectorAll('tbody [data-current-reference]')].every(cell=>Math.abs(cell.getBoundingClientRect().left-head.left)<2);
+  });
+  assert.equal(alignment,true,'current reference, frame cells and Hit/Fault must share a table column');
   await page.waitForFunction(()=>{
     const d=document.querySelector('[data-guide-step]:not([hidden]) .replacement-frame-diagram');
     const c=d?.querySelector('thead [data-current-reference]');if(!c)return false;
